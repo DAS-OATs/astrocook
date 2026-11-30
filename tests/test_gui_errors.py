@@ -142,5 +142,5 @@ def test_failed_export_is_shown(ready, monkeypatch, tmp_path):  # noqa: F811
     # False: the targets name nothing to export
     monkeypatch.setattr(recipes, "export_ascii", lambda self, **kw: False)
     win._on_recipe_requested("file", "export_ascii", {"targets": "y, dy"}, {})
-    assert warned[-1].startswith("There is nothing to export")
+    assert warned[-1][0] == "There is nothing to export"
 
