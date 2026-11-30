@@ -514,7 +514,8 @@
 
 <div class="viewcode-block" id="load_session_from_file">
 <a class="viewcode-back" href="../../../api/astrocook.session.session.html#astrocook.session.session.load_session_from_file">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_session_from_file</span><span class="p">(</span><span class="n">archive_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">gui_context</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">format_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="s1">'Session'</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_session_from_file</span><span class="p">(</span><span class="n">archive_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">gui_context</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">format_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                           <span class="n">error_file</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="s1">'Session'</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Orchestrate the loading of a session from a file or archive.</span>
 
@@ -534,6 +535,10 @@
 <span class="sd">    format_name : str</span>
 <span class="sd">        A format identifier string (e.g., ``'generic_spectrum'``, ``'eso_midas'``)</span>
 <span class="sd">        used to select the appropriate loader for raw files. Use ``'auto'`` to attempt detection.</span>
+<span class="sd">    error_file : str, optional</span>
+<span class="sd">        The file that holds the error array, for a flux in a 1D FITS image</span>
+<span class="sd">        (format ``'fits_image_1d'``, e.g. XSHOOTER_REDUCE: ``X.fits`` and</span>
+<span class="sd">        ``Xe.fits``). Refused for any other format.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -571,9 +576,15 @@
                 <span class="n">format_name</span> <span class="o">=</span> <span class="s1">'generic_spectrum'</span>
 
         <span class="n">v2_loader</span> <span class="o">=</span> <span class="n">get_loader</span><span class="p">(</span><span class="n">format_name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">error_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">format_name</span> <span class="o">!=</span> <span class="s1">'fits_image_1d'</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not read </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">archive_path</span><span class="p">)</span><span class="si">}</span><span class="s2">: "</span>
+                         <span class="sa">f</span><span class="s2">"a separate error file is read for 1D FITS images "</span>
+                         <span class="sa">f</span><span class="s2">"only, not for the format </span><span class="si">{</span><span class="n">format_name</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="mi">0</span>
         <span class="k">if</span> <span class="n">v2_loader</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">spec_data</span> <span class="o">=</span> <span class="n">v2_loader</span><span class="p">(</span><span class="n">archive_path</span><span class="p">)</span>
+                <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">error_file</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{</span><span class="s1">'error_file'</span><span class="p">:</span> <span class="n">error_file</span><span class="p">}</span>
+                <span class="n">spec_data</span> <span class="o">=</span> <span class="n">v2_loader</span><span class="p">(</span><span class="n">archive_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="k">return</span> <span class="n">Session</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">gui</span><span class="o">=</span><span class="n">gui_context</span><span class="p">,</span> <span class="n">spec</span><span class="o">=</span><span class="n">Spectrum</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">spec_data</span><span class="p">))</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not read </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">archive_path</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
