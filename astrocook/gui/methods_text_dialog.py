@@ -11,8 +11,9 @@ from typing import Optional
 
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
-    QLabel, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout)
+    QLabel, QPlainTextEdit, QPushButton, QVBoxLayout)
 
+from astrocook.gui.message_box import plain, show_custom_message
 from astrocook.methods_text import methods_file_name, methods_text
 
 logger = logging.getLogger(__name__)
@@ -85,7 +86,8 @@ class MethodsTextDialog(QDialog):
             Path(path).write_text(self.text + "\n", encoding="utf-8")
         except OSError as e:
             logger.error(f"The text could not be saved to {path}: {e}")
-            QMessageBox.critical(self, "Save Log as Text", f"The text could not be saved:\n{e}")
+            show_custom_message(self, "Save Log as Text", "The text could not be saved",
+                                plain(e))
             return None
         logger.info(f"Log as text saved to {path}.")
         return path

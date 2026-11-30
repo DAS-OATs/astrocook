@@ -1,6 +1,7 @@
 """The message box of Astrocook, with its logo: the one function that builds
 it, for the main window (``MainWindow._show_custom_message``) and for the
 places where there is no window yet (the questions of the command line)."""
+import html
 import os
 
 from PySide6.QtCore import Qt
@@ -8,6 +9,13 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QCheckBox, QMessageBox, QTextEdit
 
 from astrocook.core.utils import resource_path
+
+
+def plain(text) -> str:
+    """``text`` as it must be given to the box, whose text is HTML: for an
+    exception, a file name or a number the user typed (``<`` and ``&`` shown
+    as written)."""
+    return html.escape(str(text))
 
 
 def show_custom_message(parent, title, header, text, icon_name="icon_3d_HR.png",

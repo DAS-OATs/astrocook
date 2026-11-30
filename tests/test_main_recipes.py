@@ -268,7 +268,8 @@ def test_cancelled_set_properties_drops_the_pending_recipe(window, monkeypatch):
 def test_recipe_dialog_without_a_session(qtbot, monkeypatch, tmp_path):
     empty = _new_window(qtbot, monkeypatch, tmp_path)
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: warned.append(a[1])))
+    monkeypatch.setattr(empty, "_show_custom_message",
+                        lambda title, *a, **k: warned.append(title))
     empty._launch_recipe_dialog("flux", "smooth")
     assert warned == ["No Session"] and empty.active_recipe_dialog is None
 

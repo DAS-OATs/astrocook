@@ -363,7 +363,8 @@ class MainWindow(MainMenusMixin, MainPanelsMixin, ContinuumControlsMixin, MainSe
         Creates and shows the *single, persistent* IdentificationViewerDialog.
         """
         if not history_object or not history_object.current_state.spec:
-            QMessageBox.warning(self, "No Spectrum", "No spectrum data to analyze.")
+            self._show_custom_message("No Spectrum", "No spectrum data",
+                                      "There is no spectrum data to analyze.")
             return
 
         spec_to_view = history_object.current_state.spec

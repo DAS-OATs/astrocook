@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDia
                                QFormLayout, QLabel, QLineEdit, QMenu, QMessageBox,
                                QProgressDialog, QSizePolicy, QVBoxLayout)
 
+from astrocook.gui.message_box import plain
 from astrocook.gui.settings import app_settings, confirm_close_unsaved, starting_folder
 from astrocook.core.resolution import resolution_summary
 from astrocook.io.error_companion import resolve_error_files
@@ -112,7 +113,8 @@ class MainSessionsMixin(HostBase):
 
             if new_log_copy is None:
                 logger.error("The new session is not created: its log could not be copied.")
-                QMessageBox.critical(self, "Branching Error", "Could not copy session log state.")
+                self._show_custom_message("Branching Error", "The new session is not created",
+                                          "Could not copy the state of the session log.")
                 return
 
             # 2. Update the new state from the recipe to point to the *new* log
@@ -530,7 +532,7 @@ class MainSessionsMixin(HostBase):
             if failures:
                 self._show_custom_message(
                     "Some Files Not Opened", "Some files could not be opened",
-                    "\n".join(failures))
+                    "\n".join(plain(f) for f in failures))
 
         worker.signals.started.connect(on_started)
         worker.signals.loaded.connect(on_loaded)
@@ -1073,7 +1075,8 @@ class MainSessionsMixin(HostBase):
     def _save_session(self, history_to_save: Optional[SessionHistory]):
         """Saves the specified SessionHistory."""
         if not history_to_save or not history_to_save.current_state.spec:
-            QMessageBox.warning(self, "No Session", "No active session to save.")
+            self._show_custom_message("No Session", "Nothing to save",
+                                      "There is no active session to save.")
             return False # Indicate failure
 
         session_to_save_final = history_to_save.current_state
@@ -1106,7 +1109,8 @@ class MainSessionsMixin(HostBase):
                 return True # Indicate success
             except Exception as e:
                 logger.error(f"Could not save the session to {file_name}: {e}", exc_info=True)
-                QMessageBox.critical(self, "Save Error", f"Could not save session:\n{e}")
+                self._show_custom_message("Save Error", "Could not save the session",
+                                          plain(e))
                 return False
         return False
 
@@ -1226,13 +1230,13 @@ class MainSessionsMixin(HostBase):
             else:
                 logger.debug("The session could not be loaded (the reason is logged above).")
                 self._show_custom_message("Load Error", "Failed to load session",
-                                          os.path.basename(file_path))
+                                          plain(os.path.basename(file_path)))
 
         except Exception as e:
             # The boundary of the opening of a file (B)
             logger.error(f"Could not open {file_path}: {e}", exc_info=True)
             self._show_custom_message("Error Loading File",
-                                      f"Could not load {os.path.basename(file_path)}", str(e))
+                                      f"Could not load {plain(os.path.basename(file_path))}", plain(e))
         finally:
             QApplication.restoreOverrideCursor()
             # Focus the window (on macOS the app may have been in the background)

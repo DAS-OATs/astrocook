@@ -216,3 +216,17 @@ def test_the_question_has_the_logo_with_and_without_a_window(qtbot, monkeypatch)
         None, "Error array found", "Read it?", "Xe.fits looks like...",
         buttons=yes | QMessageBox.StandardButton.No) == yes
     assert seen["logo"] and "Read it?" in seen["text"] and seen["parent"] is None
+
+
+def test_no_plain_message_boxes_left_in_the_gui():
+    """Every message of the GUI is the box of Astrocook (``show_custom_message``,
+    with its logo): no ``QMessageBox.warning/critical/information/question``
+    is left in ``gui/`` (F181, 30 November 2026)."""
+    import pathlib
+    import re
+    gui = pathlib.Path(__file__).parent.parent / "astrocook" / "gui"
+    pattern = re.compile(r"QMessageBox\.(warning|critical|information|question)\(")
+    offenders = [f"{p.name}:{i + 1}" for p in gui.glob("*.py")
+                 for i, line in enumerate(p.read_text().splitlines())
+                 if pattern.search(line)]
+    assert offenders == []

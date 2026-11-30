@@ -16,6 +16,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QLineEdit,
                                QMessageBox, QProgressDialog)
 
+from astrocook.gui.message_box import plain
 from astrocook.core.resolution import resolution_summary
 from astrocook.session.history import SessionHistory
 from astrocook.core.structures import HistoryLog
@@ -147,7 +148,8 @@ class MainRecipesMixin(HostBase):
         if self._refuse_recipe_if_followed(category, name):
             return
         if not self.active_history: # Simple check
-            QMessageBox.warning(self, "No Session", "Please load a spectrum.")
+            self._show_custom_message("No Session", "No spectrum loaded",
+                                      "Please load a spectrum.")
             return
         
         if name == 'set_properties':
@@ -293,8 +295,8 @@ class MainRecipesMixin(HostBase):
                 # The recipe raises the reason, logged here once (phase
                 # 6-bis, PR 3; it returned False and logged it)
                 logger.error(str(e))
-                QMessageBox.warning(self, "Export Failed",
-                                    f"The data could not be exported:\n{e}")
+                self._show_custom_message(
+                    "Export Failed", "The data could not be exported", plain(e))
                 return
 
             if saved:
@@ -308,9 +310,9 @@ class MainRecipesMixin(HostBase):
                     text=f"Saved in {folder}:\n\n" + "\n".join(files_created)
                 )
             else:
-                QMessageBox.warning(self, "Export Failed",
-                                    "There is nothing to export: no column or structure "
-                                    "of the session matches the targets.")
+                self._show_custom_message(
+                    "Export Failed", "There is nothing to export",
+                    "No column or structure of the session matches the targets.")
             return
 
         # A followed session is read only (phase 6-ter, PR 5-bis); the
@@ -703,7 +705,8 @@ class MainRecipesMixin(HostBase):
         except Exception as e:
             # The boundary of the update of the GUI after a recipe (B)
             logger.error(f"Could not show the result of the recipe: {e}", exc_info=True)
-            QMessageBox.critical(self, "GUI Error", f"Could not show the result of the recipe:\n{e}")
+            self._show_custom_message(
+                "GUI Error", "Could not show the result of the recipe", plain(e))
 
         finally:
             QApplication.restoreOverrideCursor()
