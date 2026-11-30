@@ -20,6 +20,9 @@ each the weight exp(-ΔIC/2) of an information criterion, BIC or the SpIC of
 Webb et al. (2021) by the experiment of section 4; the alternatives kept
 with their weights in the data structure of 7c.3.
 
+The block closed on 30 November 2026 (PR 7c.Z): what the prototype
+taught, and what moves to block 7e, are in the last section.
+
 ## 1. The current algorithm and its numbers
 
 `identify_lines` (`astrocook/core/spectrum_lines.py`, recipe
@@ -565,6 +568,10 @@ decision; the tellurics by their hypothesis (7c.5). Not measured: the
 grid full decided by the evidence (the recount is first order; the rich
 mocks were run deciding by it), the sensitivity to the values of the priors (the incidence of the H I, the
 0.5 of a species at a system), the twins and the development spectra.
+
+Decided by Guido on 30 November 2026 ("What the prototype taught",
+"Decisions at the closing"): SpIC_H at the centre, the evidence on the
+near-ties only (T provisionally 2); 7c.4g material of 7e.
 
 ## 4. The experiment: controlled pairs of alternatives
 
@@ -1218,3 +1225,237 @@ calibration of the credibility, F164, as a criterion of "better"
 (section 11), with the weights tempered for a chi2 that is not calibrated
 (section 3.3); the forest as a statistical hypothesis, an option after
 7b.1 (section 6).
+
+## What the prototype taught (closing of block 7c, 30 November 2026)
+
+(PR 7c.Z, no code.) Block 7c was closed by Guido on 26 November 2026: the
+development had branched into many ways (the pairs of the forest, the
+sweep, the tellurics, the caps, the priors), each with a small
+incremental gain; better to stop and face the problem as a whole, keeping
+what is good. The problem as a whole is block 7e (`ROADMAP.md`, phase 7,
+"7e – The whole model"): one model of the emission and the absorption
+together, the procedure of an expert as its backbone. This section is
+where its design document (7e.1) starts: what is kept, the numbers of the
+prototype against `doublets`, where its criteria fail and why, what a
+local comparison by groups cannot do, the cost of the forest, the result
+of the experiment on the evidence, and the decisions taken at the closing.
+
+### What is kept
+
+- *The fix of F68* (PR 7c.1, #793): the score of a pair
+  (`rate_doublet_candidate`) in the logarithmic frame, as the lags; in the
+  default method. The Ly-a/Ly-b pairs went from a score of 0 to 0.99, and
+  the misalignment of 6 km/s was most of the lower completeness of SiIV
+  (by the significance of the weaker line, 5-10 sigma 0.27 -> 0.45, above
+  10 sigma 0.76 -> 0.93).
+- *The structure of the candidates and the structured data of the archive*
+  (PR 7c.3, #801): `core/identification.py` (regions, groups, edges,
+  hypotheses with weights and criteria, the dropped candidates) in the
+  metadata of the spectrum, and `io/archive_data.py`, the table of the
+  files of the `.acs2` that a FITS header cannot hold (also the Bayesian
+  samples, F28). The state between the atomic steps of the chain of 7e
+  (decision (a) of 7c.4e).
+- *The evaluation in a window* (PR 7c.4a, #804):
+  `fitting/evaluation_window.py`, the pixels of a group cut out as a
+  spectrum of their own, the components outside it carried as frozen
+  components of the model (not as a transmission multiplied apart: that
+  moved a ΔSpIC_H by 0.2-1.3). The unit of the local fits of 7e (the
+  windows with overlap of the whole spectrum).
+- *The analytic Jacobian* (PR 7c.4d-bis, #825, F167, F171): the Jacobian
+  of the convolved Voigt model costs about three models whatever the
+  number of free parameters (a short fit of k = 120 in a DLA trough 107 ->
+  6 s); `fit(model=False)` and `model='fit_pixels'`;
+  `evaluate_uncertainties` with the same Jacobian (the errors of the
+  pipelines exact). It serves every pipeline (`metals_auto` 1143 -> 543 s
+  on a forest of 400 lines) and is what makes a fit of the whole spectrum
+  thinkable.
+- *The detection by matched filters* (PR 7c.4b, #805, F57):
+  `core/line_detection.py`, three widths and the joint significance of a
+  doublet. The metal systems with the weaker line at 2-3 sigma in a
+  region 0.08 (`abs_mask`) -> 1.00; its price, the false regions of the
+  red side, is mostly the bias of the continuum (F168), which 7b removes.
+- *The calibration of F164* (PR 7c.4c, #807): in `validate_mocks.py`
+  (`phase7["calibration"]`), the reliability diagram, ECE and Brier by
+  kind, S/N and R. The yardstick of every credibility of 7e.
+- *The prototype* `identify_lines(method="hypotheses")` (PRs 7c.4c,
+  7c.4c-bis, 7c.4d; `fitting/hypotheses.py`, `fitting/hypotheses_sweep.py`):
+  selectable, not the default (`"doublets"`), with its options (`refine`,
+  on; `sweep`, `"HI"`; the evidence as an option of
+  `identify_hypotheses`, not of the recipe). It stays as a reference for
+  7e and as a way for the agents, not as the base to grow.
+- *The sweep of the H I* (`sweep="HI"`, PR 7c.4d, #820): the H I of the
+  metal systems at their known redshift, purity 0.96, a quarter of them
+  found (133 of 499 on the grid full), 131 assumed Ly-a passed to the H I
+  of their system with 2 wrong. The first piece of step (5) of the
+  procedure of the expert.
+- Along the way: the standard multiplets `CII` and `SiII` with their
+  ground-state lines (F173, #838); the reproducibility of the groups of
+  `metals_auto` (F175, #841); the module of the evidence
+  (`fitting/evidence.py`, #844) with its priors of population from the
+  literature (F181); the scripts of the measures in `benchmarks/`
+  (`identification_hypotheses.py`, `validate_detection.py`,
+  `identification_thresholds.py`, `validate_lyab_pairs.py`,
+  `validate_sweep.py`, `validate_widths.py`).
+
+### The numbers against `doublets`
+
+The prototype with its defaults as merged (7c.4c-bis and 7c.4d, the times
+after 7c.4d-bis; completeness / purity; in parentheses `doublets`):
+
+| | grid `full` (135 mocks) | grid `robustness` |
+|---|---|---|
+| CIV | 0.868 / 0.972 (0.870 / 0.993) | 0.771 / 0.789 (0.809 / 0.859) |
+| SiIV | 0.864 / 0.957 (0.857 / 0.987) | 0.786 / 0.747 (0.779 / 0.823) |
+| MgII | 0.917 / 0.942 (0.913 / 0.988) | 0.798 / 0.756 (0.808 / 0.864) |
+| the fit after it: true / spurious components | 1558 / 55 (1242 / 12) | 2254 / 443 (1831 / 252) |
+| pull widths z, log N, b | 1.6, 2.2, 1.7 (3.9, 5.2, 4.1) | 1.7, 1.9, 1.7 at 7c.4c (4.5, 4.1, 3.4) |
+| false candidates on the tellurics | — | 234 (172) |
+| credibility ECE | 0.038 | 0.113 |
+| time to identify, median | 5.7 s (0.17 s) | 2.4 s |
+
+The Ly-a/Ly-b pairs (`validate_lyab_pairs.py`, 54 mocks from 97.5 nm):
+594 pairs, purity 0.80 (674, 0.84); the completeness of the detectable
+Ly-b 0.059 at 7c.4c-bis (0.087), at z_em 4.5 0.010.
+
+Read together: on the identification of the metals the prototype is not
+better than `doublets` (the same completeness, the purity lower by
+0.02-0.05 on `full` and 0.07-0.11 on `robustness`); on the fit after it,
+much better (a quarter more true components, the widths of the pulls
+halved: the refinement by the residuals and the short fits give starting
+values that the pipeline of `doublets` does not), with more spurious
+components; the H I of the metal systems is a new capability; the
+Ly-a/Ly-b pairs of the forest do not yet work. The gain is in the model,
+not in the labels: the argument for joining the identification and the
+fit (F170), which 7e takes to the whole spectrum.
+
+### Where the criteria fail, and why: the same chi2
+
+Every failure that the block could not fix has one form: two hypotheses
+that give the same model, or the same chi2, so that AIC, BIC and SpIC,
+which count the parameters, decide by a margin that does not exist.
+- *The rarer species of the sweep* (F174): with `sweep="all"` the grid
+  `full` had 380 rarer species accepted, all false (369 in the recount of
+  7c.4d-quater), 314 with every line in the forest. 132 were ties (a
+  single line at the known redshift against a free line, the same model,
+  decided by `SWEEP_TIE`); 248 were clear wins of the chi2, where the
+  labels of the forest are under-modelled (a region of several lines
+  with fewer components) and a species with lines on several regions
+  fills them.
+- *The telluric doublets* (F172): two telluric lines at the lag of CIV or
+  MgII with a compatible ratio are real absorption with the ratio of a
+  doublet; the doublet explains them as well as two unidentified lines.
+  On the cases `telluric` and `combined` of `robustness` the purity of
+  MgII 0.53, CIV 0.55.
+- *The metals of the forest against two Ly-a* (section 4): the same
+  pixels fitted either way; decided by the prior odds (section 4.3), which
+  the prototype does not have (decision 2).
+- *The refinement* (F170): without it a metal hypothesis whose components
+  are fewer than the true ones loses against the free lines of the
+  default labels, which fit any profile (the completeness 0.62 against
+  0.80); with it, part of the false SiIV of `robustness`. A hypothesis is
+  only as good as its model, and the null hypothesis (free lines from the
+  peaks of the de-blending) is not the true model either.
+
+What separates these hypotheses is not in the pixels of the group: it is
+in the other lines of the system (the coherence of one kinematics across
+the ions, F174 direction 1), in the shape of each line (the width,
+direction 4), in the frequency of each kind of absorber (the incidence,
+direction 2, section 3.4), in where the tellurics are (the template,
+7c.5). The criteria do not see any of them.
+
+### What the local comparison by groups cannot do
+
+The prototype decides one group at a time, on a window, with the rest of
+the spectrum frozen at the values it had. This is what made it fast
+enough and measurable, and also what it cannot overcome:
+- *The background is wrong.* The components outside the group are the
+  default labels with their AOD parameters (fewer than 20% of the default
+  lines of the forest are fitted, `validate_widths.py`): a hypothesis is
+  compared against an under-modelled neighbourhood, and the clear wins of
+  the sweep are the under-modelling, not the species.
+- *The coherence is across groups.* The ions of one system, the Lyman
+  series of one H I, the doublets of one velocity structure fall in many
+  groups; decided one at a time the decisions are greedy and depend on the
+  order and on where each short fit stops (7c.4d-bis: a few decisions at
+  the margin flip when the fits end at slightly different points).
+- *The continuum is fixed* (`estimate_auto`, the common decision with 7b):
+  its one-sided bias makes false regions (F168), and the continuum and the
+  lines of the forest are not separable in a window of a group.
+- *The incidence is global.* The odds of a chance coincidence need the
+  density of the lines over the spectrum, which a group can only borrow as
+  a rate measured outside the comparison (`region_rates` of
+  `evidence.py`).
+- *The caps decide for the large groups.* `MAX_FIT_K` (120) and
+  `SWEEP_MAX_K` (24) leave the largest hypotheses uncompared: in the
+  damped troughs and the rich systems the cap, not the criterion, gives
+  the answer.
+
+Hence the holistic flow of 7e (`ROADMAP.md`, "The holistic flow"): first
+a model of the whole spectrum (the continuum and free lines) until it
+explains the data, then the identification on the fitted lines, then the
+fit again with the identifications, where a constrained system has fewer
+parameters than its free lines with the same chi2 and wins for that
+reason.
+
+### The cost of the forest
+
+The time of the prototype is the forest: the groups of the forest are
+many and each is refined. On the Ly-a/Ly-b pairs (54 mocks) 7c.4c-bis took
+44 s median to identify, p95 418 s, the largest 3991 s; with the analytic
+Jacobian 21, 301, 973 s (12296 -> 4185 s in all). The sweep `"all"`: 48 ->
+14 s median; `SWEEP_MAX_K` 24, 36, 48 take 793, 3035, 7754 s for a few more
+ions found (FeII 11, 15, 16 of 37). `doublets` takes 0.17 s. A model of
+the whole spectrum at high z (7e.0) must be cheaper per line than a group
+of the prototype: windows with overlap, a local spline, the analytic
+Jacobian, and the forest fitted once rather than once per hypothesis.
+
+### The experiment on the evidence
+
+(Section 3.6, PR 7c.4d-quater, #844.) The Laplace evidence with priors of
+population from the literature does not separate where the criteria
+fail: it decides the true ties with a reason (it rejects 79 of the 108
+false ties of the sweep on `full`), but the dominant failures are not ties
+(the clear wins of the under-modelled forest, the telluric doublets, which
+are real absorption), and no prior on the values of the parameters removes
+a better fit. Its lever is the incidence: with the literature values it
+fixes every chance coincidence of two Ly-a and loses most of the weak
+doublets of the forest, the trade of section 4.3; whether that is right
+needs spectra with the real proportions (the twins, F164). The width
+(F174 direction 4) is a filter of candidates at R >= 45000 (the metal lines
+of the forest 0.61-0.83 below 12 km/s, the H I 0.03-0.16, but 6-13 times
+as many), not a decision; at R 8900 it does not separate. Combined with
+SpIC_H on the near-ties only, a quarter of the false rarer species go
+(369 -> 285 at T = 2) and the purity of the rich mocks rises 0.81 -> 0.85:
+a rule for the ties, not a cure.
+
+### Decisions at the closing (Guido, 30 November 2026)
+
+After 7c.4d-quater:
+1. *The criterion of 7e.1*: SpIC_H stays at the centre of the comparison
+   (decision 1 confirmed); the evidence decides only the near-ties,
+   |ΔSpIC_H| <= T, in place of `SWEEP_TIE`; T provisionally 2, to be
+   measured again in 7e on the twins with the calibration of F164.
+2. *7c.4g* (F174 direction 2) is no longer a PR but material of 7e: the
+   prior of a chance coincidence is already in `fitting/evidence.py` (the
+   incidence per species, `at_system`, the unidentified lines at the rate
+   of the regions of the spectrum); the width is a filter of the
+   candidates (step 3 of the procedure of the expert, row 7c.4e: the lines
+   too narrow for an H I), not a prior of the decision; the incidence
+   waits for its calibration on the twins.
+3. *F181*: the values of the priors marked "to verify" in `evidence.py`
+   (quoted from later papers and reviews: arXiv was not reachable from the
+   session of 7c.4d-quater) to be verified on the articles, and the
+   incidence to be calibrated on the twins (F164); open until 7e and 7a.3.
+
+### What moves to 7e
+
+Rows 7c.4e (the chain of atomic recipes, F170, and the eight steps of the
+expert), 7c.4f (F174 direction 1), 7c.4g (as material, above), 7c.5 (the
+tellurics, F54, F155, F172), 7c.6 and 7c.7 (the outputs and the GUI of the
+structure of 7c.3), 7c.8 (the default), all taken up by the design
+document of 7e.1. The decision of section 12 "the short fit as starting
+values, not the model" is revised by decision (b) of 7c.4e (the model is
+that of the joint recipe). Open findings carried: F164 (calibration),
+F168 (the bias of the continuum, 7b), F172 (the tellurics), F174
+(directions 1, 2 and 4), F181 (the priors); F170 is decided, its form the
+chain of 7e.
