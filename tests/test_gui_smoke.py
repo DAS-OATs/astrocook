@@ -155,7 +155,8 @@ def test_open_missing_or_invalid_file(window, messages, tmp_path):
     invalid.write_text("not an archive")
     window.open_session_from_path(str(invalid))
     assert window.session_histories == []
-    assert [kind for kind, _ in messages] in (["warning"], ["critical"])
+    # the failure is told by the message box of Astrocook (with its logo)
+    assert [kind for kind, _ in messages] == ["custom"]
 
 
 # --- Recipe dialogs -------------------------------------------------------

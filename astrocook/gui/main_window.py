@@ -4,13 +4,13 @@ import astropy.units as au
 import numpy as np
 import os
 from PySide6.QtCore import (
-    QEvent, QThreadPool, QTimer, Qt
+    QEvent, QThreadPool, QTimer
 )
 from PySide6.QtGui import (
-    QIcon, QPixmap
+    QIcon
 )
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDialog, QMainWindow, QMessageBox, QProgressDialog, QStackedWidget, QTextEdit,
+    QApplication, QDialog, QMainWindow, QMessageBox, QProgressDialog, QStackedWidget,
 )
 from typing import List, Optional, Union, cast
 
@@ -32,6 +32,7 @@ from astrocook.session.history import SessionHistory
 from astrocook.session.session import Session, LogManager
 from astrocook.core.spectrum import Spectrum
 from astrocook.core.utils import resource_path # Import recipe helpers
+from astrocook.gui.message_box import show_custom_message
 
 from astrocook.recipes.registry import all_recipes
 
@@ -344,111 +345,16 @@ class MainWindow(MainMenusMixin, MainPanelsMixin, ContinuumControlsMixin, MainSe
         else:
             self.setWindowTitle(app_name)
 
-    def _show_custom_message(self, title, header, text, icon_name="icon_3d_HR.png", 
-                             buttons=QMessageBox.StandardButton.Ok, 
-                             default_btn=None, 
+    def _show_custom_message(self, title, header, text, icon_name="icon_3d_HR.png",
+                             buttons=QMessageBox.StandardButton.Ok,
+                             default_btn=None,
                              parent=None,
                              checkbox_text=None,
                              detailed_text=None,
                              button_texts=None):
-        target_parent = parent if parent else self
-        
-        msg_box = QMessageBox(target_parent)
-        msg_box.setWindowTitle(title)
-
-        # Convert standard \n line breaks to HTML <br> tags
-        formatted_body = text.replace('\n', '<br>')
-        
-        formatted_text = (
-            f"<p style='font-size: 13pt; font-weight: bold; margin: 0px;'>{header}</p>"
-            f"<p style='font-size: 12pt; font-weight: normal; margin-top: 8px;'>{formatted_body}</p>"
-        )
-        msg_box.setText(formatted_text)
-        
-        try:
-            icon_path = resource_path(os.path.join("assets", icon_name))
-            pixmap = QPixmap(icon_path)
-            if not pixmap.isNull():
-                pixmap = pixmap.scaled(64, 64, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-                msg_box.setIconPixmap(pixmap)
-        except OSError:
-            msg_box.setIcon(QMessageBox.Icon.Information)
-
-        msg_box.setStandardButtons(buttons)
-        for button, label in (button_texts or {}).items():
-            msg_box.button(button).setText(label)
-        if default_btn:
-            msg_box.setDefaultButton(default_btn)
-
-        msg_box.setWindowModality(Qt.WindowModal)
-        
-        msg_box.setStyleSheet("""
-            QLabel { padding-top: 10px; }
-            QCheckBox { margin-top: 10px; font-size: 12pt; }
-        """)
-        
-        # --- [NEW] Permanently visible scrollable box ---
-        if detailed_text:
-            details_box = QTextEdit(msg_box)
-            details_box.setReadOnly(True)
-            details_box.setPlainText(detailed_text)
-            details_box.setMinimumWidth(500)
-            details_box.setMinimumHeight(200)
-            details_box.setMaximumHeight(400)
-            # Add some spacing above it and a slightly darker background to inset it
-            #details_box.setStyleSheet("""
-            #    QTextEdit {
-            #        font-family: monospace; 
-            #        margin-top: 15px; 
-            #        background-color: #f4f5f7;
-            #        border: 1px solid #dcdcdc;
-            #        border-radius: 5px;
-            #        padding: 5px;
-            #    }
-            #    QScrollBar:vertical {
-            #        border: none;
-            #        background: transparent;
-            #        width: 10px;
-            #        margin: 2px;
-            #    }
-            #    QScrollBar::handle:vertical {
-            #        background: #c1c1c1;
-            #        min-height: 30px;
-            #        border-radius: 4px;
-            #    }
-            #    QScrollBar::handle:vertical:hover {
-            #        background: #a8a8a8;
-            #    }
-            #    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-            #        height: 0px; /* Hides the ugly up/down arrow buttons */
-            #    }
-            #    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
-            #        background: none; /* Removes the dark background track */
-            #    }
-            #""")
-
-            # Set the monospace font natively without invoking the CSS engine
-            font = details_box.font()
-            font.setFamily("monospace")
-            details_box.setFont(font)
-
-            # Inject it into the QMessageBox's internal grid layout
-            grid = msg_box.layout()
-            # Add it at the bottom, spanning all columns
-            grid.addWidget(details_box, grid.rowCount(), 0, 1, grid.columnCount())
-            
-        # Add Checkbox if requested
-        cb = None
-        if checkbox_text:
-            cb = QCheckBox(checkbox_text)
-            msg_box.setCheckBox(cb)
-        
-        ret = msg_box.exec()
-        
-        if cb:
-            return ret, cb.isChecked()
-        return ret
-     
+        return show_custom_message(parent if parent else self, title, header, text,
+                                   icon_name, buttons, default_btn, checkbox_text,
+                                   detailed_text, button_texts)
 
     # --- ** NEW Toggle & Animation Methods ** ---
 

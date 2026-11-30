@@ -118,19 +118,20 @@ def test_session_with_error_file(pair):
                                   error_file=str(pair[1])) == 0
 
 
-def _answer(monkeypatch, button):
+def _answer(win, monkeypatch, button):
+    """The window asks with its own message box (the one with the logo)."""
     asked = []
 
-    def question(parent, title, text, *a, **k):
+    def message(title, header, text, *a, **k):
         asked.append(text)
         return button
-    monkeypatch.setattr(QMessageBox, "question", staticmethod(question))
+    monkeypatch.setattr(win, "_show_custom_message", message)
     return asked
 
 
 def test_window_proposes_the_companion(qtbot, monkeypatch, tmp_path, pair):
     win = _new_window(qtbot, monkeypatch, tmp_path)
-    asked = _answer(monkeypatch, QMessageBox.StandardButton.Yes)
+    asked = _answer(win, monkeypatch, QMessageBox.StandardButton.Yes)
     win.open_files([str(pair[0])])
     assert len(asked) == 1 and "QSO_NIRe.fits" in asked[0]
     assert np.isinf(win.active_history.current_state.spec.dy.value[0])
@@ -138,14 +139,14 @@ def test_window_proposes_the_companion(qtbot, monkeypatch, tmp_path, pair):
 
 def test_window_user_refuses(qtbot, monkeypatch, tmp_path, pair):
     win = _new_window(qtbot, monkeypatch, tmp_path)
-    _answer(monkeypatch, QMessageBox.StandardButton.No)
+    _answer(win, monkeypatch, QMessageBox.StandardButton.No)
     win.open_files([str(pair[0])])
     assert np.all(win.active_history.current_state.spec.dy.value == 0)
 
 
 def test_window_error_file_alone_opens_the_flux(qtbot, monkeypatch, tmp_path, pair):
     win = _new_window(qtbot, monkeypatch, tmp_path)
-    asked = _answer(monkeypatch, QMessageBox.StandardButton.Yes)
+    asked = _answer(win, monkeypatch, QMessageBox.StandardButton.Yes)
     win.open_files([str(pair[1])])
     assert len(asked) == 1
     spec = win.active_history.current_state.spec
@@ -154,7 +155,7 @@ def test_window_error_file_alone_opens_the_flux(qtbot, monkeypatch, tmp_path, pa
 
 def test_window_both_selected_no_question(qtbot, monkeypatch, tmp_path, pair):
     win = _new_window(qtbot, monkeypatch, tmp_path)
-    asked = _answer(monkeypatch, QMessageBox.StandardButton.No)
+    asked = _answer(win, monkeypatch, QMessageBox.StandardButton.No)
     win.open_files([str(pair[0]), str(pair[1])])
     assert asked == []
     assert len(win.session_histories) == 1
@@ -167,7 +168,7 @@ def test_resolve_error_files_asks_for_a_single_file(pair):
     flux, err, _ = pair
     asked = []
 
-    def ask(title, text):
+    def ask(title, header, text):
         asked.append(title)
         return True
     assert error_companion.resolve_error_files([str(flux)], ask) == (
@@ -196,3 +197,22 @@ def test_files_that_are_not_images_are_left_alone(tmp_path):
         assert error_companion.find_error_companion(str(p)) is None
         assert error_companion.find_flux_companion(str(p)) is None
         assert not error_companion.is_fits_image_1d(str(p))
+
+
+def test_the_question_has_the_logo_with_and_without_a_window(qtbot, monkeypatch):
+    """The command line asks before the window exists: the same message box
+    (logo, bold header) as the window's, from the one function."""
+    from astrocook.gui import message_box
+    seen = {}
+
+    def exec_(self):
+        seen["logo"] = not self.iconPixmap().isNull()
+        seen["text"] = self.text()
+        seen["parent"] = self.parent()
+        return QMessageBox.StandardButton.Yes
+    monkeypatch.setattr(QMessageBox, "exec", exec_)
+    yes = QMessageBox.StandardButton.Yes
+    assert message_box.show_custom_message(
+        None, "Error array found", "Read it?", "Xe.fits looks like...",
+        buttons=yes | QMessageBox.StandardButton.No) == yes
+    assert seen["logo"] and "Read it?" in seen["text"] and seen["parent"] is None

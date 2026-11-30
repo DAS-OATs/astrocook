@@ -469,11 +469,11 @@ class MainSessionsMixin(HostBase):
         (:func:`~astrocook.io.error_companion.resolve_error_files`)."""
         return resolve_error_files(paths, self._ask_yes_no)
 
-    def _ask_yes_no(self, title: str, text: str) -> bool:
-        return QMessageBox.question(
-            self, title, text,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+    def _ask_yes_no(self, title: str, header: str, text: str) -> bool:
+        return self._show_custom_message(
+            title, header, text,
+            buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            default_btn=QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
 
     def _open_files_in_background(self, paths: List[str], errors=None):
         """A worker loads the files one after the other; each session is
@@ -528,8 +528,9 @@ class MainSessionsMixin(HostBase):
                 text += ", cancelled"
             self.show_status(text)
             if failures:
-                QMessageBox.warning(self, "Some Files Not Opened",
-                                    "These files could not be opened:\n\n" + "\n".join(failures))
+                self._show_custom_message(
+                    "Some Files Not Opened", "Some files could not be opened",
+                    "\n".join(failures))
 
         worker.signals.started.connect(on_started)
         worker.signals.loaded.connect(on_loaded)
@@ -1224,12 +1225,14 @@ class MainSessionsMixin(HostBase):
                 self._update_ui_state(is_valid_session=True)
             else:
                 logger.debug("The session could not be loaded (the reason is logged above).")
-                QMessageBox.warning(self, "Load Error", "Failed to load session.")
+                self._show_custom_message("Load Error", "Failed to load session",
+                                          os.path.basename(file_path))
 
         except Exception as e:
             # The boundary of the opening of a file (B)
             logger.error(f"Could not open {file_path}: {e}", exc_info=True)
-            QMessageBox.critical(self, "Error Loading File", f"Could not load {file_path}:\n{e}")
+            self._show_custom_message("Error Loading File",
+                                      f"Could not load {os.path.basename(file_path)}", str(e))
         finally:
             QApplication.restoreOverrideCursor()
             # Focus the window (on macOS the app may have been in the background)
