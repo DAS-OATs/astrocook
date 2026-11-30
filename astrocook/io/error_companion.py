@@ -14,6 +14,7 @@ agree, and the loader checks that the error is not negative.
 from __future__ import annotations
 
 import os
+import warnings
 from typing import Callable, Dict, List, Optional, Tuple
 
 from astropy.io import fits
@@ -26,9 +27,16 @@ ERROR_SUFFIXES = ("e", "_e", "_err", "_error", "_sig", "_sigma")
 
 def _grid(path: str):
     """``(n, crval, cdelt, crpix)`` of a 1D FITS image, or None if the file
-    is not one (no data in the primary HDU, a table, more axes, no WCS)."""
+    is not one (no data in the primary HDU, a table, more axes, no WCS, or
+    not a FITS file: an archive, a text file). The warnings of astropy about
+    a file that is not FITS are not ours to raise: the question is only
+    whether it is one."""
+    if not path.lower().endswith((".fits", ".fit", ".fts")):
+        return None
     try:
-        with fits.open(path, mode="readonly", memmap=True) as hdul:
+        with warnings.catch_warnings(), \
+                fits.open(path, mode="readonly", memmap=True) as hdul:
+            warnings.simplefilter("ignore")
             if any(isinstance(h, (fits.BinTableHDU, fits.TableHDU)) for h in hdul):
                 return None
             h = hdul[0].header
@@ -39,7 +47,7 @@ def _grid(path: str):
                 return None
             return (int(h["NAXIS1"]), float(h["CRVAL1"]), float(cdelt),
                     float(h.get("CRPIX1", 1.0)))
-    except (OSError, ValueError, TypeError, KeyError):
+    except (OSError, ValueError, TypeError, KeyError):  # UnicodeDecodeError is a ValueError
         return None
 
 

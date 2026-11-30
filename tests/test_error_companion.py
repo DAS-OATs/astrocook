@@ -182,3 +182,17 @@ def test_resolve_error_files_asks_for_a_single_file(pair):
     # refused: opened alone
     assert error_companion.resolve_error_files(
         [str(flux)], lambda *a: False) == ([str(flux)], {})
+
+
+def test_files_that_are_not_images_are_left_alone(tmp_path):
+    """An archive, a text file with a .fits name, a binary one: no companion,
+    no warning (warnings are errors in the tests)."""
+    from test_gui_smoke import SESSION_FILE
+    bad = tmp_path / "bad.fits"
+    bad.write_text("not a spectrum")
+    binary = tmp_path / "binary.fits"
+    binary.write_bytes(bytes(range(256)) * 20)
+    for p in (SESSION_FILE, bad, binary):
+        assert error_companion.find_error_companion(str(p)) is None
+        assert error_companion.find_flux_companion(str(p)) is None
+        assert not error_companion.is_fits_image_1d(str(p))
