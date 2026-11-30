@@ -535,6 +535,27 @@ proportions (the twins, F164), not of the mocks. The width (direction 4)
 is a filter of candidates at R >= 45000 (the metal lines of the forest
 mostly below 12 km/s, the H I mostly above), not a decision.
 
+*The two combined* (after the review, Guido, 30 November 2026): SpIC_H
+decides, the evidence only where |Delta SpIC_H| <= T (in place of
+`SWEEP_TIE`), recounted at first order from the same runs of the sweep
+(grid full, false rarer species; the rich mocks, rarer species accepted /
+right / purity; the H I right on both):
+
+| rule | grid full: false rarer | H I right | rich: rarer accepted / right / purity | H I right |
+|---|---|---|---|---|
+| SpIC_H, `SWEEP_TIE` 0.1 | 369 | 155 | 282 / 228 / 0.809 | 45 |
+| T = 0.1 | 290 | 155 | 252 / 210 / 0.833 | 45 |
+| T = 1 | 281 | 159 | 253 / 212 / 0.838 | 45 |
+| T = 2 | 285 | 163 | 256 / 217 / 0.848 | 46 |
+| T = 4 | 281 | 171 | 260 / 222 / 0.854 | 48 |
+| evidence alone | 366 | 182 | 276 / 222 / 0.804 | 52 |
+
+Better than either alone: a quarter of the false rarer species gone (the
+ties and the near-ties), the purity of the rich mocks 0.81 -> 0.85, a few
+true ions lost (228 -> 222 at T = 4). The other 280 false species are the
+clear wins of under-modelled regions: a rule of decision, not a cure; those
+are for directions 1 and 4 of F174.
+
 Proposed for 7e.1 and 7c.4g (to decide with Guido): the evidence not at the
 centre of the comparison on this evidence, SpIC_H kept; the evidence an
 option, the form in which the prior of the incidence (section 3.4, 7c.4g)
