@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QIntValidator, QDoubleValidator
 from PySide6.QtCore import Qt, QLocale, Signal, QEvent
 
+from astrocook.gui.message_box import plain, show_custom_message
 from astrocook.core.column_names import display_columns, is_core_column
 from astrocook.session.session import Session
 from astrocook.recipes.registry import get_recipe
@@ -442,11 +443,10 @@ class RecipeDialog(QDialog):
                                 )
                             else:
                                 # Fallback just in case
-                                QMessageBox.information(
-                                    self, 
-                                    "Standard Column Selected", 
-                                    f"'{col_name}' is a standard column. Deleting it will clear its contents (fill with NaNs)."
-                                )
+                                show_custom_message(
+                                    self, "Standard Column Selected",
+                                    f"Clearing '{plain(col_name)}'",
+                                    f"'{plain(col_name)}' is a standard column. Deleting it will clear its contents (fill with NaNs).")
                         self._insert_text_into_expression(col_name)
                     return handler
 
@@ -687,6 +687,8 @@ class RecipeDialog(QDialog):
             try:
                 webbrowser.open(url) 
             except (webbrowser.Error, OSError) as e:
-                QMessageBox.warning(self, "Help Error", f"Could not open help URL:\n{e}")
+                show_custom_message(self, "Help Error", "Could not open the help page",
+                                    plain(e))
         else:
-            QMessageBox.information(self, "No Help", "No documentation URL is available for this recipe.")
+            show_custom_message(self, "No Help", "No documentation",
+                                "No documentation URL is available for this recipe.")

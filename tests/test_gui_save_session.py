@@ -57,8 +57,8 @@ def test_saving_to_acs_shows_an_error(window_with_v2_session, monkeypatch, tmp_p
     path = tmp_path / "session.acs"
     _choose_file(monkeypatch, path)
     errors = []
-    monkeypatch.setattr(QMessageBox, "critical",
-                        staticmethod(lambda *args, **kwargs: errors.append(args[2])))
+    monkeypatch.setattr(window, "_show_custom_message",
+                        lambda title, header, text, **k: errors.append(text))
 
     assert window._save_session(history) is False
     assert len(errors) == 1 and ".acs2" in errors[0]

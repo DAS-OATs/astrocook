@@ -1292,7 +1292,7 @@ of the experiment on the evidence, and the decisions taken at the closing.
   ground-state lines (F173, #838); the reproducibility of the groups of
   `metals_auto` (F175, #841); the module of the evidence
   (`fitting/evidence.py`, #844) with its priors of population from the
-  literature (F181); the scripts of the measures in `benchmarks/`
+  literature (F182); the scripts of the measures in `benchmarks/`
   (`identification_hypotheses.py`, `validate_detection.py`,
   `identification_thresholds.py`, `validate_lyab_pairs.py`,
   `validate_sweep.py`, `validate_widths.py`).
@@ -1442,7 +1442,7 @@ After 7c.4d-quater:
    candidates (step 3 of the procedure of the expert, row 7c.4e: the lines
    too narrow for an H I), not a prior of the decision; the incidence
    waits for its calibration on the twins.
-3. *F181*: the values of the priors marked "to verify" in `evidence.py`
+3. *F182*: the values of the priors marked "to verify" in `evidence.py`
    (quoted from later papers and reviews: arXiv was not reachable from the
    session of 7c.4d-quater) to be verified on the articles, and the
    incidence to be calibrated on the twins (F164); open until 7e and 7a.3.
@@ -1457,5 +1457,5 @@ document of 7e.1. The decision of section 12 "the short fit as starting
 values, not the model" is revised by decision (b) of 7c.4e (the model is
 that of the joint recipe). Open findings carried: F164 (calibration),
 F168 (the bias of the continuum, 7b), F172 (the tellurics), F174
-(directions 1, 2 and 4), F181 (the priors); F170 is decided, its form the
+(directions 1, 2 and 4), F182 (the priors); F170 is decided, its form the
 chain of 7e.
