@@ -1487,9 +1487,16 @@
 
 <div class="viewcode-block" id="VoigtFitter.prepare_fit_context">
 <a class="viewcode-back" href="../../../api/astrocook.fitting.voigt_fitter.html#astrocook.fitting.voigt_fitter.VoigtFitter.prepare_fit_context">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_fit_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">z_window_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_fit_context</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">z_window_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
+                            <span class="n">pixels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Prepares the internal state for fitting (masks, background, vectorized data).</span>
+
+<span class="sd">        ``pixels``: the pixels of the residuals (the valid ones among them) in</span>
+<span class="sd">        place of those the components take from the data</span>
+<span class="sd">        (:meth:`feature_mask`); used by the Laplace evidence</span>
+<span class="sd">        (:mod:`astrocook.fitting.evidence`, PR 7c.4d-quater), whose Jacobian</span>
+<span class="sd">        is on the pixels of a comparison.</span>
 <span class="sd">        </span>
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1506,7 +1513,10 @@
 
         <span class="n">active_components</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_system_list</span><span class="o">.</span><span class="n">components</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">uuid</span> <span class="ow">in</span> <span class="n">active_uuids</span><span class="p">]</span> <span class="k">if</span> <span class="n">active_uuids</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_system_list</span><span class="o">.</span><span class="n">components</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_fit_mask</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_mask</span><span class="p">(</span><span class="n">active_components</span><span class="p">,</span> <span class="n">z_window_kms</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pixels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fit_mask</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_mask</span><span class="p">(</span><span class="n">active_components</span><span class="p">,</span> <span class="n">z_window_kms</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fit_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pixels</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span> <span class="o">&amp;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid_mask</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_link_input_cache</span> <span class="o">=</span> <span class="kc">None</span>
         
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_fit_mask</span><span class="p">):</span>

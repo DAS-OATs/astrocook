@@ -1,0 +1,7 @@
+astrocook.fitting.evidence module
+=================================
+
+.. automodule:: astrocook.fitting.evidence
+   :members:
+   :show-inheritance:
+   :undoc-members:
