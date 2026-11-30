@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDia
 
 from astrocook.gui.settings import app_settings, confirm_close_unsaved, starting_folder
 from astrocook.core.resolution import resolution_summary
+from astrocook.io.error_companion import (find_error_companion, find_flux_companion,
+                                          pair_selection)
 from astrocook.session.session import Session, load_session_from_file
 from astrocook.session.history import SessionHistory
 from astrocook.core.structures import HistoryLog
@@ -437,13 +439,15 @@ class MainSessionsMixin(HostBase):
 
     # --- Opening files (one, or several in the background) ---
 
-    def _load_session(self, file_path: str):
+    def _load_session(self, file_path: str, error_file: Optional[str] = None):
         """The session of a file (auto-detected format), or 0. The session
         remembers the path until it is added (``_source_path``): an archive
-        with a marker is then followed."""
+        with a marker is then followed. ``error_file``: the error array of a
+        1D image, in a file of its own."""
         session_name = os.path.splitext(os.path.basename(file_path))[0]
         session = load_session_from_file(archive_path=file_path, name=session_name,
-                                         format_name='auto', gui_context=self.mock_gui_context)
+                                         format_name='auto', gui_context=self.mock_gui_context,
+                                         error_file=error_file)
         if session and session != 0:
             cast(Any, session)._source_path = file_path
         return session
@@ -453,12 +457,51 @@ class MainSessionsMixin(HostBase):
         a background thread with a progress dialog (Guido: several sessions
         took long, with the window frozen and no sign of progress)."""
         paths = [p for p in paths if p]
+        paths, errors = self._resolve_error_files(paths)
         if len(paths) == 1:
-            self.open_session_from_path(paths[0])
+            self.open_session_from_path(paths[0], errors.get(paths[0]))
         elif paths:
-            self._open_files_in_background(paths)
+            self._open_files_in_background(paths, errors)
 
-    def _open_files_in_background(self, paths: List[str]):
+    def _resolve_error_files(self, paths: List[str]):
+        """Flux and error in two files (XSHOOTER_REDUCE: ``X.fits`` and
+        ``Xe.fits``): both selected, they are paired; one selected, the
+        companion found by the name is proposed and the user confirms (the
+        name only proposes, nothing is read silently). Returns the paths to
+        open and ``{flux: error}``."""
+        paths, errors = pair_selection(paths)
+        out = []
+        for p in paths:
+            if p not in errors:
+                companion = find_error_companion(p)
+                if companion is not None:
+                    if self._ask_yes_no(
+                            "Error array found",
+                            f"{os.path.basename(companion)} looks like the error "
+                            f"array of {os.path.basename(p)} (same size and "
+                            f"wavelength scale).\n\nRead it as the error of the "
+                            f"spectrum?"):
+                        errors[p] = companion
+                else:
+                    flux = find_flux_companion(p)
+                    if flux is not None and self._ask_yes_no(
+                            "Flux file found",
+                            f"{os.path.basename(p)} looks like the error array of "
+                            f"{os.path.basename(flux)}.\n\nOpen "
+                            f"{os.path.basename(flux)} with it as the error?"):
+                        out.append(flux)
+                        errors[flux] = p
+                        continue
+            out.append(p)
+        return out, errors
+
+    def _ask_yes_no(self, title: str, text: str) -> bool:
+        return QMessageBox.question(
+            self, title, text,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+
+    def _open_files_in_background(self, paths: List[str], errors=None):
         """A worker loads the files one after the other; each session is
         added as soon as it is ready; Cancel skips those not yet started;
         the failures are told once, at the end."""
@@ -468,7 +511,9 @@ class MainSessionsMixin(HostBase):
         dialog.setWindowModality(Qt.WindowModality.WindowModal)
         dialog.setMinimumDuration(0)
         dialog.setValue(0)
-        worker = SessionLoadWorker(paths, self._load_session)
+        errors = errors or {}
+        worker = SessionLoadWorker(
+            paths, lambda p: self._load_session(p, errors.get(p)))
         failures = []
         started = time.perf_counter()
 
@@ -1181,7 +1226,7 @@ class MainSessionsMixin(HostBase):
 
         self._update_undo_redo_actions()
 
-    def open_session_from_path(self, file_path: str):
+    def open_session_from_path(self, file_path: str, error_file: Optional[str] = None):
         """
         Public method to load a session directly from a path string.
         Used by macOS FileOpen events and Drag & Drop.
@@ -1196,7 +1241,7 @@ class MainSessionsMixin(HostBase):
         
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            new_session = self._load_session(file_path)
+            new_session = self._load_session(file_path, error_file)
 
             if new_session and new_session != 0:
                 self.add_session(new_session)

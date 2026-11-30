@@ -193,6 +193,11 @@ def main():
     elif hasattr(app, 'startup_files') and app.startup_files:
         files_to_load.extend(app.startup_files)
 
+    # Flux and error in two files, both on the command line: paired
+    # (a single file is opened alone: the window asks, the command line not)
+    from astrocook.io.error_companion import pair_selection
+    files_to_load, error_files = pair_selection(files_to_load)
+
     # C. Load loop
     for file_path in files_to_load:
         real_path = os.path.realpath(file_path)
@@ -205,7 +210,8 @@ def main():
                 name = os.path.splitext(os.path.basename(real_path))[0]
                 
                 # Note: We now use 'auto' as the standard thanks to your previous fix
-                new_sess = load_session_from_file(real_path, name, mock_gui, format_name='auto')
+                new_sess = load_session_from_file(real_path, name, mock_gui, format_name='auto',
+                                                  error_file=error_files.get(file_path))
                 
                 if new_sess and new_sess != 0:
                     # An archive with a marker is followed by the window
@@ -231,7 +237,7 @@ def main():
     main_window = MainWindow(loaded_sessions, None)
 
     # Connecting the signal to open files when requested by macOS
-    app.file_open_requested.connect(lambda path: main_window.open_session_from_path(path))
+    app.file_open_requested.connect(lambda path: main_window.open_files([path]))
 
     main_window.show()
 
