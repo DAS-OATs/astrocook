@@ -577,9 +577,10 @@ def test_script_result_replaces_the_history(qtbot, ready):
 def test_script_error(ready, monkeypatch):
     window = ready
     errors = []
-    monkeypatch.setattr(QMessageBox, "critical", staticmethod(lambda *a: errors.append(a[2])))
+    monkeypatch.setattr(window, "_show_custom_message",
+                        lambda title, header, text, **k: errors.append((header, text)))
     window._on_script_error((3, "smooth(x)", "bad"))
-    assert errors == ["Failed on line 3:\nsmooth(x)\n\nError: bad"]
+    assert errors == [("The script stopped at line 3", "smooth(x)\n\nError: bad")]
 
 
 def test_log_scripter(ready):

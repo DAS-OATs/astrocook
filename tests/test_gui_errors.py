@@ -111,11 +111,12 @@ def test_failed_log_entry_keeps_log_and_state_together(ready, monkeypatch):  # n
         raise RuntimeError("log")
     monkeypatch.setattr(history.log_manager, "add_entry", broken)
     shown = []
-    monkeypatch.setattr(QMessageBox, "critical", staticmethod(lambda *a: shown.append(a[2])))
+    monkeypatch.setattr(win, "_show_custom_message",
+                        lambda title, header, text, **k: shown.append((header, text)))
     state = history.current_state
     win._process_recipe_result((state.with_new_spectrum(state.spec), "smooth",
                                    {"sigma_kms": "10.0"}))
-    assert shown == ["Could not show the result of the recipe:\nlog"]
+    assert shown == [("Could not show the result of the recipe", "log")]
     assert len(history.states) == states
     assert len(history.log_manager.entries) == entries
 
@@ -129,14 +130,15 @@ def test_failed_export_is_shown(ready, monkeypatch, tmp_path):  # noqa: F811
     _save_as(win, monkeypatch, tmp_path)
     recipes = type(win.active_history.current_state.file)
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: warned.append(a[2])))
+    monkeypatch.setattr(win, "_show_custom_message",
+                        lambda title, header, text, **k: warned.append((header, text)))
     # Since phase 6-bis (PR 3) the recipe raises the reason, shown here
 
     def fail(self, **kw):
         raise RecipeFailed("No space left on device")
     monkeypatch.setattr(recipes, "export_ascii", fail)
     win._on_recipe_requested("file", "export_ascii", {"targets": "y, dy"}, {})
-    assert warned == ["The data could not be exported:\nNo space left on device."]
+    assert warned == [("The data could not be exported", "No space left on device.")]
     # False: the targets name nothing to export
     monkeypatch.setattr(recipes, "export_ascii", lambda self, **kw: False)
     win._on_recipe_requested("file", "export_ascii", {"targets": "y, dy"}, {})
