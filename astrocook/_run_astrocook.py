@@ -193,10 +193,23 @@ def main():
     elif hasattr(app, 'startup_files') and app.startup_files:
         files_to_load.extend(app.startup_files)
 
-    # Flux and error in two files, both on the command line: paired
-    # (a single file is opened alone: the window asks, the command line not)
-    from astrocook.io.error_companion import pair_selection
-    files_to_load, error_files = pair_selection(files_to_load)
+    # Flux and error in two files: paired if both are on the command line,
+    # otherwise the companion is proposed (as the window does)
+    from astrocook.io.error_companion import resolve_error_files
+    from PySide6.QtWidgets import QMessageBox
+
+    def ask_yes_no(title, text):
+        if splash:
+            splash.hide()  # it stays on top of the question
+        answer = QMessageBox.question(
+            None, title, text,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+        if splash:
+            splash.show()
+        return answer
+
+    files_to_load, error_files = resolve_error_files(files_to_load, ask_yes_no)
 
     # C. Load loop
     for file_path in files_to_load:

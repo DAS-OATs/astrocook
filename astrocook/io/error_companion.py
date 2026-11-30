@@ -14,7 +14,7 @@ agree, and the loader checks that the error is not negative.
 from __future__ import annotations
 
 import os
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from astropy.io import fits
 import numpy as np
@@ -102,3 +102,36 @@ def pair_selection(paths: List[str]) -> Tuple[List[str], Dict[str, str]]:
             errors[p] = norm[os.path.abspath(c)]
             used.add(os.path.abspath(c))
     return [p for p in paths if os.path.abspath(p) not in used], errors
+
+
+def resolve_error_files(paths: List[str],
+                        ask: Callable[[str, str], bool]) -> Tuple[List[str], Dict[str, str]]:
+    """What to open and with which error files. Both files selected: paired
+    (:func:`pair_selection`). One file selected: the companion found by the
+    name is proposed through ``ask(title, text) -> bool`` and nothing is
+    read silently (the window and the command line ask in their own way).
+    Returns the paths to open and ``{flux: error}``."""
+    paths, errors = pair_selection(paths)
+    out = []
+    for p in paths:
+        if p not in errors:
+            companion = find_error_companion(p)
+            if companion is not None:
+                if ask("Error array found",
+                       f"{os.path.basename(companion)} looks like the error "
+                       f"array of {os.path.basename(p)} (same size and "
+                       f"wavelength scale).\n\nRead it as the error of the "
+                       f"spectrum?"):
+                    errors[p] = companion
+            else:
+                flux = find_flux_companion(p)
+                if flux is not None and ask(
+                        "Flux file found",
+                        f"{os.path.basename(p)} looks like the error array of "
+                        f"{os.path.basename(flux)}.\n\nOpen "
+                        f"{os.path.basename(flux)} with it as the error?"):
+                    out.append(flux)
+                    errors[flux] = p
+                    continue
+        out.append(p)
+    return out, errors

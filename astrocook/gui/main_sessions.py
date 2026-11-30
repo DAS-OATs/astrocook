@@ -23,8 +23,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDia
 
 from astrocook.gui.settings import app_settings, confirm_close_unsaved, starting_folder
 from astrocook.core.resolution import resolution_summary
-from astrocook.io.error_companion import (find_error_companion, find_flux_companion,
-                                          pair_selection)
+from astrocook.io.error_companion import resolve_error_files
 from astrocook.session.session import Session, load_session_from_file
 from astrocook.session.history import SessionHistory
 from astrocook.core.structures import HistoryLog
@@ -465,35 +464,10 @@ class MainSessionsMixin(HostBase):
 
     def _resolve_error_files(self, paths: List[str]):
         """Flux and error in two files (XSHOOTER_REDUCE: ``X.fits`` and
-        ``Xe.fits``): both selected, they are paired; one selected, the
-        companion found by the name is proposed and the user confirms (the
-        name only proposes, nothing is read silently). Returns the paths to
-        open and ``{flux: error}``."""
-        paths, errors = pair_selection(paths)
-        out = []
-        for p in paths:
-            if p not in errors:
-                companion = find_error_companion(p)
-                if companion is not None:
-                    if self._ask_yes_no(
-                            "Error array found",
-                            f"{os.path.basename(companion)} looks like the error "
-                            f"array of {os.path.basename(p)} (same size and "
-                            f"wavelength scale).\n\nRead it as the error of the "
-                            f"spectrum?"):
-                        errors[p] = companion
-                else:
-                    flux = find_flux_companion(p)
-                    if flux is not None and self._ask_yes_no(
-                            "Flux file found",
-                            f"{os.path.basename(p)} looks like the error array of "
-                            f"{os.path.basename(flux)}.\n\nOpen "
-                            f"{os.path.basename(flux)} with it as the error?"):
-                        out.append(flux)
-                        errors[flux] = p
-                        continue
-            out.append(p)
-        return out, errors
+        ``Xe.fits``): paired if both are selected, otherwise the companion
+        found by the name is proposed and the user confirms
+        (:func:`~astrocook.io.error_companion.resolve_error_files`)."""
+        return resolve_error_files(paths, self._ask_yes_no)
 
     def _ask_yes_no(self, title: str, text: str) -> bool:
         return QMessageBox.question(

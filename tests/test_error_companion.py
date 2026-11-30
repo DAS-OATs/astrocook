@@ -159,3 +159,26 @@ def test_window_both_selected_no_question(qtbot, monkeypatch, tmp_path, pair):
     assert asked == []
     assert len(win.session_histories) == 1
     assert np.isinf(win.active_history.current_state.spec.dy.value[0])
+
+
+def test_resolve_error_files_asks_for_a_single_file(pair):
+    """The command line uses the same function as the window: one file only
+    gets the question, in both directions; both files, none."""
+    flux, err, _ = pair
+    asked = []
+
+    def ask(title, text):
+        asked.append(title)
+        return True
+    assert error_companion.resolve_error_files([str(flux)], ask) == (
+        [str(flux)], {str(flux): str(err)})
+    assert error_companion.resolve_error_files([str(err)], ask) == (
+        [str(flux)], {str(flux): str(err)})
+    assert asked == ["Error array found", "Flux file found"]
+    asked.clear()
+    assert error_companion.resolve_error_files([str(flux), str(err)], ask)[1] \
+        == {str(flux): str(err)}
+    assert asked == []
+    # refused: opened alone
+    assert error_companion.resolve_error_files(
+        [str(flux)], lambda *a: False) == ([str(flux)], {})
