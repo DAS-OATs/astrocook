@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import QApplication, QMessageBox, QProgressDialog
 
+from astrocook.gui.message_box import plain
 from astrocook.session.history import SessionHistory
 
 from .log_scripter_dialog import LogScripterDialog
@@ -82,7 +83,8 @@ class MainScriptsMixin(HostBase):
         """
         
         if not self.active_history:
-            QMessageBox.warning(self, "No Session", "Cannot run script: No active session.")
+            self._show_custom_message("No Session", "Cannot run the script",
+                                      "There is no active session.")
             return
         if self._refuse_if_followed("Running a script"):
             return
@@ -145,10 +147,9 @@ class MainScriptsMixin(HostBase):
         self._safely_close_progress_dialog()
             
         logger.error(f"The script stopped at line {line_num} ({line}): {error_msg}")
-        QMessageBox.critical(
-            self, 
-            "Script Error",
-            f"Failed on line {line_num}:\n{line}\n\nError: {error_msg}"
+        self._show_custom_message(
+            "Script Error", f"The script stopped at line {line_num}",
+            f"{plain(line)}\n\nError: {plain(error_msg)}"
         )
         if self.log_scripter_dialog:
             self.log_scripter_dialog._update_button_state()

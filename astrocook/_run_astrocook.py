@@ -197,14 +197,15 @@ def main():
     # otherwise the companion is proposed (as the window does)
     from astrocook.io.error_companion import resolve_error_files
     from PySide6.QtWidgets import QMessageBox
+    from astrocook.gui.message_box import show_custom_message
 
-    def ask_yes_no(title, text):
+    def ask_yes_no(title, header, text):
         if splash:
             splash.hide()  # it stays on top of the question
-        answer = QMessageBox.question(
-            None, title, text,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+        answer = show_custom_message(
+            None, title, header, text,
+            buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            default_btn=QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
         if splash:
             splash.show()
         return answer

@@ -1,12 +1,13 @@
 import logging
 from PySide6.QtWidgets import (
-    QDialog, QMessageBox, QVBoxLayout, QHBoxLayout, QTextEdit, QPushButton, QDialogButtonBox, 
+    QDialog, QVBoxLayout, QHBoxLayout, QTextEdit, QPushButton, QDialogButtonBox, 
     QFileDialog, QMenu
 )
 from PySide6.QtGui import QFontDatabase, QKeySequence, QTextCursor
 from typing import TYPE_CHECKING, Any, Optional
 
 # --- V2 Imports ---
+from astrocook.gui.message_box import plain, show_custom_message
 from astrocook.recipes.registry import RECIPES
 from astrocook.core.structures import HistoryLog
 from astrocook.gui.log_script import log_to_script
@@ -212,7 +213,8 @@ class LogScripterDialog(QDialog):
     def _on_save_log(self):
         """Saves the scripter's text content to a file."""
         if not self.log_object:
-            QMessageBox.warning(self, "No Log", "Nothing to save.")
+            show_custom_message(self, "No Log", "Nothing to save",
+                                "The log is empty.")
             return
             
         # Suggest a filename
@@ -235,7 +237,7 @@ class LogScripterDialog(QDialog):
                 logger.info(f"Log saved to {file_name}.")
             except (OSError, UnicodeError) as e:
                 logger.error(f"Could not save the log to {file_name}: {e}")
-                QMessageBox.critical(self, "Save Error", f"Could not save file:\n{e}")
+                show_custom_message(self, "Save Error", "Could not save the file", plain(e))
 
     def _on_insert_recipe(self):
         """Shows a menu of available recipes to insert as a template."""
