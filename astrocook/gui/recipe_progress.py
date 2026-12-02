@@ -7,7 +7,7 @@ Moved out of ``main_window.py`` in phase 5 (split of the GUI).
 import logging
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QProgressBar,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QProgressBar,
                                QPushButton, QVBoxLayout)
 
 from astrocook.recipes.progress import is_progress_line, parse_progress
@@ -108,8 +108,14 @@ class RecipeProgressDialog(QDialog):
         if clean_msg:
             # Update the text label
             self.status_label.setText(clean_msg)
-            # Force UI update immediately so text doesn't lag behind heavy calculations
-            QApplication.processEvents()
+            # Painted at once, without processing the other events: the
+            # recipe runs in a worker thread, and processEvents() here
+            # delivered its error signal inside this slot, so that the modal
+            # message of the error opened within the slot of this dialog;
+            # on macOS it stayed empty and the GUI hung (doublets_auto
+            # with the System Inspector open, reported by Guido, 2 December
+            # 2026)
+            self.status_label.repaint()
     
     def _on_stop_clicked(self):
         self.stop_btn.setEnabled(False)

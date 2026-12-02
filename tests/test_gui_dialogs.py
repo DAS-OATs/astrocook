@@ -10,7 +10,7 @@ import logging
 import sys
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QDialogButtonBox, QLabel, QPushButton
 
 from astrocook.gui import main_window
@@ -41,6 +41,20 @@ def test_progress_dialog(qtbot):
     assert dialog.status_label.text() == "Fitting group 3 of 7"
     dialog.update_log("   ")  # blank: the last status stays
     assert dialog.status_label.text() == "Fitting group 3 of 7"
+
+
+def test_progress_dialog_does_not_process_other_events(qtbot):
+    # A status shown does not deliver the events waiting in the queue: the
+    # error signal of the recipe was delivered inside this slot, and its
+    # modal message hung the GUI on macOS (doublets_auto, 2 December 2026)
+    dialog = RecipeProgressDialog("doublets_auto")
+    qtbot.addWidget(dialog)
+    delivered = []
+    QTimer.singleShot(0, lambda: delivered.append(True))
+    dialog.update_log("Fitting group 3 of 7")
+    assert dialog.status_label.text() == "Fitting group 3 of 7"
+    assert delivered == []
+    qtbot.waitUntil(lambda: delivered == [True])
 
 
 def test_progress_dialog_stop(qtbot):
