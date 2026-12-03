@@ -13,7 +13,7 @@ from typing import List, Literal, Tuple, Dict, Any, Optional, Union, overload
 from astrocook.core.atomic_data import ATOM_DATA, STANDARD_MULTIPLETS, is_multiplet, series_lines
 from astrocook.fitting.component_flags import FitPixels, measurement_flags, with_measurement_flags
 from astrocook.fitting.fit_record import final_record, fit_record, previous_fit
-from astrocook.fitting.lsf import PixelLSF
+from astrocook.fitting.lsf import TABLE, PixelLSF
 from astrocook.core.spectrum import Spectrum
 from astrocook.core.structures import ComponentData
 from astrocook.core.system_list import SystemList
@@ -275,6 +275,14 @@ class VoigtFitter:
             logger.debug(f"VoigtFitter: Variable resolution, median R={np.median(finite):.0f}")
         else:
             logger.debug("VoigtFitter: No resolution found. Fitting unconvolved profiles.")
+        #: The tabulated LSF of the spectrum (7d.8): in place of the
+        #: Gaussian of the 'resol' column when present
+        self._lsf_table = self._spectrum.lsf_table
+        if self._lsf_table is not None:
+            logger.debug(f"VoigtFitter: {self._lsf_table.describe()}")
+            # The flags read the R of the Gaussian of the same FWHM as
+            # the table at each pixel
+            self._r_pix = self._lsf_table.equivalent_resolution(0.1 * self._x_ang)
 
         # Placeholders
         self._fit_mask: Any = None
@@ -319,11 +327,16 @@ class VoigtFitter:
         if comp.resol is not None and comp.resol > 0:
             return float(comp.resol), 'R'
 
-        # 2. Variable Column (Instrument baseline)
+        # 2. The tabulated LSF of the spectrum (7d.8), in place of its
+        # Gaussian
+        if self._lsf_table is not None:
+            return 0.0, TABLE
+
+        # 3. Variable Column (Instrument baseline)
         if self._use_variable_resolution:
             return -1.0, 'column' # Sentinel value for "Use Column"
             
-        # 3. Global Default (Fallback)
+        # 4. Global Default (Fallback)
         if self._global_resol_val > 0:
             return self._global_resol_val, self._global_resol_unit
             
@@ -334,10 +347,13 @@ class VoigtFitter:
         depth is computed on ``self._x_tau``, the model on the pixels.
         Without ``cache``, for a model computed once (see ``PixelLSF``)."""
         r_values: List[Any] = []
-        if self._use_variable_resolution and self._resol_column is not None:
-            r_values.extend(self._resol_column[sl][np.isfinite(self._resol_column[sl])])
-        if self._global_resol_val > 0:
-            r_values.append(self._global_resol_val)
+        # With a table (7d.8) the resolution of the spectrum is not used by
+        # the convolution: the table sets its own reach and step
+        if self._lsf_table is None:
+            if self._use_variable_resolution and self._resol_column is not None:
+                r_values.extend(self._resol_column[sl][np.isfinite(self._resol_column[sl])])
+            if self._global_resol_val > 0:
+                r_values.append(self._global_resol_val)
         r_values.extend(c.resol for c in self._system_list.components
                         if c.resol is not None and c.resol > 0)
         r_min = float(np.min(r_values)) if r_values else None
@@ -356,7 +372,7 @@ class VoigtFitter:
                     break
         b_min = float(np.min(b_values)) if b_values else None
         self._lsf = PixelLSF(self._xmin_ang[sl], self._xmax_ang[sl], r_min=r_min, r_max=r_max,
-                             b_min=b_min, cache=cache)
+                             b_min=b_min, cache=cache, table=self._lsf_table)
         self._x_tau = self._lsf.x_fine
 
     def _compute_model(self, p_free: np.ndarray) -> np.ndarray:
@@ -542,6 +558,8 @@ class VoigtFitter:
     def _lsf_matrix(self, res_key: Tuple[float, str]) -> sparse.csr_matrix:
         """The LSF of ``_convolved`` as a matrix (``PixelLSF.matrix``)."""
         res_val, res_unit = res_key
+        if res_unit == TABLE:
+            return self._lsf.matrix(TABLE)
         if res_unit == 'column' and self._resol_calc is not None:
             return self._lsf.matrix(self._resol_calc, key='column')
         if res_val > 0:
@@ -1488,7 +1506,9 @@ class VoigtFitter:
             flux_fine[j0:j1] = np.exp(-tau_arr)
         r: Any
         key: Any
-        if res_unit == 'column' and self._resol_calc is not None:
+        if res_unit == TABLE:
+            r, key = TABLE, TABLE
+        elif res_unit == 'column' and self._resol_calc is not None:
             r, key = self._resol_calc, 'column'
         elif res_val > 0:
             r, key = res_val, res_val

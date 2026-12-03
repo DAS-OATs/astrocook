@@ -19,9 +19,11 @@ in three sections, each shown only when it has something to say:
 
 The upper limits (7d.7) have a section of their own: for a row of a limit,
 the limit alone (:func:`limit_html`); for a component, after the others,
-the limits at its redshift (:func:`limits_here_html`). The plot of the
-tabulated LSF (7d.8) will add its own: :meth:`DetailsPanel.sections` is
-the one place that lists them.
+the limits at its redshift (:func:`limits_here_html`). With a tabulated
+LSF (7d.8), the component section ends with the kernel at its strongest
+line over the Gaussian of the same FWHM (:func:`lsf_html`, the image by
+:func:`lsf_plot_png`). :meth:`DetailsPanel.sections` is the one place that
+lists the sections.
 
 The HTML of each section is built by a function of the data only, so that
 the tests read it without a window.
@@ -34,12 +36,18 @@ from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 from PySide6.QtCore import QUrl, Signal
+from PySide6.QtGui import QImage, QPalette, QTextDocument
 from PySide6.QtWidgets import QSizePolicy, QTextBrowser, QVBoxLayout, QWidget
 
+from ..core.atomic_data import ATOM_DATA
+from ..core.lsf_table import LSFTable
 from ..core.structures import ComponentData, FitRecord
 from ..core.upper_limits import UpperLimit
 from ..fitting.component_flags import (
-    SATURATED_TAU, TELLURIC_DEPTH, UNRESOLVED_RATIO, FitPixels, flag_quantities)
+    SATURATED_TAU, TELLURIC_DEPTH, UNRESOLVED_RATIO, FitPixels, b_instrumental,
+    flag_quantities)
+from ..fitting.voigt_fitter import _transitions
+from .theme import SELECTION
 from .inspector_table import C_KMS, dz_kms, flag_cue, pretty_expression
 
 #: The width of the panel (pixels) from which the sections are in two columns
@@ -50,6 +58,11 @@ NOTHING_SELECTED = "Select a component in the table to see its details."
 
 #: The anchor of a member of the group, followed by its uuid
 MEMBER_SCHEME = "component"
+
+#: The name of the image of the kernel of the LSF in the HTML (7d.8)
+LSF_IMAGE = "lsf:kernel"
+#: Its size (pixels)
+LSF_IMAGE_SIZE = (300, 150)
 
 _PARAMS = ("z", "logN", "b", "btur")
 _UNITS = {"z": "", "logN": "", "b": " km/s", "btur": " km/s"}
@@ -158,9 +171,11 @@ def _value(comp: ComponentData, param: str, free: bool) -> str:
 
 
 def component_html(comp: ComponentData, pixels: Optional[FitPixels],
-                   constraints: Dict[str, object]) -> str:
+                   constraints: Dict[str, object],
+                   lsf_table: Optional[LSFTable] = None) -> str:
     """The values of ``comp``, the quantities of the criteria of its flags
-    (on ``pixels``, the whole spectrum) and its flags, one per line."""
+    (on ``pixels``, the whole spectrum), its flags, one per line, and the
+    tabulated LSF of the spectrum, if any (:func:`lsf_html`)."""
     rows = []
     for param in _PARAMS:
         if param == "btur" and not comp.btur and "btur" not in constraints:
@@ -200,8 +215,81 @@ def component_html(comp: ComponentData, pixels: Optional[FitPixels],
     _, messages = flag_cue(comp)
     if messages:
         out += _heading("Flags") + "<br>".join(f"⚠ {html.escape(m)}" for m in messages)
-    # 7d.8: the plot of the LSF at the strongest line goes here
-    return out
+    return out + lsf_html(comp, lsf_table, pixels)
+
+
+# --- The tabulated LSF (7d.8) ----------------------------------------------------
+
+def lsf_wavelength(comp: ComponentData, pixels: Optional[FitPixels]) -> Optional[float]:
+    """The observed wavelength (nm) of the strongest line of ``comp`` (that
+    of the criteria of the flags, in the spectrum); without the pixels, of
+    its strongest line. None if its series has no known line."""
+    q = flag_quantities(comp, pixels)[0] if pixels is not None else None
+    if q is not None and q.strongest in ATOM_DATA:
+        return 0.1 * ATOM_DATA[q.strongest]['wave'] * (1 + comp.z)
+    atoms = [ATOM_DATA[t] for t in _transitions(comp.series) if t in ATOM_DATA]
+    if not atoms:
+        return None
+    best = max(atoms, key=lambda at: at['f'] * at['wave'])
+    return 0.1 * best['wave'] * (1 + comp.z)
+
+
+def lsf_html(comp: ComponentData, table: Optional[LSFTable],
+             pixels: Optional[FitPixels]) -> str:
+    """The tabulated LSF at the strongest line of ``comp``: its source, its
+    FWHM, the R and b_inst of the Gaussian of the same FWHM, and the image
+    :data:`LSF_IMAGE` (:func:`lsf_plot_png`). Empty without a table."""
+    if table is None:
+        return ""
+    lam = lsf_wavelength(comp, pixels)
+    if lam is None:
+        return ""
+    fwhm = table.fwhm_at(lam)
+    resol = table.resolving_power_at(lam)
+    rows = [_row("Source", html.escape(table.source or "not said")),
+            _row(f"At {lam:.2f} nm", f"FWHM {fwhm:.2f} km/s: R = {resol:.0f}, "
+                 f"b<sub>inst</sub> = {b_instrumental(resol):.2f} km/s as a Gaussian")]
+    if comp.resol:
+        rows.append(_row("This component", f"its own R ({comp.resol:.0f}), a Gaussian: "
+                         "the table is not used for it"))
+    return (_heading("Instrumental profile: tabulated")
+            + _table(rows)
+            + f"<p style='margin: 4px 0 0 0'><img src='{LSF_IMAGE}' "
+              f"width='{LSF_IMAGE_SIZE[0]}' height='{LSF_IMAGE_SIZE[1]}'></p>")
+
+
+def lsf_plot_png(table: LSFTable, lam_nm: float, dark: bool = False) -> bytes:
+    """The kernel of ``table`` at ``lam_nm`` over the Gaussian of the same
+    FWHM (both with unit area), as a PNG of :data:`LSF_IMAGE_SIZE`."""
+    import io
+
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    fg = "#e6e6e6" if dark else "#202020"
+    w, h = LSF_IMAGE_SIZE
+    # Drawn at twice the size of the image in the panel, for a sharp text
+    fig = Figure(figsize=(w / 100, h / 100), dpi=200)
+    FigureCanvasAgg(fig)
+    ax = fig.add_axes((0.04, 0.28, 0.92, 0.68))
+    u = table.velocity
+    kernel = table.kernel_at(lam_nm)
+    sigma = table.fwhm_at(lam_nm) / (2.0 * np.sqrt(2.0 * np.log(2.0)))
+    gauss = np.exp(-0.5 * (u / sigma) ** 2) / (sigma * np.sqrt(2.0 * np.pi))
+    ax.plot(u, gauss, color=fg, lw=1.0, ls='--', label="Gaussian, same FWHM")
+    ax.plot(u, kernel, color=SELECTION, lw=1.6, label="table")
+    shown = np.flatnonzero(np.maximum(kernel, gauss) > 1e-3 * kernel.max())
+    ax.set_xlim(u[shown[0]], u[shown[-1]])
+    ax.set_xlabel("velocity (km/s)", color=fg, fontsize=7)
+    ax.tick_params(colors=fg, labelsize=6, length=2)
+    ax.set_yticks([])
+    for spine in ax.spines.values():
+        spine.set_color(fg)
+    ax.legend(fontsize=6, frameon=False, labelcolor=fg, loc='upper right')
+    fig.patch.set_alpha(0.0)
+    ax.patch.set_alpha(0.0)
+    buf = io.BytesIO()
+    fig.savefig(buf, format='png', transparent=True)
+    return buf.getvalue()
 
 
 # --- 3. The parameter ------------------------------------------------------------
@@ -329,6 +417,21 @@ def limits_here_html(comp: ComponentData, limits: Sequence[UpperLimit]) -> str:
 
 # --- The widget ------------------------------------------------------------------
 
+class _Browser(QTextBrowser):
+    """The text of the panel, with the image of the LSF (7d.8) as a
+    resource of its own."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.images: Dict[str, QImage] = {}
+
+    def loadResource(self, type_: int, name: "QUrl | str"):  # noqa: N802 (Qt)
+        image = self.images.get(name.toString() if isinstance(name, QUrl) else name)
+        if type_ == int(QTextDocument.ResourceType.ImageResource.value) and image is not None:
+            return image
+        return super().loadResource(type_, name)
+
+
 class DetailsPanel(QWidget):
     """The Details panel: the text of the sections of the selected
     component. Shown or hidden by the box "Details" of the inspector,
@@ -342,7 +445,7 @@ class DetailsPanel(QWidget):
         super().__init__(parent)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        self.browser = QTextBrowser()
+        self.browser = _Browser()
         self.browser.setOpenLinks(False)
         self.browser.anchorClicked.connect(self._on_anchor)
         self.browser.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -371,12 +474,14 @@ class DetailsPanel(QWidget):
     @staticmethod
     def sections(comp: ComponentData, components: Sequence[ComponentData],
                  constraints: Dict[str, object], pixels: Optional[FitPixels],
-                 param: Optional[str], limits: Sequence[UpperLimit] = ()) -> List[str]:
+                 param: Optional[str], limits: Sequence[UpperLimit] = (),
+                 lsf_table: Optional[LSFTable] = None) -> List[str]:
         """The HTML of the sections that have something to say, in order:
-        group, component, parameter, the upper limits at its redshift."""
+        group, component (with the tabulated LSF), parameter, the upper
+        limits at its redshift."""
         parts: List[Callable[[], str]] = [
             lambda: group_html(comp, components),
-            lambda: component_html(comp, pixels, constraints),
+            lambda: component_html(comp, pixels, constraints, lsf_table),
             lambda: parameter_html(comp, param, constraints.get(param) if param else None,
                                    components),
             lambda: limits_here_html(comp, limits),
@@ -388,7 +493,8 @@ class DetailsPanel(QWidget):
                        constraints: Optional[Dict[str, object]] = None,
                        pixels: Optional[FitPixels] = None,
                        param: Optional[str] = None,
-                       limits: Sequence[UpperLimit] = ()) -> None:
+                       limits: Sequence[UpperLimit] = (),
+                       lsf_table: Optional[LSFTable] = None) -> None:
         """Show the details of ``comp`` (None: nothing selected)."""
         self._comp = comp
         self._limit = None
@@ -396,8 +502,14 @@ class DetailsPanel(QWidget):
             self._parts = []
             self.browser.setHtml(f"<p style='color: gray'>{NOTHING_SELECTED}</p>")
             return
+        self.browser.images.pop(LSF_IMAGE, None)
+        lam = lsf_wavelength(comp, pixels) if lsf_table is not None else None
+        if lsf_table is not None and lam is not None:
+            dark = self.palette().color(QPalette.ColorRole.Base).lightness() < 128
+            self.browser.images[LSF_IMAGE] = QImage.fromData(
+                lsf_plot_png(lsf_table, lam, dark=dark))
         self._parts = self.sections(comp, components, constraints or {}, pixels, param,
-                                    limits)
+                                    limits, lsf_table)
         self._has_group = comp.fit is not None or comp.chi2 is not None
         self._render()
 
@@ -441,5 +553,6 @@ class DetailsPanel(QWidget):
 
 
 __all__ = ["DetailsPanel", "group_html", "component_html", "parameter_html",
-           "limit_html", "limits_here_html", "component_name", "MEMBER_SCHEME"]
+           "limit_html", "limits_here_html", "component_name", "MEMBER_SCHEME",
+           "lsf_html", "lsf_plot_png", "LSF_IMAGE"]
 

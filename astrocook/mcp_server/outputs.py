@@ -30,6 +30,9 @@ class SpectrumSummary(BaseModel):
     resol: float = Field(description=(
         "Resolving power R of the spectrum (median over the pixels, from "
         "its resol column); 0 if not set."))
+    lsf: Optional[str] = Field(None, description=(
+        "The tabulated instrumental profile used by the fits in place of the "
+        "Gaussian of resol (file_import_lsf); None: the Gaussian."))
     has_continuum: bool = Field(description="Whether a continuum is present.")
     n_components: int = Field(description="Number of absorption components.")
 
@@ -92,6 +95,7 @@ def spectrum_summary(session: Session) -> SpectrumSummary:
         z_em=float(spec._data.z_em),
         z_ref=(spec.axis_z_ref() if x.unit.is_equivalent(au.km / au.s) else None),
         resol=_median_resolution(spec),
+        lsf=spec.lsf_table.describe() if spec.lsf_table is not None else None,
         has_continuum=spec.cont is not None,
         n_components=len(session.systs.components) if session.systs else 0,
     )

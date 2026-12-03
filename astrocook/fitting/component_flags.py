@@ -119,11 +119,16 @@ class FlagQuantities:
 def spectrum_pixels(spectrum) -> FitPixels:
     """What the flags read of a whole spectrum (:class:`FitPixels`, no
     pixels of a fit): for the quantities of the criteria shown by the
-    Details panel of the System Inspector (7d.9), as the fitter takes them."""
+    Details panel of the System Inspector (7d.9), as the fitter takes them
+    (with a tabulated LSF, 7d.8, the R of the Gaussian of the same FWHM)."""
     import astropy.units as au
     tell = spectrum.get_column('telluric')
-    return FitPixels(wave=spectrum.x.to(au.Angstrom).value,
-                     resol=np.asarray(spectrum.resolution(), dtype=float),
+    wave = spectrum.x.to(au.Angstrom).value
+    table = spectrum.lsf_table
+    resol = (np.asarray(spectrum.resolution(), dtype=float) if table is None
+             else table.equivalent_resolution(0.1 * wave))
+    return FitPixels(wave=wave,
+                     resol=resol,
                      telluric=None if tell is None else np.asarray(tell.value, dtype=float))
 
 

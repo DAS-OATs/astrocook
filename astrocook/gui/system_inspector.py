@@ -574,9 +574,11 @@ class SystemInspector(QWidget):
             if current_comp is not None and current_comp.uuid == comp.uuid:
                 param = attr
         constraints = self.table_model._constraints_map.get(comp.uuid, {})
+        spec = self.current_session.spec if self.current_session else None
         self.details.show_component(comp, self.table_model._components, constraints,
                                     self._spectrum_pixels(), param,
-                                    self.table_model._limits)
+                                    self.table_model._limits,
+                                    spec.lsf_table if spec is not None else None)
 
     def _on_details_toggled(self, expanded: bool):
         app_settings().setValue(DETAILS_SHOWN_KEY, expanded)

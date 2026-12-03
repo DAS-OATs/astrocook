@@ -1108,6 +1108,7 @@ class MainPanelsMixin(HostBase):
             self.export_log_text_action.setEnabled(is_valid_session)
         if hasattr(self, 'import_action'): self.import_action.setEnabled(is_valid_session)
         if hasattr(self, 'import_model_action'): self.import_model_action.setEnabled(is_valid_session)
+        if hasattr(self, 'import_lsf_action'): self.import_lsf_action.setEnabled(is_valid_session)
         if hasattr(self, 'close_session_action'): self.close_session_action.setEnabled(is_valid_session)
 
         # ... (Enable/Disable View menu actions) ...

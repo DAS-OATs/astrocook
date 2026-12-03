@@ -66,6 +66,11 @@ $j$. A component with a resolution of its own is convolved apart, and the
 model is the product of the convolved flux of each resolution:
 $M_i = \prod_g \sum_j W^{(g)}_{ij} F^{(g)}_j$.
 
+A spectrum with a tabulated instrumental profile replaces the Gaussian with
+the kernel of the table at the wavelength of each pixel, in the same way
+($K_i$ from the cumulative distribution of the kernel): see
+[](lsf.md).
+
 ## The fit
 
 The fit minimises $\sum_i r_i^2$ with $r_i = (y_i - M_i) / \sigma_{y,i}$

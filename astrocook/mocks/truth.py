@@ -3,6 +3,8 @@ import dataclasses
 import json
 from typing import List, Optional, Tuple
 
+from astrocook.mocks.lsf import MockLSF
+
 
 @dataclasses.dataclass(frozen=True)
 class MockComponent:
@@ -166,6 +168,12 @@ class MockTruth:
     flux of the quasar equals the background in the forest of
     :func:`~astrocook.mocks.lya_forest`: a record of how the forest was
     drawn, for the metrics, not used by :func:`~astrocook.mocks.generate`.
+
+    ``lsf`` (:class:`~astrocook.mocks.lsf.MockLSF`, phase 7, PR 7d.8):
+    a tabulated instrumental profile, used in place of the Gaussian of
+    ``resol``, which is still written in the ``resol`` column (the R a
+    Gaussian fit would assume); the spectrum carries the table. Its kernel
+    must be resolved by the sub-pixels (``oversample``).
     """
     components: List[MockComponent]
     lam_min_nm: float
@@ -187,6 +195,7 @@ class MockTruth:
     bal_troughs: List[BALTrough] = dataclasses.field(default_factory=list)
     telluric: Optional[TelluricModel] = None
     proximity_kms: Optional[float] = None
+    lsf: Optional[MockLSF] = None
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
@@ -200,6 +209,8 @@ class MockTruth:
         data["bal_troughs"] = [_bal_from_dict(t) for t in data.get("bal_troughs", [])]
         if data.get("telluric") is not None:
             data["telluric"] = TelluricModel(**data["telluric"])
+        if data.get("lsf") is not None:
+            data["lsf"] = MockLSF.from_dict(data["lsf"])
         return cls(**data)
 
     def to_json(self, path: str) -> None:

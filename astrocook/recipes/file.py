@@ -40,6 +40,15 @@ def _methods_import_model(p):
             f"otherwise averaged over its pixels){p.menu}")
 
 
+def _methods_import_lsf(p):
+    if str(p.raw('remove')).lower() == 'true':
+        return (f"The tabulated instrumental profile was removed from the spectrum: the "
+                f"fits convolve with the Gaussian of its resolving power{p.menu}")
+    return (f"The instrumental profile (LSF) tabulated in {file_name(p, 'file_path')} was "
+            f"attached to the spectrum, used by the fits in place of a Gaussian, its kernel "
+            f"interpolated in wavelength between the references of the table{p.menu}")
+
+
 FILE_RECIPES_SCHEMAS = {
     "export_ascii": {
         "methods": "The data ({targets}) were exported as CSV files{menu}",
@@ -85,6 +94,18 @@ FILE_RECIPES_SCHEMAS = {
             # T4 (Guido, 20 November 2026): said by the user, not recognised
             # from the values
             {"name": "normalized", "type": bool, "default": False, "doc": "With role 'model': the model is normalized (0-1) and is multiplied by the normalization of the spectrum (cont × telluric), which needs a continuum."}
+        ],
+    },
+    # Phase 7, PR 7d.8
+    "import_lsf": {
+        "methods": _methods_import_lsf,
+        "brief": "Attach a tabulated instrumental profile (LSF) to the spectrum.",
+        "url": "lsf.html#attaching-a-table",
+        "menu": "File > Import &LSF",
+        "details": "Reads kernels of the instrumental profile at reference wavelengths and attaches them to the spectrum: the fits convolve with the kernel at the wavelength of each pixel (interpolated between the references) in place of the Gaussian of the resolving power, except for the components with an R of their own. The resol column is not changed. Saved in the archive.",
+        "params": [
+            {"name": "file_path", "type": str, "default": "", "doc": "Path of the file of the LSF: a table with one row per sample (wavelength, velocity in km/s, response), text or FITS, or the JSON of an archive. Empty with remove."},
+            {"name": "remove", "type": bool, "default": False, "doc": "Remove the tabulated LSF of the spectrum: the fits go back to the Gaussian of its resolving power."}
         ],
     }
 }
@@ -485,6 +506,76 @@ class RecipeFile:
         return self._session.with_new_spectrum(
             _models.import_model(spec, source, role, renorm_model=renorm_model,
                                  normalized=normalized))
+
+
+    @typed_recipe
+    def import_lsf(self, file_path: str = "", remove: bool = False) -> 'Session':
+        """
+        Attach a tabulated instrumental profile (LSF) to the spectrum
+        (phase 7, PR 7d.8).
+
+        The table holds kernels (velocity -> response) at reference
+        wavelengths (:class:`~astrocook.core.lsf_table.LSFTable`); the fits
+        convolve each pixel with the kernel at its wavelength, interpolated
+        between the two references around it (the nearest one beyond
+        them), in place of the Gaussian of the ``resol`` column. A
+        component with a resolving power of its own keeps its Gaussian.
+        The ``resol`` column is not changed, and keeps its other uses (the
+        flags of the components, the windows around the lines). The table
+        replaces one already attached; it is saved in the archive and
+        follows the undo.
+
+        The file (``docs/lsf.md``): a table read by the names of its
+        columns (text with a header, ECSV, FITS), one row per sample, with
+        the wavelength (``x``, ``lam``, ``wave``, ...; nm without a unit),
+        the velocity (``v``, ``u``, ``velocity``; km/s without a unit) and
+        the response (``response``, ``lsf``, ``kernel``, ``y``); or the
+        JSON of the table in an archive.
+
+        Parameters
+        ----------
+        file_path : str
+            The file of the table; empty with ``remove``.
+        remove : bool
+            Remove the table of the spectrum instead.
+
+        Returns
+        -------
+        Session
+            A new session whose spectrum has the table (or none).
+
+        Raises
+        ------
+        RecipeError
+            If neither a file nor ``remove`` is given, both are, the file
+            cannot be read as a table of an LSF, or ``remove`` is asked of a
+            spectrum without a table.
+        """
+        from astrocook.io.lsf_file import read_lsf_table
+        path = str(file_path).strip()
+        if bool(path) == bool(remove):
+            raise InvalidParameter("import_lsf: give file_path or remove (one of the two).")
+        spec = spec_of(self._session)
+        if remove:
+            if spec.lsf_table is None:
+                raise RecipeFailed("The spectrum has no tabulated LSF to remove.")
+            return self._session.with_new_spectrum(spec.with_lsf_table(None))
+        if not os.path.exists(path):
+            raise RecipeFailed(f"The file {path} does not exist.")
+        try:
+            table = read_lsf_table(path)
+        except (ValueError, OSError, KeyError) as e:
+            raise RecipeFailed(f"The file {os.path.basename(path)} cannot be read as a "
+                               f"tabulated LSF: {e}") from None
+        x_nm = spec.x.to_value(au.nm, equivalencies=au.spectral()) \
+            if spec.x.unit.physical_type == 'length' else None
+        if x_nm is not None and (table.wave_nm[-1] < np.nanmin(x_nm)
+                                 or table.wave_nm[0] > np.nanmax(x_nm)):
+            logger.warning(f"The references of the LSF ({table.wave_nm[0]:.1f}-"
+                           f"{table.wave_nm[-1]:.1f} nm) are all outside the spectrum: "
+                           "its pixels take the kernel of the nearest one.")
+        logger.info(f"Attached the {table.describe()}.")
+        return self._session.with_new_spectrum(spec.with_lsf_table(table))
 
 
 # Old names (phase 6-quater, PR 6): see astrocook/_renamed.py
