@@ -36,7 +36,8 @@ run it by hand (about 4 minutes on 4 cores)::
     python benchmarks/f59_resolution.py [--resol 8900 45000] [--workers 4]
         [--json summary.json] [--records records.json]
 
-The summary of the run of PR 7d.6 is ``results/f59_resolution.json``.
+The summary of the runs of PR 7d.6 is ``results/f59_resolution.json``
+(``isolated``; ``chain`` at R 8900 and ``chain_R45000``, merged by hand).
 """
 import argparse
 import json

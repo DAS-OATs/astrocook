@@ -1,5 +1,5 @@
 {
- "note": "PR 7d.6 (3 December 2026): benchmarks/f59_resolution.py; 'isolated': the metal systems of the grid full alone (R 8900 and 45000, the columns shifted); 'chain': the chain of validate_mocks.py on the 45 mocks of the grid full at R 8900 (--chain)",
+ "note": "PR 7d.6 (3 December 2026): benchmarks/f59_resolution.py; 'isolated': the metal systems of the grid full alone (R 8900 and 45000, the columns shifted); 'chain' and 'chain_R45000': the chain of validate_mocks.py on the 45 mocks of the grid full at R 8900 and 45000 (--chain), with the flag hidden_saturation of the fitter",
  "isolated": {
   "R8900_shift+0.0": {
    "n": 360,
@@ -1920,6 +1920,134 @@
    "sigma": 0.1290577750915704,
    "rms": 0.21058431913980485
   },
-  "unflagged_no_aod_true_saturated": 9
+  "unflagged_no_aod_true_saturated": 9,
+  "hidden": {
+   "n": 50,
+   "median": -0.26485868144903524,
+   "sigma": 0.24940200424539302,
+   "rms": 0.40747815311534796
+  },
+  "hidden_true_saturated": 37,
+  "unflagged_not_hidden": {
+   "n": 67,
+   "median": -0.030538486043093727,
+   "sigma": 0.10143836588212167,
+   "rms": 0.17755907773280571
+  },
+  "unflagged_not_hidden_true_saturated": 19,
+  "flagged_hidden": {
+   "n": 2,
+   "median": -0.23924343134392068,
+   "sigma": 0.11212510752748733,
+   "rms": 0.29056167451125225
+  }
+ },
+ "chain_R45000": {
+  "n_systems": 360,
+  "n_with_fit": 308,
+  "all": {
+   "n": 308,
+   "median": -0.0016462483249375381,
+   "sigma": 0.06900657839725584,
+   "rms": 0.290218756365326
+  },
+  "n_fitted_per_system": 1.4805194805194806,
+  "n_true_per_system": 2.6233766233766236,
+  "cont_ratio": {
+   "n": 308,
+   "median": -0.0012982977351406744,
+   "sigma": 0.0034919145495947105,
+   "rms": 0.005982976456360483
+  },
+  "flagged": {
+   "n": 171,
+   "median": 0.0029074902389858437,
+   "sigma": 0.15117124318911246,
+   "rms": 0.3858361129863142
+  },
+  "flagged_true_saturated": {
+   "n": 164,
+   "median": 0.002843160993844407,
+   "sigma": 0.19266236088982186,
+   "rms": 0.393897701307177
+  },
+  "unflagged": {
+   "n": 137,
+   "median": -0.007036221927505082,
+   "sigma": 0.028307592950927503,
+   "rms": 0.05951187306003085
+  },
+  "unflagged_true_saturated": {
+   "n": 16,
+   "median": -0.09451118118861057,
+   "sigma": 0.05114080375734051,
+   "rms": 0.13177004467766565
+  },
+  "unflagged_true_unsaturated": {
+   "n": 121,
+   "median": -0.003059360354098928,
+   "sigma": 0.017661702419605695,
+   "rms": 0.04140051513042873
+  },
+  "unflagged_by_n_true": {
+   "1": {
+    "n": 46,
+    "median": 0.0018548510934754958,
+    "sigma": 0.009172185318713305,
+    "rms": 0.016183414116808844
+   },
+   "2": {
+    "n": 32,
+    "median": -0.008117900763931374,
+    "sigma": 0.03164658249046137,
+    "rms": 0.05982983529467932
+   },
+   "3": {
+    "n": 33,
+    "median": -0.017080671164269035,
+    "sigma": 0.033572989189278174,
+    "rms": 0.08170639818749548
+   },
+   "4": {
+    "n": 26,
+    "median": -0.021072513655729708,
+    "sigma": 0.049866680055914436,
+    "rms": 0.07293488586368081
+   }
+  },
+  "unflagged_aod": {
+   "n": 49,
+   "median": -0.013605757021670328,
+   "sigma": 0.03670646146166306,
+   "rms": 0.0543854490973185
+  },
+  "unflagged_aod_true_saturated": 13,
+  "unflagged_no_aod": {
+   "n": 88,
+   "median": -0.004791589841912192,
+   "sigma": 0.024164690163726056,
+   "rms": 0.06218344920184457
+  },
+  "unflagged_no_aod_true_saturated": 3,
+  "hidden": {
+   "n": 20,
+   "median": -0.03227271982472768,
+   "sigma": 0.041320783643111265,
+   "rms": 0.08482134163517131
+  },
+  "hidden_true_saturated": 10,
+  "unflagged_not_hidden": {
+   "n": 120,
+   "median": -0.004791589841912192,
+   "sigma": 0.023242884367545073,
+   "rms": 0.05997952243556173
+  },
+  "unflagged_not_hidden_true_saturated": 9,
+  "flagged_hidden": {
+   "n": 3,
+   "median": -0.012535383833704117,
+   "sigma": 0.09915273930312597,
+   "rms": 0.17358046886776887
+  }
  }
 }
