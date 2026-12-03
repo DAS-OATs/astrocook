@@ -120,7 +120,8 @@ def spectrum_pixels(spectrum) -> FitPixels:
     """What the flags read of a whole spectrum (:class:`FitPixels`, no
     pixels of a fit): for the quantities of the criteria shown by the
     Details panel of the System Inspector (7d.9), as the fitter takes them
-    (with a tabulated LSF, 7d.8, the R of the Gaussian of the same FWHM)."""
+    (with a tabulated LSF, 7d.8, the R of the Gaussian of the same FWHM:
+    agreed with Guido, 3 December 2026, ``docs/lsf.md``)."""
     import astropy.units as au
     tell = spectrum.get_column('telluric')
     wave = spectrum.x.to(au.Angstrom).value

@@ -80,7 +80,10 @@ session.spec.lsf_table.resolving_power_at(615.0)   # R of the Gaussian of the sa
 - The criteria of the flags of the components (an unresolved line) and the
   windows around the lines of the identification take the $R$ of the
   Gaussian of the same FWHM at each pixel (linear between the references),
-  and the reach of the kernels.
+  and the reach of the kernels: they need one width, and the FWHM is the
+  width that a Gaussian of that $R$ would have. The flags shown in the
+  *Details* panel and in the results say that $R$ ("R at CIV_1548"), not
+  the `resol` column.
 
 A component with a resolving power of its own (*Update Component*, `resol`)
 keeps its Gaussian. The `resol` column is not changed by a table, and the
