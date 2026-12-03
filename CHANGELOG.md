@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+## [2.9.2] - 2026-12-03
+
+A bug-fix release on 2.9.1, made from the 2.8.x line (`release/2.8.x`) with the fixes of master cherry-picked (no phase 7). On this line the failure of the identification on V1 sessions did not occur (the identification is stored in the metadata only from phase 7); the fix is here as a defence and so that the metadata are a `dict` in every release.
+
+**Numerical results.** Unchanged: nothing of fitting, identification or the automatic pipelines is touched.
+
+### Fixed
+- **Identification on a V1 session** (side PR, 2 December 2026; reported by Guido). *Identify Absorption Lines*, *Auto-detect Doublets* and the pipelines that identify failed on every session opened from a V1 archive (`.acs`) with "Illegal value: Identification(...)": the metadata of a V1 spectrum was kept as a `fits.Header`, which refuses the structure of the identification stored since PR 7c.3. It is now a `dict`, as for the other loaders (the same keys and values). No number changes.
+- **A long error message no longer hangs the GUI.** The message of that error held the whole identification (113 000 characters), and on macOS its box stayed empty, larger than the screen, without answering. The box of a failed recipe shows the first 2000 characters of the message (and of each warning in its details); the log keeps all of it.
+- **The GUI hung when a recipe failed** (side PR, 2 December 2026; reported by Guido, macOS). The progress dialog called `QApplication.processEvents()` at each status line of the log, so that the error signal of the recipe, which comes right after its last log line, was delivered inside that slot: the modal message of the error opened within the slot of the progress dialog, which was being closed, and on macOS it stayed empty, larger than the screen, and the GUI did not answer (seen with *Auto-detect Doublets* and the System Inspector open). The status is now painted at once without processing the other events (the recipe runs in a worker thread, so nothing waits for them). No number changes.
+- **The metadata of a spectrum and of a system list are always a `dict`** (side PR, 3 December 2026; after the fix above, F184). `SpectrumData` and `SystemListData` convert any other mapping it receives (a `fits.Header`, which refuses the values that are not FITS ones) to a `dict`; a dict is kept as it is. No loader or recipe gave a Header besides the V1 one; a test checks every loader that has a test file. No number changes.
+
 ## [2.9.1] - 2026-11-27
 
 The first release with a license, and the first one on PyPI. Made from the 2.8.x line (`release/2.8.x`), as 2.9.0: it takes the license and the citation from master (PR #830) and the publication on PyPI, without phase 7.

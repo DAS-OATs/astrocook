@@ -496,6 +496,21 @@ def test_internal_error(ready, monkeypatch):
     assert shown[-1]["detailed_text"].startswith("Traceback:\n")
 
 
+def test_long_error_message_is_cut(ready, monkeypatch):
+    # The repr of a whole structure in the message (113 000 characters)
+    # hung the GUI on macOS while the box laid it out (2 December 2026)
+    window = ready
+    shown = _messages(window, monkeypatch, "Cancel")
+    long = "Illegal value: " + "x" * 100_000
+    window._captured_warnings = [long]
+    window._on_recipe_error(("Recipe Aborted", long, None))
+    assert len(shown[-1]["text"]) < 2200
+    assert shown[-1]["text"].startswith("Illegal value: xxx")
+    assert "the whole message is in the log" in shown[-1]["text"]
+    details = shown[-1]["detailed_text"]
+    assert details is None or len(details) < 2300
+
+
 @pytest.mark.parametrize("answer", ["Retry", "Cancel"])
 def test_user_error(ready, monkeypatch, answer):
     window = ready

@@ -22,7 +22,7 @@ User guide, tutorials and reference: <https://das-oats.github.io/astrocook/>. Bu
 
 ## Credits
 
-© 2017-2026 INAF – Istituto Nazionale di Astrofisica. Version: 2.9.1
+© 2017-2026 INAF – Istituto Nazionale di Astrofisica. Version: 2.9.2
 
 Developed by **Guido Cupani** at INAF–Osservatorio Astronomico di Trieste.
 
