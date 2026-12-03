@@ -12,7 +12,7 @@ A bug-fix release on 2.9.1, made from the 2.8.x line (`release/2.8.x`) with the 
 - **The GUI hung when a recipe failed** (side PR, 2 December 2026; reported by Guido, macOS). The progress dialog called `QApplication.processEvents()` at each status line of the log, so that the error signal of the recipe, which comes right after its last log line, was delivered inside that slot: the modal message of the error opened within the slot of the progress dialog, which was being closed, and on macOS it stayed empty, larger than the screen, and the GUI did not answer (seen with *Auto-detect Doublets* and the System Inspector open). The status is now painted at once without processing the other events (the recipe runs in a worker thread, so nothing waits for them). No number changes.
 - **The metadata of a spectrum and of a system list are always a `dict`** (side PR, 3 December 2026; after the fix above, F184). `SpectrumData` and `SystemListData` convert any other mapping it receives (a `fits.Header`, which refuses the values that are not FITS ones) to a `dict`; a dict is kept as it is. No loader or recipe gave a Header besides the V1 one; a test checks every loader that has a test file. No number changes.
 
-## [2.9.1] - 2026-11-27
+## [2.9.1] - 2026-11-26
 
 The first release with a license, and the first one on PyPI. Made from the 2.8.x line (`release/2.8.x`), as 2.9.0: it takes the license and the citation from master (PR #830) and the publication on PyPI, without phase 7.
 
