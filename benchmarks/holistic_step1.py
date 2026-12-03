@@ -204,6 +204,20 @@ THRESHOLDS = dict(
     forest_logN13=0.9, spic_window_fraction=0.8, doublets=0.9,
     red_time_s=30.0, forest_time_s=180.0, spectrum_time_s=3600.0)
 
+#: 7e.0-bis: the upper bound of b (km/s), well below the knot spacing: a
+#: FWHM of 100 km/s, a twentieth of the knots of the red side; above 99 per
+#: cent of the b of the forest of the mocks (log-normal, median 25 km/s,
+#: 0.15 dex) and all those of their metals (at most 35 km/s)
+B_MAX_BIS = 60.0
+#: The weight f of the SpIC_H (as ``criteria``)
+SPIC_F = 0.5
+#: Evaluations of the local refit of the removal test
+LOCAL_NFEV = 60
+#: The forward-backward path ends when its criterion has not improved by
+#: more than CRIT_TOL for this many steps
+PATIENCE = {"red": 3, "forest": 2}
+CRIT_TOL = 0.1
+
 LYA = ATOM_DATA["Ly_a"]
 
 
@@ -510,11 +524,11 @@ def peaks(win, flux_norm, err_norm, sigma, exclude_nm=()):
             for i in idx]
 
 
-def seed_line(pk, resol):
+def seed_line(pk, resol, b_max=None):
     """z, log N, b of a Ly-a seeded at a peak: the central optical depth
     from the depth, undoing the dilution of the instrumental profile for a
-    thin Gaussian line."""
-    b = pk["b"]
+    thin Gaussian line (b not above b_max, 7e.0-bis)."""
+    b = min(pk["b"], b_max) if b_max is not None else pk["b"]
     sig_inst = C_KMS / resol / 2.3548
     sig_tot = np.sqrt(b ** 2 / 2 + sig_inst ** 2)
     tau0 = -np.log(1 - pk["depth"]) * np.sqrt(2) * sig_tot / b
@@ -607,9 +621,10 @@ def bounds_for(model, lines_bounds):
     return lo, hi
 
 
-def line_bounds(z_seed):
+def line_bounds(z_seed, b_max=None):
     dz = Z_HALF_KMS / C_KMS * (1 + z_seed)
-    return ([z_seed - dz, LOGN_BOUNDS[0], B_BOUNDS[0]], [z_seed + dz, LOGN_BOUNDS[1], B_BOUNDS[1]])
+    b_hi = B_BOUNDS[1] if b_max is None else b_max
+    return ([z_seed - dz, LOGN_BOUNDS[0], B_BOUNDS[0]], [z_seed + dz, LOGN_BOUNDS[1], b_hi])
 
 
 def fit_step(model, p, lb, n_lines):
@@ -742,6 +757,272 @@ def run_window(win, model, truth, prior_lines, record_errors):
             for new in new_lines:
                 lines.append(new)
                 lb.append(line_bounds(new[0]))
+                origin.append(step + 1)
+            n_moves[what] += 1
+        if not added:
+            break
+    return steps, len(seeds)
+
+
+# --- 7e.0-bis: the forward-backward path ---------------------------------
+#
+# The two moves that 7e.0 lacked (row 7e.0-bis, Guido, 3 December 2026):
+# a move that removes lines, at each step after the fit, under the
+# criterion of the path (SpIC_H or BIC), the seeds included; and b bounded
+# well below the knot spacing. The path of 7e.0 (``run_window``) is kept as
+# it was, for its numbers in section 1 of ``design/whole_model.md``.
+
+def line_penalty(crit, r_lines, n_pix):
+    """What one line (3 free parameters) costs in the criterion: SpIC_H
+    (f = 1/2, R_a of the line bounded below by k + 2, as ``spic``) or BIC
+    (3 ln N). The chi2 of the window must fall by more than this for the
+    line to stay."""
+    k = 3
+    if crit == "bic":
+        return np.full(len(r_lines), k * np.log(n_pix))
+    r = np.maximum(np.asarray(r_lines, dtype=float), k + 2.0)
+    return 2 * SPIC_F * k * r / (r - k - 1) + (1 - SPIC_F) * k * np.log(r)
+
+
+def _line_tau(model, lam_fine, lines):
+    if not len(lines):
+        return None
+    arr = np.asarray(lines)
+    n = len(arr)
+    return voigt_optical_depth_derivatives(
+        lam_fine, np.repeat(model.lam0, n), np.repeat(model.f, n), np.repeat(model.gamma, n),
+        arr[:, 0], 10 ** arr[:, 1], arr[:, 2])
+
+
+def removal_tests(model, p, n_lines, lb, crit):
+    """Each line tested for removal: the line taken out and its neighbours
+    (the lines whose profiles overlap its own) refitted on the pixels they
+    reach, the rest of the model (the other lines, the continuum, the
+    tellurics) fixed; the change of the criterion is the change of the chi2
+    on those pixels less the cost of the line (``line_penalty``). Returns,
+    for each line, (delta criterion, the line, its neighbours, their
+    refitted parameters), the most favourable first. The local refit is an
+    upper bound of the chi2 of the full refit (which also moves the
+    continuum and the far lines), so a removal it accepts is accepted by
+    the full fit too, within the tolerance of the fits."""
+    win = model.win
+    lines, c, t = model.split(p, n_lines)
+    if not n_lines:
+        return []
+    s = model.continuum(c)
+    out = _line_tau(model, win.lam_fine, lines)
+    tt, _ = model.tau_tell(t)
+    if out is None:
+        return []
+    tau_lines, idx, line, _, d_logn, _ = out
+    tau_each = d_logn / np.log(10.0)
+    tau_all = tau_lines + tt
+    model_flux = s * (win.lmat @ np.exp(-tau_all))
+    chi2_pix = ((win.y - model_flux) / win.dy) ** 2
+    pen = line_penalty(crit, model.line_r(p, n_lines), win.n)
+    v_pix = _dv_kms(win.x, win.x[0])
+    v_line = _dv_kms(LYA["wave"] / 10.0 * (1 + lines[:, 0]), win.x[0])
+    fwhm = C_KMS / win.resol
+    reach = 3 * lines[:, 2] + fwhm
+    n_fine = len(win.lam_fine)
+    tests = []
+    for j in range(n_lines):
+        free = [i for i in range(n_lines) if i != j
+                and abs(v_line[i] - v_line[j]) <= reach[i] + reach[j]]
+        group = [*free, j]
+        lo_v = min(v_line[i] - reach[i] for i in group)
+        hi_v = max(v_line[i] + reach[i] for i in group)
+        rows = np.flatnonzero((v_pix >= lo_v) & (v_pix <= hi_v))
+        if not rows.size:
+            tests.append((-pen[j], j, [], np.zeros((0, 3))))
+            continue
+        lmat = win.lmat[rows]
+        cols = np.unique(lmat.indices)
+        lmat = lmat[:, cols]
+        lam_loc = win.lam_fine[cols]
+        mask = np.isin(line, group)
+        tau_g = np.bincount(idx[mask], weights=tau_each[mask], minlength=n_fine)
+        bg = (tau_all - tau_g)[cols]
+        y, dy, s_loc = win.y[rows], win.dy[rows], s[rows]
+        chi2_cur = float(np.sum(chi2_pix[rows]))
+        if not free:
+            m = s_loc * (lmat @ np.exp(-bg))
+            tests.append((float(np.sum(((y - m) / dy) ** 2)) - chi2_cur - pen[j], j, [],
+                          np.zeros((0, 3))))
+            continue
+        nf = len(free)
+
+        def resid(q, nf=nf, lam_loc=lam_loc, bg=bg, lmat=lmat, y=y, dy=dy, s_loc=s_loc):
+            o = _line_tau(model, lam_loc, q.reshape(nf, 3))
+            tau = bg + (o[0] if o is not None else 0.0)
+            trans = np.exp(-tau)
+            m = s_loc * (lmat @ trans)
+            r = (y - m) / dy
+            if o is None:
+                return r, np.zeros((len(y), 3 * nf))
+            _, ii, ll, dz_, dn_, db_ = o
+            rr = np.tile(ii, 3)
+            cc = np.concatenate([3 * ll, 3 * ll + 1, 3 * ll + 2])
+            g = sparse.csr_matrix((-trans[rr] * np.concatenate([dz_, dn_, db_]), (rr, cc)),
+                                  shape=(len(lam_loc), 3 * nf))
+            jm = (lmat @ g).toarray() * s_loc[:, None]
+            return r, -jm / dy[:, None]
+
+        q0 = lines[free].ravel()
+        lo = np.ravel([lb[i][0] for i in free])
+        hi = np.ravel([lb[i][1] for i in free])
+        q0 = np.clip(q0, lo, hi)
+        cache = {}
+
+        def both(q, cache=cache, resid=resid):
+            key = q.tobytes()
+            if key not in cache:
+                cache.clear()
+                cache[key] = resid(q)
+            return cache[key]
+        res = least_squares(lambda q, both=both: both(q)[0], q0,
+                            jac=lambda q, both=both: both(q)[1], bounds=(lo, hi),
+                            x_scale="jac", max_nfev=LOCAL_NFEV, method="trf", ftol=FTOL)
+        chi2_new = float(np.sum(res.fun ** 2))
+        tests.append((chi2_new - chi2_cur - pen[j], j, free, res.x.reshape(nf, 3)))
+    tests.sort(key=lambda x: x[0])
+    return tests
+
+
+def run_window_bis(win, model, crit, b_max):
+    """The forward-backward path of one model on one window (7e.0-bis): at
+    each step a fit of everything (recorded), the removal move (each line
+    tested, the removals that improve the criterion ``crit`` kept, the most
+    favourable first and none whose neighbours a kept removal has moved; a
+    fit of everything again, recorded), then the moves of 7e.0 from the
+    residuals (lines added, lines split), not where a line was removed
+    before. The path ends when the criterion has not improved for PATIENCE
+    steps, when nothing is left to add, or at the cap of the steps."""
+    t0 = time.process_time()
+    kind = win.kind
+    c0 = start_continuum(model, win)
+    c0, t_par = start_telluric(model, win, c0)
+    p_tail = np.concatenate([c0, t_par])
+    m0, _ = model.evaluate(np.concatenate([[], p_tail]), 0, jac=False)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ok = m0 > BLACK * model.continuum(c0)
+        seeds = [seed_line(pk, win.resol, b_max) for pk in
+                 peaks(win, np.where(ok, win.y / m0, np.nan),
+                       np.where(ok, win.dy / m0, np.nan), SEED_SIGMA)]
+    lines = list(seeds)
+    origin = [0] * len(seeds)
+    lb = [line_bounds(s[0], b_max) for s in lines]
+    steps = []
+    n_pix = win.n
+    n_moves = {"add": 0, "split": 0, "remove": 0, "remove_seed": 0}
+    removed_at = []  # wavelengths (nm) of the removed lines: not added again
+    min_sep = 2 * C_KMS / win.resol
+    best, stale = np.inf, 0
+
+    def fit_and_record(lines, lb, origin, phase, step):
+        n_lines = len(lines)
+        p = np.concatenate([np.ravel(lines) if lines else [], p_tail])
+        p, jac, nfev = fit_step(model, p, lb, n_lines)
+        lp, c, t = model.split(p, n_lines)
+        drop = lp[:, 1] <= LOGN_DROP if n_lines else np.zeros(0, bool)
+        if np.any(drop):
+            keep = ~drop
+            lb = [b for b, k in zip(lb, keep, strict=True) if k]
+            origin = [o for o, k in zip(origin, keep, strict=True) if k]
+            n_lines = int(keep.sum())
+            p = np.concatenate([lp[keep].ravel(), c, t])
+            p, jac, nfev2 = fit_step(model, p, lb, n_lines)
+            nfev += nfev2
+            lp, c, t = model.split(p, n_lines)
+        model_flux, _ = model.evaluate(p, n_lines, jac=False)
+        chi2 = float(np.sum(((win.y - model_flux) / win.dy) ** 2))
+        k = 3 * n_lines + model.n_c + model.n_t
+        try:
+            cov = np.linalg.pinv(jac[:n_pix].T @ jac[:n_pix])
+            z_err = np.sqrt(np.clip(np.diag(cov)[0:3 * n_lines:3], 0, None))
+        except np.linalg.LinAlgError:
+            z_err = np.full(n_lines, np.nan)
+        rec = dict(step=step, phase=phase, n_lines=n_lines, k=k, chi2=chi2, nu=n_pix - k,
+                   time=time.process_time() - t0, nfev=nfev, n_dropped=int(np.sum(drop)),
+                   origin=list(origin), moves=dict(n_moves), lines=lp.tolist(),
+                   z_err=z_err.tolist(), cont=model.continuum(c), tell=t.tolist(),
+                   r_lines={1.0: model.line_r(p, n_lines).tolist()})
+        steps.append(rec)
+        return [list(v) for v in lp], lb, origin, p, np.concatenate([c, t]), model_flux
+
+    for step in range(MAX_STEPS[kind] + 1):
+        lines, lb, origin, p, p_tail, model_flux = fit_and_record(lines, lb, origin, "add", step)
+        # The removal move
+        tests = removal_tests(model, p, len(lines), lb, crit)
+        touched, gone, new_par = set(), [], {}
+        for d, j, free, q in tests:
+            if d >= 0:
+                break
+            if j in touched or any(i in touched for i in free):
+                continue
+            gone.append(j)
+            touched.update([j, *free])
+            for i, qi in zip(free, q, strict=True):
+                new_par[i] = list(qi)
+        if gone:
+            for j in gone:
+                removed_at.append(LYA["wave"] / 10.0 * (1 + lines[j][0]))
+                n_moves["remove"] += 1
+                n_moves["remove_seed"] += origin[j] == 0
+            keep = [i for i in range(len(lines)) if i not in set(gone)]
+            lines = [new_par.get(i, lines[i]) for i in keep]
+            lb = [lb[i] for i in keep]
+            origin = [origin[i] for i in keep]
+            lines, lb, origin, p, p_tail, model_flux = fit_and_record(
+                lines, lb, origin, "remove", step)
+        value = criteria(steps[-1], model, n_pix)[crit]
+        if value < best - CRIT_TOL:
+            best, stale = value, 0
+        else:
+            stale += 1
+        if stale >= PATIENCE[kind] or step == MAX_STEPS[kind]:
+            break
+        # The moves of 7e.0 from the residuals, not where a line was removed
+        c = p_tail[:model.n_c]
+        s_c = model.continuum(c)
+        res_c = (win.y - model_flux) / s_c
+        err_c = win.dy / s_c
+        lit = model_flux > BLACK * s_c
+        with np.errstate(divide="ignore", invalid="ignore"):
+            depth = np.where(lit, 1 - win.y / model_flux, 0.95)
+
+        def free_of_removed(pk):
+            return all(abs(_dv_kms(pk["lam"], r)) > min_sep for r in removed_at)
+        add_pks = [pk for pk in peaks(win, np.where(lit, 1.0 + res_c, np.nan), err_c, ADD_SIGMA)
+                   if free_of_removed(pk)]
+        if not add_pks:
+            add_pks = [pk for pk in peaks(win, np.where(lit, 1.0 + res_c, np.nan), err_c,
+                                          ADD_SIGMA_LOW) if free_of_removed(pk)]
+        moves = [("add", dict(pk, depth=float(np.clip(depth[pk["i"]], 0.02, 0.95))))
+                 for pk in add_pks]
+        moves += [("split", pk) for pk in peaks(win, 1.0 - res_c, err_c, SPLIT_SIGMA)]
+        moves.sort(key=lambda m: -m[1]["sig"])
+        added, split = [], set()
+        for what, pk in moves:
+            if len(added) >= ADD_PER_STEP[kind]:
+                break
+            if not all(abs(_dv_kms(pk["lam"], a)) > min_sep for a in added):
+                continue
+            if what == "add":
+                new_lines = [seed_line(pk, win.resol, b_max)]
+            else:
+                j = strongest_line(model, lines, pk["lam"])
+                if j is None or j in split:
+                    continue
+                split.add(j)
+                new_lines = split_line(lines[j], win.resol)
+                lines[j] = new_lines.pop(0)
+                lb[j] = line_bounds(lines[j][0], b_max)
+                origin[j] = step + 1
+            added.append(pk["lam"])
+            for new in new_lines:
+                lines.append(new)
+                lb.append(line_bounds(new[0], b_max))
                 origin.append(step + 1)
             n_moves[what] += 1
         if not added:
@@ -930,10 +1211,40 @@ def plan_runs(quick=False):
     for snr, resol, seed in points:
         for kind, models in (("red", "ABCE"), ("forest", "ABCD")):
             for m in models:
-                runs.append((snr, resol, seed, kind, m, 1.0))
+                runs.append((snr, resol, seed, kind, m, 1.0, None, None, 1.0))
             if (snr, resol) == KNOT_POINT and not quick:
                 m = "C" if kind == "red" else "D"
-                runs += [(snr, resol, seed, kind, m, 0.5), (snr, resol, seed, kind, m, 2.0)]
+                runs += [(snr, resol, seed, kind, m, 0.5, None, None, 1.0),
+                         (snr, resol, seed, kind, m, 2.0, None, None, 1.0)]
+    return runs
+
+
+def variant_name(model, crit, b_max, escale=1.0):
+    """The name of a run of 7e.0-bis: the model, the criterion of the
+    removal, the upper bound of b, the scale of the errors (F29)."""
+    b = int(b_max if b_max is not None else B_BOUNDS[1])
+    name = f"{model}/{crit}/b{b}"
+    return name if escale == 1.0 else f"{name}/x{escale}"
+
+
+def plan_runs_bis(quick=False):
+    """The runs of 7e.0-bis: every model of 7e.0 with the removal under
+    SpIC_H and b bounded (B_MAX_BIS); C with the removal under BIC; C with
+    the removal and the bound of b of 7e.0 (the two moves apart); on the
+    red side at S/N 100 C with the errors scaled (F29), each scale its own
+    path (the removal depends on the errors)."""
+    points = CORE[:1] if quick else CORE + LOOK
+    runs = []
+    for snr, resol, seed in points:
+        for kind, models in (("red", "ABCE"), ("forest", "ABCD")):
+            for m in models:
+                runs.append((snr, resol, seed, kind, m, 1.0, "spic", B_MAX_BIS, 1.0))
+            runs.append((snr, resol, seed, kind, "C", 1.0, "bic", B_MAX_BIS, 1.0))
+            runs.append((snr, resol, seed, kind, "C", 1.0, "spic", None, 1.0))
+        if snr == 100.0 and resol == 45000.0:
+            for crit in ("spic", "bic"):
+                for sc in ERROR_SCALES:
+                    runs.append((snr, resol, seed, "red", "C", 1.0, crit, B_MAX_BIS, sc))
     return runs
 
 
@@ -960,13 +1271,19 @@ def run_point(args):
     lo_r, hi_r, red_info = red_window(truth, arrays["x"])
     windows = {"red": (lo_r, hi_r), "forest": FOREST_NM}
     results = []
-    for (_, _, _, kind, name, kf) in runs:
+    for (_, _, _, kind, name, kf, crit, b_max, escale) in runs:
         lo, hi = windows[kind]
         win = Window.cut(kind, arrays, lo, hi, truth)
+        if escale != 1.0:
+            win = dataclasses.replace(win, dy=win.dy * escale)
         model = build_model(win, name, kf, prior)
         tl = true_lines(truth, lo - 1.0, hi + 1.0)
-        record_errors = snr == 100.0
-        steps, n_seeds = run_window(win, model, truth, None, record_errors)
+        record_errors = snr == 100.0 and crit is None
+        if crit is None:
+            steps, n_seeds = run_window(win, model, truth, None, record_errors)
+        else:
+            steps, n_seeds = run_window_bis(win, model, crit, b_max)
+        variant = name if crit is None else variant_name(name, crit, b_max, escale)
         for rec in steps:
             rec["metrics"] = step_metrics(win, rec, truth, tl)
         stops = {}
@@ -978,10 +1295,11 @@ def run_point(args):
             path.append(dict(step=rec["step"], n_lines=rec["n_lines"], k=rec["k"],
                              chi2=rec["chi2"], nu=rec["nu"], time=rec["time"],
                              nfev=rec["nfev"], n_dropped=rec["n_dropped"],
-                             moves=rec["moves"],
+                             moves=rec["moves"], phase=rec.get("phase"),
                              tell=rec["tell"], metrics=rec["metrics"]))
         entry = dict(snr=snr, resol=resol, seed=seed, kind=kind, model=name,
-                     knot_factor=kf, window_nm=[lo, hi], n_pix=win.n, n_seeds=n_seeds,
+                     knot_factor=kf, crit=crit, b_max=b_max, error_scale=escale,
+                     variant=variant, window_nm=[lo, hi], n_pix=win.n, n_seeds=n_seeds,
                      n_cont=model.n_c, telluric=model.telluric,
                      n_true_lines=len(tl), red_window=red_info if kind == "red" else None,
                      true_telluric=dataclasses.asdict(truth.telluric),
@@ -991,7 +1309,7 @@ def run_point(args):
                                     tell=win.tell_true, steps=steps, model=model,
                                     truth_lines=tl)
         results.append(entry)
-        print(f"  {snr:.0f} {resol:.0f} s{seed} {kind:6s} {name} x{kf}: "
+        print(f"  {snr:.0f} {resol:.0f} s{seed} {kind:6s} {variant} x{kf}: "
               f"{len(steps)} steps, {steps[-1]['n_lines']} lines, "
               f"{steps[-1]['time']:.0f} s", flush=True)
     return results
@@ -1012,14 +1330,15 @@ def _med(values):
 def summarize(entries, prior):
     """The numbers of the checkpoint, by window kind, model and point."""
     out = dict(prior=prior, thresholds=THRESHOLDS, groups={})
-    keyf = lambda e: (e["kind"], e["model"], e["resol"], e["snr"], e["knot_factor"])  # noqa: E731
+    keyf = lambda e: (e["kind"], e.get("variant", e["model"]), e["resol"], e["snr"],  # noqa: E731
+                      e["knot_factor"])
     groups = {}
     for e in entries:
         groups.setdefault(keyf(e), []).append(e)
     for (kind, model, resol, snr, kf), es in sorted(groups.items()):
         g = dict(kind=kind, model=model, resol=resol, snr=snr, knot_factor=kf, n=len(es),
                  rules={})
-        for rule in ("spic", "chi2", "aic", "bic"):
+        for rule in ("spic", "chi2", "chi2_n", "aic", "bic"):
             recs = [(e, at_stop(e, rule)) for e in es]
             recs = [(e, r) for e, r in recs if r is not None]
             if not recs:
@@ -1059,7 +1378,7 @@ def summarize(entries, prior):
         g["spic_within"] = float(np.mean(within))
         g["spic_at_path_end"] = int(sum(e["stops"]["1.0"]["index"]["spic"] == len(e["path"]) - 1
                                         for e in es))
-        if snr == 100.0:
+        if snr == 100.0 and str(ERROR_SCALES[0]) in es[0]["stops"]:
             shift = {}
             for s in ERROR_SCALES:
                 d = []
@@ -1075,12 +1394,12 @@ def summarize(entries, prior):
 
 # --- The figures --------------------------------------------------------
 
-def figure(entry, path, title):
+def figure(entry, path, title, rule="spic"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     st = entry["_states"]
-    i = entry["stops"]["1.0"]["index"]["spic"]
+    i = entry["stops"]["1.0"]["index"][rule]
     rec = st["steps"][i]
     model = st["model"]
     p = np.concatenate([np.ravel(rec["lines"]) if rec["lines"] else [],
@@ -1131,6 +1450,12 @@ FIGURES = [  # (snr, resol, seed, kind, model): what the report shows
     (30.0, 45000.0, 0, "forest", "D"),
     (100.0, 45000.0, 1, "red", "E"),
 ]
+FIGURES_BIS = [  # (snr, resol, seed, kind, variant): what section 2 shows
+    (30.0, 45000.0, 0, "red", "C/spic/b60"),
+    (100.0, 45000.0, 2, "red", "C/spic/b60"),
+    (100.0, 45000.0, 2, "red", "C/spic/b100"),
+    (30.0, 45000.0, 0, "forest", "C/spic/b60"),
+]
 
 
 # --- The report (the tables of design/whole_model.md) -------------------
@@ -1139,6 +1464,134 @@ def _pooled(recs, num, den, part="lines"):
     n = sum(r["metrics"][part][num] for r in recs)
     d = sum(r["metrics"][part][den] for r in recs)
     return f"{n}/{d} = {n / d:.2f}" if d else "-"
+
+
+def _red_row(label, recs, es):
+    bp = [r["metrics"]["continuum"]["pct"] for r in recs]
+    bs = [r["metrics"]["continuum"]["sigma"] for r in recs]
+    sp = sum(r["metrics"]["lines"]["n_spurious"] for r in recs)
+    nf = sum(r["metrics"]["lines"]["n_fit"] for r in recs)
+    cls = ", ".join(str(sum(r["metrics"]["lines"][k] for r in recs))
+                    for k in ("n_spurious_seed", "n_spurious_broad",
+                              "n_spurious_narrow", "n_spurious_tell"))
+    dbl = _pooled(recs, "n_found", "n_both_fitted", "doublets")
+    fp = ", ".join(str(r["metrics"]["doublets"]["n_false"]) for r in recs)
+    rm = sum(r["moves"].get("remove", 0) for r in recs)
+    rms = sum(r["moves"].get("remove_seed", 0) for r in recs)
+    return (f"| {label} | {np.median(bp):+.2f} ({', '.join(f'{x:+.2f}' for x in bp)}) | "
+            f"{np.median(bs):+.3f} ({', '.join(f'{x:+.3f}' for x in bs)}) | "
+            f"{_pooled(recs, 'n_found', 'n_true_det')} | {sp}/{nf} = {sp / max(nf, 1):.2f}: "
+            f"{cls} | {rm} ({rms}) | {dbl} | {fp} | "
+            f"{np.median([r['time'] for r in recs]):.0f} / "
+            f"{np.median([e['path'][-1]['time'] for e in es]):.0f} |")
+
+
+def report_bis(path):
+    """The tables of section 2 of the report (7e.0-bis), from the JSON of
+    a run: each run at the stop of its own criterion (the minimum of the
+    criterion of its removal along its path)."""
+    with open(path) as f:
+        data = json.load(f)
+    runs = data["runs"]
+
+    def select(kind, variant, resol, snr):
+        return [e for e in runs if e["kind"] == kind and e["variant"] == variant
+                and e["resol"] == resol and e["snr"] == snr]
+
+    def own(e, rule=None):
+        return at_stop(e, rule or e["crit"])
+
+    points = [(45000.0, 30.0), (45000.0, 100.0), (8900.0, 30.0)]
+    b = int(B_MAX_BIS)
+    red_v = [f"{m}/spic/b{b}" for m in "ABCE"] + [f"C/bic/b{b}", "C/spic/b100"]
+    for_v = [f"{m}/spic/b{b}" for m in "ABCD"] + [f"C/bic/b{b}", "C/spic/b100"]
+    print("Red side, at the stop of the criterion of the removal\n")
+    print("| R, S/N, run | bias % (median; per mock) | bias sigma | completeness | "
+          "spurious: seeds, broad, narrow, on tellurics | removed (seeds) | doublets | "
+          "false pairs | time to stop / total (s) |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for resol, snr in points:
+        for v in red_v:
+            es = select("red", v, resol, snr)
+            if es:
+                print(_red_row(f"{int(resol)}, {int(snr)}, {v}", [own(e) for e in es], es))
+    print("\nForest, at the stop of the criterion of the removal\n")
+    print("| R, S/N, run | bias % (median; per mock) | scatter % | N_fit / N_true det. | "
+          "logN >= 13 found | spurious | removed (seeds) | time to stop / total (s) |")
+    print("|---|---|---|---|---|---|---|---|")
+    for resol, snr in points:
+        for v in for_v:
+            es = select("forest", v, resol, snr)
+            if not es:
+                continue
+            recs = [own(e) for e in es]
+            bp = [r["metrics"]["continuum"]["pct"] for r in recs]
+            nf = sum(r["metrics"]["lines"]["n_fit"] for r in recs)
+            nt = sum(r["metrics"]["lines"]["n_true_det"] for r in recs)
+            f13 = [r["metrics"]["lines"].get("found_logN13") for r in recs]
+            sp = sum(r["metrics"]["lines"]["n_spurious"] for r in recs)
+            rm = sum(r["moves"].get("remove", 0) for r in recs)
+            rms = sum(r["moves"].get("remove_seed", 0) for r in recs)
+            print(f"| {int(resol)}, {int(snr)}, {v} | {np.median(bp):+.2f} "
+                  f"({', '.join(f'{x:+.1f}' for x in bp)}) | {np.std(bp, ddof=1):.2f} | "
+                  f"{nf}/{nt} = {nf / max(nt, 1):.2f} | "
+                  f"{np.median([x for x in f13 if x is not None]):.2f} | "
+                  f"{sp}/{nf} = {sp / max(nf, 1):.3f} | {rm} ({rms}) | "
+                  f"{np.median([r['time'] for r in recs]):.0f} / "
+                  f"{np.median([e['path'][-1]['time'] for e in es]):.0f} |")
+    print("\nThe stop rules on the two paths (C, b bounded)\n")
+    print("| window, R, S/N | path | rule | lines (per mock) | chi2_nu | completeness | "
+          "spurious | bias % |")
+    print("|---|---|---|---|---|---|---|---|")
+    for kind in ("red", "forest"):
+        for resol, snr in points:
+            for crit in ("spic", "bic"):
+                es = select(kind, f"C/{crit}/b{b}", resol, snr)
+                for rule in ("spic", "bic", "chi2", "chi2_n", "aic"):
+                    recs = [at_stop(e, rule) for e in es]
+                    miss = sum(r is None for r in recs)
+                    recs = [r for r in recs if r is not None]
+                    tag = f"{kind}, {int(resol)}, {int(snr)} | {crit} | {rule}"
+                    if not recs:
+                        print(f"| {tag} | not reached | | | | |")
+                        continue
+                    sp = sum(r["metrics"]["lines"]["n_spurious"] for r in recs)
+                    nf = sum(r["metrics"]["lines"]["n_fit"] for r in recs)
+                    lines = ", ".join(str(r["n_lines"]) for r in recs)
+                    chi = ", ".join(f"{r['chi2'] / r['nu']:.3f}" for r in recs)
+                    bias = ", ".join(f"{r['metrics']['continuum']['pct']:+.2f}" for r in recs)
+                    note = f" (not reached in {miss})" if miss else ""
+                    print(f"| {tag} | {lines}{note} | {chi} | "
+                          f"{_pooled(recs, 'n_found', 'n_true_det')} | {sp}/{nf} | {bias} |")
+    print("\nThe own stop within chi2_nu 1 +- 3 sqrt(2/nu), and at the end of the path\n")
+    for kind, vs in (("red", red_v), ("forest", for_v)):
+        for v in vs:
+            es = [e for e in runs if e["kind"] == kind and e["variant"] == v]
+            w, end = [], 0
+            for e in es:
+                i = e["stops"]["1.0"]["index"][e["crit"]]
+                c = e["stops"]["1.0"]["criteria"][i]
+                w.append(abs(c["chi2_nu"] - 1) <= 3 * np.sqrt(2 / c["nu"]))
+                end += i == len(e["path"]) - 1
+            if es:
+                print(f"- {kind} {v}: {sum(w)}/{len(w)} within; {end} at the end of the path; "
+                      f"path lengths {', '.join(str(len(e['path'])) for e in es)}")
+    print("\nF29: the red side at S/N 100, R 45000, each scale of the errors its own path: "
+          "lines at the stop, per mock (and the change from the true errors); spurious\n")
+    for crit in ("spic", "bic"):
+        base = select("red", f"C/{crit}/b{b}", 45000.0, 100.0)
+        n0 = [own(e)["n_lines"] for e in base]
+        parts = [f"x1.0: {', '.join(map(str, n0))}, spurious "
+                 f"{sum(own(e)['metrics']['lines']['n_spurious'] for e in base)}"]
+        for sc in ERROR_SCALES:
+            es = select("red", f"C/{crit}/b{b}/x{sc}", 45000.0, 100.0)
+            es = sorted(es, key=lambda e: e["seed"])
+            n = [own(e)["n_lines"] for e in es]
+            sp = sum(own(e)["metrics"]["lines"]["n_spurious"] for e in es)
+            cp = _pooled([own(e) for e in es], "n_found", "n_true_det")
+            parts.append(f"x{sc}: {', '.join(f'{a} ({a - c:+d})' for a, c in zip(n, n0, strict=True))}"
+                         f", spurious {sp}, completeness {cp}")
+        print(f"- {crit}: " + "; ".join(parts))
 
 
 def report(path):
@@ -1290,25 +1743,37 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--quick", action="store_true", help="one mock only")
     ap.add_argument("--workers", type=int, default=1)
-    ap.add_argument("--output", default=str(ROOT / "benchmarks/results/holistic_step1.json"))
+    ap.add_argument("--output", default=None,
+                    help="the aggregate JSON (benchmarks/results/holistic_step1.json, "
+                         "or holistic_step1_bis.json for 7e.0-bis)")
     ap.add_argument("--figures", default=str(ROOT / "design/whole_model"))
     ap.add_argument("--cache", default=str(Path(tempfile.gettempdir()) / "astrocook_holistic"))
     ap.add_argument("--prior-seeds", type=int, default=10)
     ap.add_argument("--report", metavar="JSON", help="print the tables of a run and exit")
+    ap.add_argument("--experiment", choices=("7e.0", "7e.0-bis"), default="7e.0-bis",
+                    help="the forward path of 7e.0, or the forward-backward path of "
+                         "7e.0-bis (the default)")
     args = ap.parse_args()
+    bis = args.experiment == "7e.0-bis"
+    if args.output is None:
+        args.output = str(ROOT / "benchmarks/results" /
+                          ("holistic_step1_bis.json" if bis else "holistic_step1.json"))
     if args.report:
-        report(args.report)
+        with open(args.report) as f:
+            is_bis = "7e.0-bis" in json.load(f).get("description", "")
+        (report_bis if is_bis else report)(args.report)
         return
 
     t0 = time.time()
     prior = forest_prior(args.prior_seeds)
     print(f"prior: FG08 {prior['fbar_fg08']:.3f}, mocks {prior['mean_mocks']:.3f}, "
           f"scatter {prior['scatter']:.3f} (n={prior['n']})", flush=True)
-    runs = plan_runs(args.quick)
+    runs = plan_runs_bis(args.quick) if bis else plan_runs(args.quick)
+    figures = FIGURES_BIS if bis else FIGURES
     by_point = {}
     for r in runs:
         by_point.setdefault(r[:3], []).append(r)
-    fig_points = {f[:3] for f in FIGURES}
+    fig_points = {f[:3] for f in figures}
     tasks = [(pt, rs, prior, args.cache, pt in fig_points) for pt, rs in by_point.items()]
     if args.workers > 1:
         with Pool(args.workers) as pool:
@@ -1319,22 +1784,31 @@ def main():
     figdir = Path(args.figures)
     figdir.mkdir(parents=True, exist_ok=True)
     for e in entries:
-        key = (e["snr"], e["resol"], e["seed"], e["kind"], e["model"])
-        if "_states" in e and key in FIGURES and e["knot_factor"] == 1.0:
-            name = f"{e['kind']}_{e['model']}_sn{int(e['snr'])}_s{e['seed']}.png"
-            i = e["stops"]["1.0"]["index"]["spic"]
-            title = (f"model {e['model']}, {e['kind']} window, R {int(e['resol'])}, "
-                     f"S/N {int(e['snr'])}, seed {e['seed']}: the SpIC_H stop "
+        key = (e["snr"], e["resol"], e["seed"], e["kind"], e["variant"])
+        if "_states" in e and key in figures and e["knot_factor"] == 1.0:
+            rule = e["crit"] or "spic"
+            tag = e["variant"].replace("/", "_")
+            name = (f"bis_{e['kind']}_{tag}_sn{int(e['snr'])}_s{e['seed']}.png" if bis
+                    else f"{e['kind']}_{e['model']}_sn{int(e['snr'])}_s{e['seed']}.png")
+            i = e["stops"]["1.0"]["index"][rule]
+            what = (f"{e['variant']} (the removal under {rule}, b <= "
+                    f"{int(e['b_max'] or B_BOUNDS[1])} km/s)" if bis else e["model"])
+            title = (f"model {what}, {e['kind']} window, R {int(e['resol'])}, "
+                     f"S/N {int(e['snr'])}, seed {e['seed']}: the {rule} stop "
                      f"(step {i}, {e['path'][i]['n_lines']} lines)")
-            figure(e, figdir / name, title)
+            figure(e, figdir / name, title, rule)
         e.pop("_states", None)
     summary = summarize(entries, prior)
-    out = dict(description="PR 7e.0: the experiment on step 1 of the holistic flow "
-                           "(benchmarks/holistic_step1.py)",
+    out = dict(description=(("PR 7e.0-bis: the experiment on step 1 of the holistic flow with "
+                            "the removal of lines and b bounded") if bis else
+                            "PR 7e.0: the experiment on step 1 of the holistic flow") +
+               " (benchmarks/holistic_step1.py)",
                plan=dict(z_em=Z_EM, case=CASE, forest_nm=FOREST_NM,
                          red_width_kms=RED_WIDTH_KMS, knots_kms=KNOTS_KMS,
                          add_per_step=ADD_PER_STEP, match_kms=MATCH_KMS,
-                         edge_kms=EDGE_KMS),
+                         edge_kms=EDGE_KMS,
+                         **(dict(b_max=B_MAX_BIS, patience=PATIENCE, crit_tol=CRIT_TOL,
+                                 local_nfev=LOCAL_NFEV) if bis else {})),
                wall_time_s=time.time() - t0, summary=summary, runs=entries)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     with open(args.output, "w") as f:
