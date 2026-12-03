@@ -209,16 +209,16 @@ def test_the_section_of_a_limit(qapp):
     a, b = _pair()
     text = _text(limit_html(_limit(refitted=(a.uuid,), ref_uuid=b.uuid), [a, b]))
     assert "Upper limit: SiIV" in text and "< 11.84 (3 σ)" in text
-    assert "the instrumental b at the strongest line" in text
+    assert "4.00 km/s, fixed (binst = 4.00 km/s)" in text
     assert "χ² profile" in text and "SiIV_1393, SiIV_1402" in text
     assert "40 (557.40–557.80 nm)" in text and "1.3 σ (best: log N = 11.20)" in text
     assert "Redshift of:\nCIV at z = 3.00010 (ID 2)" in text
     assert "Refitted at each step:\nCIV at z = 3.00000 (ID 1)" in text
     assert "Not a component" in text
-    detected = _text(limit_html(_limit(significance=8.0, method="ew", b=10.0,
+    detected = _text(limit_html(_limit(significance=8.0, method="ew", b=10.0, b_from="default",
                                        skipped=("SiIV_1402",)), []))
     assert "detected, the limit is not meaningful" in detected
-    assert "b_inst = 4.00 km/s" in detected.replace("binst", "b_inst")
+    assert "10.00 km/s, fixed, the default (binst = 4.00 km/s)" in detected
     assert "Left out" in detected and "noise of the equivalent width" in detected
 
 

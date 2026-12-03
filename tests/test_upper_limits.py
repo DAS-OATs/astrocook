@@ -17,7 +17,7 @@ from astrocook.core.system_list import SystemList
 from astrocook.core.upper_limits import (
     META_KEY, SCHEMA_VERSION, UpperLimit, from_file_dict, limits_of, to_file_dict, with_limits)
 from astrocook.fitting.upper_limits import (
-    COG_LINEAR, components_fingerprint, stale_reason, upper_limit)
+    COG_LINEAR, DEFAULT_B, components_fingerprint, stale_reason, upper_limit)
 from astrocook.mocks import MockComponent, MockTruth, generate
 from astrocook.recipes.errors import InvalidParameter, RecipeFailed
 from astrocook.recipes.result import run
@@ -102,8 +102,9 @@ def test_ew_is_the_noise_of_the_equivalent_width(base):
     expected = np.log10(3 * COG_LINEAR * sigma_w / (f * lam ** 2))
     assert lim.logN_lim == pytest.approx(expected, abs=1e-9)
     assert lim.n_pix == int(sel.sum()) and lim.method == "ew" and lim.refitted == ()
-    # b = b_inst at R 45000
-    assert lim.b == pytest.approx(C_KMS / (2 * np.sqrt(np.log(2)) * 45000))
+    # The default b (F183), b_inst at R 45000 recorded
+    assert lim.b == DEFAULT_B == 10.0 and lim.b_from == "default"
+    assert lim.b_inst == pytest.approx(C_KMS / (2 * np.sqrt(np.log(2)) * 45000))
 
 
 def test_profile_and_ew_agree_on_a_clean_region(base):
@@ -178,6 +179,10 @@ def test_the_recipe_stores_the_limit_and_reports_it(base):
     result = run(base, "absorbers.upper_limit", series="SiIV", uuid=civ.uuid)
     (lim,) = limits_of(result.session.systs)
     assert lim.ref_uuid == civ.uuid and lim.z == civ.z and lim.series == "SiIV"
+    # The b of the component (F183, Guido, 3 December 2026)
+    assert lim.b == pytest.approx(np.hypot(civ.b, civ.btur)) and lim.b_from == "component"
+    given = base.absorbers.upper_limit(series="SiIV", uuid=civ.uuid, b=5.0, method="ew")
+    assert limits_of(given.systs)[0].b == 5.0 and limits_of(given.systs)[0].b_from == "given"
     assert lim.recipe == "absorbers.upper_limit"
     reported = result.extra["upper_limit"]
     assert reported["logN_lim"] == lim.logN_lim and reported["uuid"] == lim.uuid
@@ -200,15 +205,17 @@ def test_the_recipe_refuses(base):
         base.absorbers.upper_limit(series="NV", z=1.93)
 
 
-def test_without_the_resolution_b_is_needed(base):
+def test_without_the_resolution(base):
+    """The default b needs no resolution (before F183 it was b_inst, and
+    the recipe asked for b)."""
     from astrocook.core.structures import DataColumn
     import astropy.units as au
     spec = base.spec
     nan = DataColumn(np.full(len(spec.x), np.nan), au.dimensionless_unscaled)
     no_r = spec.__class__(dataclasses.replace(
         spec._data, aux_cols={**spec._data.aux_cols, "resol": nan}, resol=0.0))
-    with pytest.raises(ValueError, match="give b"):
-        upper_limit(no_r, base.systs, "SiIV", 1.93)
+    lim = upper_limit(no_r, base.systs, "SiIV", 1.93)
+    assert np.isfinite(lim.logN_lim) and lim.b == DEFAULT_B and lim.b_inst == 0
     assert np.isfinite(upper_limit(no_r, base.systs, "SiIV", 1.93, b=5.0).logN_lim)
 
 
@@ -239,14 +246,16 @@ def test_methods_text():
                 "method": "profile"}
     text = _methods_upper_limit(MethodsValues({**defaults, "z": 1.93}, menu=" (MENU)"))
     assert text == (
-        "An upper limit on the column of Si IV at z = 1.93 was computed with b equal to the "
-        "instrumental b at its strongest line, by the profile likelihood on fixed pixels: a "
+        "An upper limit on the column of Si IV at z = 1.93 was computed with b = 10 km/s, "
+        "by the profile likelihood on fixed pixels: a "
         "component with z and b fixed, the components with a line on the pixels refitted at "
         "each log N, the limit where the chi2 rises by 3^2 above its minimum (MENU)")
     text = _methods_upper_limit(MethodsValues(
         {**defaults, "uuid": "u", "b": 8.0, "method": "ew", "sigma": 2.0}))
     assert "the redshift of the selected component" in text and "b = 8 km/s" in text
     assert "equivalent width" in text and "at 2 sigma" in text
+    text = _methods_upper_limit(MethodsValues({**defaults, "uuid": "u"}))
+    assert "with the b of that component" in text
     assert _methods_delete_upper_limit(MethodsValues({"uuid": "u"})) == "An upper limit was deleted"
 
 

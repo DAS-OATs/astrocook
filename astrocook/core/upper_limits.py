@@ -78,6 +78,10 @@ class UpperLimit:
     those with a line on the pixels. """
     ref_uuid: Optional[str] = None
     """ The component whose redshift the limit took, if any. """
+    b_from: str = "given"
+    """ Where b comes from: ``given``, ``component`` (the b of the
+    component of ``ref_uuid``, b and b_tur in quadrature) or ``default``
+    (:data:`astrocook.fitting.upper_limits.DEFAULT_B`). """
     reach_nm: Tuple[Tuple[float, float], ...] = ()
     """ The ranges (nm) where a component changes the model on the pixels:
     those of the pixels widened by the instrumental kernel; the components

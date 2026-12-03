@@ -6,9 +6,10 @@ for each true metal system that the chain did not find (no fitted component
 of its species within ``MATCH_KMS`` of one of its components), the upper
 limit on its species at its redshift (the column-weighted one), with the
 methods ``profile`` and ``ew``, at 3 sigma, with b fixed at the default
-(the instrumental b) and at the effective b of the system (its velocity
-dispersion, sigma = b / sqrt 2 per component plus the spread of the
-components, as one Gaussian).
+of a redshift alone (10 km/s, ``DEFAULT_B``, F183), at the instrumental b
+(the default before F183) and at the effective b of the system (its
+velocity dispersion, sigma = b / sqrt 2 per component plus the spread of
+the components, as one Gaussian).
 
 The coverage is the fraction of these systems whose true total column (the
 sum of its components) is below the limit; the systems are split by
@@ -41,6 +42,7 @@ sys.path.insert(0, str(ROOT / "benchmarks"))
 
 import validate_mocks as vm  # noqa: E402
 
+from astrocook.fitting.component_flags import b_instrumental  # noqa: E402
 from astrocook.fitting.upper_limits import upper_limit  # noqa: E402
 from astrocook.mocks import generate  # noqa: E402
 
@@ -79,7 +81,8 @@ def one_mock(point):
                    z=system["z"], logN_true=logN_true, detectable=bool(detectable),
                    b_eff=_effective_b(system), n_comp=len(system["components"]))
         for method in ("profile", "ew"):
-            for b_name, b in (("binst", None), ("beff", row["b_eff"])):
+            for b_name, b in (("bdefault", None), ("binst", b_instrumental(resol)),
+                              ("beff", row["b_eff"])):
                 key = f"{method}_{b_name}"
                 try:
                     lim = upper_limit(fit.spec, fit.systs, species, system["z"], b=b,
@@ -97,7 +100,8 @@ def summary(rows):
     for detectable in (False, True):
         sel = [r for r in rows if r["detectable"] == detectable]
         part = {"n": len(sel)}
-        for key in ("profile_binst", "profile_beff", "ew_binst", "ew_beff"):
+        for key in ("profile_bdefault", "profile_binst", "profile_beff",
+                    "ew_bdefault", "ew_binst", "ew_beff"):
             ok = [r for r in sel if "lim" in r[key]]
             if not ok:
                 continue

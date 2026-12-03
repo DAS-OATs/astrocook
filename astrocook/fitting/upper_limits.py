@@ -71,6 +71,15 @@ LOGN_FLOOR = 2.0
 #: The scan gives up above this: no limit below a damped column
 LOGN_MAX = 22.0
 
+#: The b of a limit (km/s) given by its redshift alone, without b (Guido, 3
+#: December 2026, F183): of the order of the metal lines. Before, the
+#: instrumental b at the strongest line, the narrowest line the spectrum
+#: shows; a narrower line reaches the threshold with less column, and on
+#: the mocks of ``full`` its limits covered the true column of 0.11 of the
+#: systems not detected at R 45000 and none at R 140000 (0.94 with the b of
+#: the system). With the redshift of a component, the recipe takes its b
+DEFAULT_B = 10.0
+
 #: The evaluations of the model in each refit of the components on the
 #: pixels (as ``refit_all``)
 MAX_NFEV = 200
@@ -260,18 +269,17 @@ def _ew_estimate(spec: Spectrum, lines: Sequence[_Line], z: float, b: float,
 
 def upper_limit(spec: Spectrum, systs: SystemList, series: str, z: float,
                 b: Optional[float] = None, sigma: float = 3.0, method: str = "profile",
-                ref_uuid: Optional[str] = None,
+                ref_uuid: Optional[str] = None, b_from: str = "given",
                 check_stop: Optional[Callable[[], bool]] = None) -> UpperLimit:
     """The upper limit on the column of ``series`` at ``z`` (module
-    docstring), with b fixed (None: the instrumental b at the strongest
-    line).
+    docstring), with b fixed (None: :data:`DEFAULT_B`); ``b_from`` says
+    where a b given comes from (``given``, ``component``).
 
     Raises
     ------
     ValueError
         If no line of the series falls in the spectrum with valid pixels,
-        if b is not given and the resolution is not known, or if the scan
-        finds no limit below ``LOGN_MAX``.
+        or if the scan finds no limit below ``LOGN_MAX``.
     """
     if method not in ("profile", "ew"):
         raise ValueError(f"unknown method {method!r}")
@@ -281,9 +289,7 @@ def upper_limit(spec: Spectrum, systs: SystemList, series: str, z: float,
     strongest = max(lines, key=lambda ln: ln.f * ln.rest)
     b_inst = b_instrumental(_resol_at(spec, strongest.wave))
     if b is None:
-        if b_inst <= 0:
-            raise ValueError(f"the resolution is not known at {strongest.name}: give b")
-        b = b_inst
+        b, b_from = DEFAULT_B, "default"
 
     n_meas, s_n, ew_pixels, ew_lines = _ew_estimate(spec, lines, z, b, b_inst)
     if not ew_lines:
@@ -300,7 +306,8 @@ def upper_limit(spec: Spectrum, systs: SystemList, series: str, z: float,
     base = UpperLimit(series=series, z=float(z), b=float(b), logN_lim=float('nan'),
                       sigma=float(sigma), method=method,
                       transitions=tuple(ln.name for ln in lines), skipped=tuple(skipped),
-                      b_inst=float(b_inst), ref_uuid=ref_uuid, recipe=current_recipe(),
+                      b_inst=float(b_inst), ref_uuid=ref_uuid, b_from=b_from,
+                      recipe=current_recipe(),
                       time=datetime.now(timezone.utc).isoformat(timespec='seconds'))
 
     if method == "ew":

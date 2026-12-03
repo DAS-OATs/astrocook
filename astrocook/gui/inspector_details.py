@@ -263,10 +263,10 @@ _METHOD_WORDS = {
 def limit_html(lim: UpperLimit, components: Sequence[ComponentData]) -> str:
     """The details of an upper limit: how it was computed, on which lines
     and pixels, how far from a detection, the components refitted."""
-    b_text = f"{lim.b:.2f} km/s, fixed"
-    if lim.b_inst > 0 and abs(lim.b - lim.b_inst) < 1e-6:
-        b_text += " (the instrumental b at the strongest line)"
-    elif lim.b_inst > 0:
+    b_text = f"{lim.b:.2f} km/s, fixed" + {
+        "component": ", that of the component of its redshift",
+        "default": ", the default"}.get(lim.b_from, "")
+    if lim.b_inst > 0:
         b_text += f" (b<sub>inst</sub> = {lim.b_inst:.2f} km/s)"
     detected = lim.significance > lim.sigma
     if lim.method == "profile":

@@ -11,6 +11,7 @@ from astrocook.core.identification import Identification
 from astrocook.core.atomic_data import ATOM_DATA, STANDARD_MULTIPLETS, is_multiplet, series_lines
 from astrocook.fitting.voigt_fitter import NoPixelsToFit, VoigtFitter
 from astrocook.fitting.hypotheses import MAX_GROUP, PREFILTER_R2, SCREEN_DELTA
+from astrocook.fitting.upper_limits import DEFAULT_B as DEFAULT_LIMIT_B
 
 from astrocook.fitting.voigt_model import LINK_ERRORS, LINK_FUNCTIONS
 from astrocook.recipes.errors import InvalidParameter, MissingPrerequisite, RecipeFailed
@@ -280,8 +281,13 @@ def _methods_evaluate_model(p):
 
 def _methods_upper_limit(p):
     where = (f"z = {p['z']}" if p.given('z') else "the redshift of the selected component")
-    b = (f"b = {p['b']} km/s" if p.given('b') and p.raw('b') is not None
-         else "b equal to the instrumental b at its strongest line")
+    if p.given('b') and p.raw('b') is not None:
+        b = f"b = {p['b']} km/s"
+    elif p.given('uuid') and p.raw('uuid'):
+        b = "the b of that component"
+    else:
+        b = f"b = {DEFAULT_LIMIT_B:g} km/s"
+
     if p.raw('method') == 'ew':
         how = (f"from the error of the equivalent width within one FWHM of each line, on the "
                f"linear part of the curve of growth, the lines combined by inverse variance, at "
@@ -672,7 +678,7 @@ ABSORBERS_RECIPES_SCHEMAS = {
             {"name": "series", "type": str, "default": "", "doc": "Species or transition, e.g. 'SiIV' (all its lines) or 'SiIV_1402'."},
             {"name": "z", "type": float, "default": None, "optional": True, "gt": -1, "doc": "Redshift (or uuid)."},
             {"name": "uuid", "type": str, "default": None, "optional": True, "gui_hidden": True, "doc": "Take the redshift of this component."},
-            {"name": "b", "type": float, "default": None, "optional": True, "min": 1, "max": 300, "doc": "Doppler parameter, fixed (km/s); None: the instrumental b at the strongest line."},
+            {"name": "b", "type": float, "default": None, "optional": True, "min": 1, "max": 300, "doc": "Doppler parameter, fixed (km/s); None: that of the component (uuid), else 10."},
             {"name": "sigma", "type": float, "default": 3.0, "gt": 0, "doc": "Confidence (sigma): the chi2 rises by sigma^2 at the limit."},
             {"name": "method", "type": str, "default": "profile", "choices": ["profile", "ew"], "doc": "'profile': chi2 profile with the blends refitted; 'ew': quick, from the noise alone."}
         ],
@@ -3121,8 +3127,11 @@ class RecipeAbsorbers:
         uuid : str, optional
             Take the redshift of this component.
         b : float, optional
-            Doppler parameter, fixed (km/s). Defaults to ``None``: the
-            instrumental b at the strongest line.
+            Doppler parameter, fixed (km/s). Defaults to ``None``: with
+            ``uuid`` the b of that component (b and b_tur in quadrature,
+            the width of its lines), else 10 km/s
+            (:data:`astrocook.fitting.upper_limits.DEFAULT_B`; Guido, 3
+            December 2026, F183).
         sigma : float, optional
             Confidence (sigma). Defaults to ``3.0``: the chi2 rises by 9 at
             the limit.
@@ -3141,6 +3150,7 @@ class RecipeAbsorbers:
         from astrocook.fitting.upper_limits import upper_limit
 
         check_series(series, 'series')
+        b_from = "given"
         if (z is None) == (uuid is None):
             raise InvalidParameter("z, uuid: give one of them (the redshift, or the "
                                    "component whose redshift to take)")
@@ -3150,11 +3160,14 @@ class RecipeAbsorbers:
             comp = systs.get_component_by_uuid(uuid)
             assert comp is not None  # checked above
             z = comp.z
+            if b is None:
+                # The width of its lines (F183, Guido, 3 December 2026)
+                b, b_from = float(np.hypot(comp.b, comp.btur or 0.0)), "component"
         assert z is not None
         spec = spec_of(self._session)
         try:
             lim = upper_limit(spec, systs, series, z, b=b, sigma=sigma, method=method,
-                              ref_uuid=uuid, check_stop=_fit_cancelled)
+                              ref_uuid=uuid, b_from=b_from, check_stop=_fit_cancelled)
         except ValueError as e:
             raise RecipeFailed(f"No upper limit on {series} at z = {z:.5f}: {e}.") from None
 
