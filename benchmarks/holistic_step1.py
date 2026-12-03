@@ -1272,6 +1272,20 @@ def report(path):
                   f"{t['shift_kms']:+.2f})")
 
 
+def _rounded(obj, digits=5):
+    """The floats of a JSON object rounded to ``digits`` significant digits
+    (the aggregate stays small)."""
+    if isinstance(obj, float):
+        return float(f"{obj:.{digits}g}")
+    if isinstance(obj, (np.floating, np.integer)):
+        return _rounded(obj.item(), digits)
+    if isinstance(obj, dict):
+        return {k: _rounded(v, digits) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_rounded(v, digits) for v in obj]
+    return obj
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--quick", action="store_true", help="one mock only")
@@ -1324,7 +1338,7 @@ def main():
                wall_time_s=time.time() - t0, summary=summary, runs=entries)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     with open(args.output, "w") as f:
-        json.dump(out, f, indent=1, default=float)
+        json.dump(_rounded(out), f, separators=(",", ":"), default=float)
     print(f"done in {time.time() - t0:.0f} s -> {args.output}")
 
 
