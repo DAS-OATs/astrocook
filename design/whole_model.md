@@ -426,6 +426,11 @@ needs before it is the backbone, for 7e.1:
 7. *The test of the doublet ratio*: a cap on the errors of the redshifts
    (or the ratio of the strengths), for steps 2-3.
 
+*Decided* (Guido, 3 December 2026, after reading this section): points 1-3
+are measured before 7e.1, in PR 7e.0-bis (the removal move and b bounded,
+the criteria of the stop compared again: section 2 of this document); F187
+goes to the realistic mocks of 7a.1-bis, not fixed in the mocks of now.
+
 What this experiment does not say: the continua of the mocks are a power
 law with Gaussians and the tellurics exact (both optimistic, 7a.1-bis);
 the windows are alone (their edges free; the overlap of 7e not tried); the
