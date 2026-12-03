@@ -1108,6 +1108,7 @@ class MainPanelsMixin(HostBase):
             self.export_log_text_action.setEnabled(is_valid_session)
         if hasattr(self, 'import_action'): self.import_action.setEnabled(is_valid_session)
         if hasattr(self, 'import_model_action'): self.import_model_action.setEnabled(is_valid_session)
+        if hasattr(self, 'import_lsf_action'): self.import_lsf_action.setEnabled(is_valid_session)
         if hasattr(self, 'close_session_action'): self.close_session_action.setEnabled(is_valid_session)
 
         # ... (Enable/Disable View menu actions) ...
@@ -1157,6 +1158,7 @@ class MainPanelsMixin(HostBase):
         if hasattr(self, 'refit_all_action'): self.refit_all_action.setEnabled(enable_recipes)
         if hasattr(self, 'clean_negligible_action'): self.clean_negligible_action.setEnabled(enable_recipes)
         if hasattr(self, 'evaluate_model_action'): self.evaluate_model_action.setEnabled(enable_recipes)
+        if hasattr(self, 'upper_limit_action'): self.upper_limit_action.setEnabled(enable_recipes)
         # --- *** END NEW RECIPES *** ---
         
         # ... enable/disable other recipe actions ...

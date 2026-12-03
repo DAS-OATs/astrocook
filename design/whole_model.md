@@ -70,7 +70,7 @@ mean transmission of the window between 60 mocks (the truths of the grid
 at z_em 4.5, seeds 0-9). The mean of those 60 is 0.398: the mocks are
 0.045 above FG08 at z 4.07 (13 per cent), not within 0.03 as the plan
 assumed (the test of the forest, `test_forest_mean_transmission`, checks
-z 3 and 3.8 within 0.06). Finding F183. The prior was left on FG08, as
+z 3 and 3.8 within 0.06). Finding F187. The prior was left on FG08, as
 planned: the offset is about one sigma_F, and it is part of what D
 measures.
 
@@ -261,7 +261,7 @@ The prior adds little where the data are good (S/N 100: the scatter 1.0
 cent). It cannot do better: the true mean transmission of a window of 5800
 km/s scatters by 0.048 between mocks, 13 per cent of its value, so the
 prior constrains the continuum of one window to 13 per cent, worse than
-the data at R 45000; and it is centred 0.045 below the mocks (F183), about
+the data at R 45000; and it is centred 0.045 below the mocks (F187), about
 one sigma_F. A prior that helps the forest of one window has to be on the
 shape of the continuum (its extrapolation from the red side, a PCA, the
 neighbouring windows), not on the mean transmission of the window. The
@@ -414,7 +414,7 @@ needs before it is the backbone, for 7e.1:
 5. *The forest at low resolution*: at R 8900 the continuum of a window is
    not fixed to 3 per cent, and the prior on the mean transmission does not
    help (its scatter between windows is 13 per cent, and it is offset from
-   the mocks, F183); a prior on the shape (the extrapolation from the red
+   the mocks, F187); a prior on the shape (the extrapolation from the red
    side, a PCA, the neighbouring windows) is the candidate. The same holds
    for the windows with few spikes at any resolution (the -5.5 per cent of
    the third forest window).

@@ -22,7 +22,7 @@ from astrocook.gui.settings import app_settings
 from ..core.structures import ComponentData
 from ..core.atomic_data import STANDARD_MULTIPLETS, xem_d, ATOM_DATA, is_multiplet, series_lines
 from ..core.resolution import resolution_at
-from ..fitting.lsf import C_KMS as C_KMS_INSPECTOR, PixelLSF
+from ..fitting.lsf import C_KMS as C_KMS_INSPECTOR, TABLE, PixelLSF
 from ..fitting.voigt_fitter import voigt_optical_depth
 from .inspector_table import flag_cue
 from .plot_style import ERROR_COLOR, plot_colour
@@ -32,13 +32,16 @@ from .plot_toolbar import AstrocookToolbar
 
 
 def calc_voigt_profile(wave_grid_ang, lambda_0, f_val, gamma, z, N, b_kms, resol=None,
-                       resol_unit='R', context="Unknown", edges_ang=None):
+                       resol_unit='R', context="Unknown", edges_ang=None, lsf_table=None):
     """Normalised profile of one line on ``wave_grid_ang`` (Angstrom), with
     the physics and the convolution of the fitter (#526): the optical depth
     on a fine grid, each point convolved with its own resolution (``resol``,
     scalar or one per point, R or FWHM in km/s by ``resol_unit``; None for
     none) and averaged over its pixel. ``edges_ang`` gives the edges of the
-    pixels (xmin, xmax); by default they are halfway between the points."""
+    pixels (xmin, xmax); by default they are halfway between the points.
+    With ``lsf_table`` (the tabulated LSF of the spectrum, 7d.8) the
+    convolution is with the table, as in the fitter, and ``resol`` is not
+    used."""
     if wave_grid_ang is None or len(wave_grid_ang) == 0:
         return np.array([])
     if hasattr(lambda_0, 'value'):
@@ -68,15 +71,17 @@ def calc_voigt_profile(wave_grid_ang, lambda_0, f_val, gamma, z, N, b_kms, resol
             r = None
         elif r.ndim == 0:
             r = float(r)
+    if lsf_table is not None:
+        r = None
     r_fin = None if r is None else np.atleast_1d(r)[np.isfinite(np.atleast_1d(r))]
     lsf = PixelLSF(xmin, xmax,
                    r_min=None if r is None else float(np.min(r_fin)),
                    r_max=None if r is None else float(np.max(r_fin)),
-                   b_min=float(b_kms), cache=False)
+                   b_min=float(b_kms), cache=False, table=lsf_table)
     tau = voigt_optical_depth(lsf.x_fine, np.array([lambda_0]), np.array([f_val]),
                               np.array([gamma]), np.array([z]), np.array([N]),
                               np.array([b_kms]))
-    return lsf.apply(np.exp(-tau), r)
+    return lsf.apply(np.exp(-tau), TABLE if lsf_table is not None else r)
 
 # --- 2. The Paged Plot Widget ---
 
@@ -306,6 +311,14 @@ class VelocityPlotWidget(QWidget):
             self.plot_spectrum()  # the transitions typed, without a component
         else:
             self._update_plot()
+
+    def show_redshift(self, session, z: float) -> None:
+        """The transitions typed above at ``z``, without a component (the
+        row of an upper limit, 7d.7)."""
+        self._current_session = session
+        self._current_component = None
+        self._selected_components = []
+        self.set_center_redshift(z)
 
     def plot_system(self, session, component: ComponentData, selected_components: Optional[List[ComponentData]] = None):
         is_new_component = (self._current_component != component)
@@ -542,9 +555,11 @@ class VelocityPlotWidget(QWidget):
                             
                             # Check if component has specific resolution FIRST
                             c_res = getattr(sel_c, 'resol', None)
+                            comp_table = session.spec.lsf_table  # 7d.8
                             if c_res is not None and c_res > 0:
                                 comp_res_arg = c_res
                                 comp_res_unit = 'R'  # always R (#526)
+                                comp_table = None  # its own R: a Gaussian
 
                             b_eff = np.sqrt(sel_c.b**2 + sel_c.btur**2)
 
@@ -552,7 +567,8 @@ class VelocityPlotWidget(QWidget):
                                 x_ang_p, atom_info['wave'], atom_info['f'], atom_info['gamma'],
                                 sel_c.z, 10**sel_c.logN, b_eff, 
                                 resol=comp_res_arg, resol_unit=comp_res_unit,
-                                context="STATIC_PLOT", edges_ang=edges_p
+                                context="STATIC_PLOT", edges_ang=edges_p,
+                                lsf_table=comp_table
                             )
                             ax_main.plot(v_p, prof, color=SELECTION, ls='--', lw=1.2, alpha=0.9)
 
@@ -742,7 +758,7 @@ class VelocityPlotWidget(QWidget):
                     lam_grid_ang, s_info['wave'], s_info['f'], s_info['gamma'],
                     z_new, N, b,
                     resol=res_arg, resol_unit=res_unit,
-                    context="CURSOR" 
+                    context="CURSOR", lsf_table=session.spec.lsf_table
                 )
                 total_prof *= prof
             

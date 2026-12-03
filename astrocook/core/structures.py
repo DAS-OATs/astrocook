@@ -162,6 +162,16 @@ class SpectrumData:
     # velocity whose reference is not known (z_em is used, as before B6)
     z_ref: Optional[float] = None
 
+    def __post_init__(self) -> None:
+        # The metadata are a plain dict, whatever the caller passes: a
+        # ``fits.Header`` refuses the values that are not FITS ones (e.g. the
+        # Identification of core/identification.py), and ``identify_lines``
+        # failed on every V1 session because of it (#848). A dict, or a dict
+        # subclass (the OrderedDict of an astropy table), is kept as it is.
+        if not isinstance(self.meta, dict):
+            object.__setattr__(self, 'meta',
+                               {} if self.meta is None else dict(self.meta))
+
     @classmethod
     def from_flat_data(cls, 
                        x_values: np.ndarray, x_unit: au.Unit,
@@ -430,6 +440,13 @@ class SystemListData:
     v1_models_t: Any = None 
     meta: Dict[str, Any] = field(default_factory=dict)
     """ Metadata for the system list. """
+
+    def __post_init__(self) -> None:
+        # A plain dict, as for SpectrumData.meta: a fits.Header refuses the
+        # values that are not FITS ones. A dict or a subclass is kept as it is.
+        if not isinstance(self.meta, dict):
+            object.__setattr__(self, 'meta',
+                               {} if self.meta is None else dict(self.meta))
 
 @dataclass
 class LogEntry:

@@ -92,14 +92,19 @@ def window_mask(spec: Spectrum, hypotheses: Sequence[SystemList],
     """The pixels within +-(``fwhm_factor`` FWHM + ``b_factor`` b) of a line
     of a component of any of ``hypotheses``: the FWHM the instrumental one
     at the line (c / R of the nearest pixel; 0 where the resolution is not
-    known), b that of its component (with btur)."""
+    known; that of the kernel of the tabulated LSF of the spectrum, if it
+    has one, 7d.8), b that of its component (with btur)."""
     x_ang = spec.x.to_value(au.Angstrom)
     resol = spec.resolution()
+    table = spec.lsf_table
     mask = np.zeros(len(x_ang), dtype=bool)
     for systs in hypotheses:
         for lam, b in _lines(systs):
             i = int(np.clip(np.searchsorted(x_ang, lam), 0, len(x_ang) - 1))
-            fwhm = C_KMS / resol[i] if np.isfinite(resol[i]) and resol[i] > 0 else 0.0
+            if table is not None:
+                fwhm = table.fwhm_at(0.1 * lam)
+            else:
+                fwhm = C_KMS / resol[i] if np.isfinite(resol[i]) and resol[i] > 0 else 0.0
             half = fwhm_factor * fwhm + b_factor * b
             lo, hi = lam * np.exp(-half / C_KMS), lam * np.exp(half / C_KMS)
             mask[np.searchsorted(x_ang, lo, side='left'):
@@ -153,6 +158,9 @@ def _reaching(sub: Spectrum, comps: List[ComponentData]) -> List[ComponentData]:
     resols = [float(v) for v in r[np.isfinite(r) & (r > 0)]] + [
         float(c.resol) for c in comps if c.resol is not None and c.resol > 0]
     kernel = KERNEL_SIGMAS * C_KMS / min(resols) * FWHM_TO_SIGMA if resols else 0.0
+    table = sub.lsf_table
+    if table is not None:  # the reach of its kernels (7d.8)
+        kernel = max(kernel, max(abs(u) for u in table.reach))
     owner = np.array([k for k, _, _ in rows])
     lam_c, half = line_reach(
         np.array([a['wave'] for _, a, _ in rows]), np.array([a['f'] for _, a, _ in rows]),

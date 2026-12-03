@@ -270,7 +270,7 @@ class RecipeDialog(QDialog):
     def _browse_file(self, line_edit: QLineEdit):
         file_path, _ = QFileDialog.getOpenFileName(
             self, "Select the File", line_edit.text(),
-            "Tables (*.dat *.txt *.csv *.ecsv *.fits *.fit);;All Files (*)")
+            "Tables (*.dat *.txt *.csv *.ecsv *.fits *.fit *.json);;All Files (*)")
         if file_path:
             line_edit.setText(file_path)
         # The dialog back in front (Guido, T2: it stayed behind the main

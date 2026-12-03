@@ -65,10 +65,11 @@ screenshots (PRs 11, 12): estimate 2 h for those.
 Astrocook: a Python package for the analysis of quasar spectra (continuum,
 identification of absorption systems, Voigt fitting). PySide6 GUI +
 scriptable API. Author and maintainer: Guido Cupani (INAF–OATs).
-Current version: 2.9.1 (26 November 2026, the same day as 2.9.0, plus the
-LICENSE, the citation and the publication on PyPI, from the branch
-`release/2.8.x`, without phase 7; master still says 2.7.0). It is on PyPI
-(`pip install astrocook`). Python ≥3.12.
+Current version: 2.9.2 (3 December 2026, a bug-fix release on 2.9.1 of 26
+November, which was the first with the LICENSE, the citation and the
+publication on PyPI), from the branch `release/2.8.x`, without phase 7: its
+fixes are those of #848 and #849 cherry-picked from master, which still says
+2.7.0. It is on PyPI (`pip install astrocook`). Python ≥3.12.
 License: GPLv3 or later (`LICENSE`), copyright INAF. To cite: the paper Cupani
 et al. 2026 (Proc. SPIE 14155, 141551X, doi:10.1117/12.3101756) and the Zenodo
 DOI of the software, 10.5281/zenodo.1346736 (`CITATION.cff`, README, `docs/credits.md`).
@@ -117,7 +118,8 @@ DOI of the software, 10.5281/zenodo.1346736 (`CITATION.cff`, README, `docs/credi
   interface only: nothing outside `gui/` reads it, and none changes a number.
 - `astrocook/io/` – loaders and V1 → V2 migration. The structured data
   that a FITS header cannot hold (the identification of
-  `core/identification.py`, the Bayesian samples) are files of their own
+  `core/identification.py`, the Bayesian samples, the upper limits of
+  `core/upper_limits.py`, the tabulated LSF of `core/lsf_table.py`) are files of their own
   in the `.acs2` tar, by the table of `io/archive_data.py` (phase 7, PR
   7c.3): a new one gets its entry there. The tables of the files are read by the names of
   their columns by `io/tables.py` (phase 7-ter, T2), shared by the loader
