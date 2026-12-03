@@ -190,3 +190,11 @@ def test_v1_log_is_not_read():
     with tarfile.open(DATA / "v1_systems.acs") as tar:
         assert json.loads(tar.extractfile("v1_systems.json").read()) == {"set_menu": []}
     assert _load("v1_systems").log_manager is None
+
+
+def test_v1_metadata_is_a_dict(archive):
+    # The metadata of a V1 spectrum is a dict, as that of the other loaders:
+    # a fits.Header refuses the values that are not FITS ones (on master, the
+    # structure of the identification: 2 December 2026)
+    _, session = archive
+    assert type(session.spec.meta) is dict
