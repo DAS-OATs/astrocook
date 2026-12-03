@@ -277,7 +277,10 @@ on fixed pixels), 7b (emission model), 7c (identification), 7d
 (components and fit), each component with a design document in `design/`
 first. Block 7c closed on 30 November 2026 (7c.Z: what the prototype taught,
 in `design/identification.md`); the rest of 7b and 7c goes to block 7e
-(the whole model, emission and absorption together). Phase 7-ter (external models: `import_model`, the column `telluric`; PRs T1-T4
+(the whole model, emission and absorption together). Block 7d closed on
+3 December 2026 (the flags of the components, the fit records and the
+Details panel, upper limits, the tabulated LSF, F59 measured; `ROADMAP.md`,
+"Result of block 7d"). Phase 7-ter (external models: `import_model`, the column `telluric`; PRs T1-T4
 and R, release 2.8.0 from `release/2.7.x` without phase 7) was planned on
 20 November 2026, interleaved with phase 7 (`ROADMAP.md`, "Phase 7-ter").
 Phase 7-bis (small technical fixes, PRs B1-B11, interleaved with
@@ -299,9 +302,9 @@ Open constraints:
 - One PR at a time: wait for the merge before opening the next. New
   conversations for the PRs of a block are opened by the planning
   conversation of that block, on Guido's confirmation of the merge of the
-  previous one (16 November 2026). In phase 7, since 26 November 2026,
-  two lanes: at most one PR of 7b or 7e and one of 7d open at a time
-  (besides one of another phase interleaved, as 7-ter).
+  previous one (16 November 2026). In phase 7 the second lane (block 7d,
+  26 November-3 December 2026) is closed: again one PR of the phase at a
+  time (besides one of another phase interleaved, as 7-ter).
 - Questionable behaviour found along the way goes in the findings register
   (`ROADMAP.md`, section 3.2), reviewed with Guido; anything that loses user
   data or crashes is reported at once. Update this section and the progress
