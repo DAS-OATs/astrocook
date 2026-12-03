@@ -527,6 +527,15 @@
             <span class="sa">f</span><span class="s2">"otherwise averaged over its pixels)</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">menu</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_methods_import_lsf</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">raw</span><span class="p">(</span><span class="s1">'remove'</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'true'</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"The tabulated instrumental profile was removed from the spectrum: the "</span>
+                <span class="sa">f</span><span class="s2">"fits convolve with the Gaussian of its resolving power</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">menu</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"The instrumental profile (LSF) tabulated in </span><span class="si">{</span><span class="n">file_name</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="s1">'file_path'</span><span class="p">)</span><span class="si">}</span><span class="s2"> was "</span>
+            <span class="sa">f</span><span class="s2">"attached to the spectrum, used by the fits in place of a Gaussian, its kernel "</span>
+            <span class="sa">f</span><span class="s2">"interpolated in wavelength between the references of the table</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">menu</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
 <span class="n">FILE_RECIPES_SCHEMAS</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"export_ascii"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"methods"</span><span class="p">:</span> <span class="s2">"The data (</span><span class="si">{targets}</span><span class="s2">) were exported as CSV files</span><span class="si">{menu}</span><span class="s2">"</span><span class="p">,</span>
@@ -572,6 +581,18 @@
             <span class="c1"># T4 (Guido, 20 November 2026): said by the user, not recognised</span>
             <span class="c1"># from the values</span>
             <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"normalized"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="s2">"With role 'model': the model is normalized (0-1) and is multiplied by the normalization of the spectrum (cont × telluric), which needs a continuum."</span><span class="p">}</span>
+        <span class="p">],</span>
+    <span class="p">},</span>
+    <span class="c1"># Phase 7, PR 7d.8</span>
+    <span class="s2">"import_lsf"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"methods"</span><span class="p">:</span> <span class="n">_methods_import_lsf</span><span class="p">,</span>
+        <span class="s2">"brief"</span><span class="p">:</span> <span class="s2">"Attach a tabulated instrumental profile (LSF) to the spectrum."</span><span class="p">,</span>
+        <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"lsf.html#attaching-a-table"</span><span class="p">,</span>
+        <span class="s2">"menu"</span><span class="p">:</span> <span class="s2">"File &gt; Import &amp;LSF"</span><span class="p">,</span>
+        <span class="s2">"details"</span><span class="p">:</span> <span class="s2">"Reads kernels of the instrumental profile at reference wavelengths and attaches them to the spectrum: the fits convolve with the kernel at the wavelength of each pixel (interpolated between the references) in place of the Gaussian of the resolving power, except for the components with an R of their own. The resol column is not changed. Saved in the archive."</span><span class="p">,</span>
+        <span class="s2">"params"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"file_path"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="s2">"Path of the file of the LSF: a table with one row per sample (wavelength, velocity in km/s, response), text or FITS, or the JSON of an archive. Empty with remove."</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"remove"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="s2">"Remove the tabulated LSF of the spectrum: the fits go back to the Gaussian of its resolving power."</span><span class="p">}</span>
         <span class="p">],</span>
     <span class="p">}</span>
 <span class="p">}</span>
@@ -988,6 +1009,79 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="o">.</span><span class="n">with_new_spectrum</span><span class="p">(</span>
             <span class="n">_models</span><span class="o">.</span><span class="n">import_model</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">role</span><span class="p">,</span> <span class="n">renorm_model</span><span class="o">=</span><span class="n">renorm_model</span><span class="p">,</span>
                                  <span class="n">normalized</span><span class="o">=</span><span class="n">normalized</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="RecipeFile.import_lsf">
+<a class="viewcode-back" href="../../../api/astrocook.recipes.file.html#astrocook.recipes.file.RecipeFile.import_lsf">[docs]</a>
+    <span class="nd">@typed_recipe</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">import_lsf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">remove</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s1">'Session'</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Attach a tabulated instrumental profile (LSF) to the spectrum</span>
+<span class="sd">        (phase 7, PR 7d.8).</span>
+
+<span class="sd">        The table holds kernels (velocity -&gt; response) at reference</span>
+<span class="sd">        wavelengths (:class:`~astrocook.core.lsf_table.LSFTable`); the fits</span>
+<span class="sd">        convolve each pixel with the kernel at its wavelength, interpolated</span>
+<span class="sd">        between the two references around it (the nearest one beyond</span>
+<span class="sd">        them), in place of the Gaussian of the ``resol`` column. A</span>
+<span class="sd">        component with a resolving power of its own keeps its Gaussian.</span>
+<span class="sd">        The ``resol`` column is not changed, and keeps its other uses (the</span>
+<span class="sd">        flags of the components, the windows around the lines). The table</span>
+<span class="sd">        replaces one already attached; it is saved in the archive and</span>
+<span class="sd">        follows the undo.</span>
+
+<span class="sd">        The file (``docs/lsf.md``): a table read by the names of its</span>
+<span class="sd">        columns (text with a header, ECSV, FITS), one row per sample, with</span>
+<span class="sd">        the wavelength (``x``, ``lam``, ``wave``, ...; nm without a unit),</span>
+<span class="sd">        the velocity (``v``, ``u``, ``velocity``; km/s without a unit) and</span>
+<span class="sd">        the response (``response``, ``lsf``, ``kernel``, ``y``); or the</span>
+<span class="sd">        JSON of the table in an archive.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        file_path : str</span>
+<span class="sd">            The file of the table; empty with ``remove``.</span>
+<span class="sd">        remove : bool</span>
+<span class="sd">            Remove the table of the spectrum instead.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Session</span>
+<span class="sd">            A new session whose spectrum has the table (or none).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        RecipeError</span>
+<span class="sd">            If neither a file nor ``remove`` is given, both are, the file</span>
+<span class="sd">            cannot be read as a table of an LSF, or ``remove`` is asked of a</span>
+<span class="sd">            spectrum without a table.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.io.lsf_file</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_lsf_table</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">(</span><span class="n">remove</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">InvalidParameter</span><span class="p">(</span><span class="s2">"import_lsf: give file_path or remove (one of the two)."</span><span class="p">)</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">spec_of</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">remove</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">lsf_table</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">RecipeFailed</span><span class="p">(</span><span class="s2">"The spectrum has no tabulated LSF to remove."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="o">.</span><span class="n">with_new_spectrum</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">with_lsf_table</span><span class="p">(</span><span class="kc">None</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">RecipeFailed</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The file </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not exist."</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">table</span> <span class="o">=</span> <span class="n">read_lsf_table</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RecipeFailed</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The file </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2"> cannot be read as a "</span>
+                               <span class="sa">f</span><span class="s2">"tabulated LSF: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+        <span class="n">x_nm</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">to_value</span><span class="p">(</span><span class="n">au</span><span class="o">.</span><span class="n">nm</span><span class="p">,</span> <span class="n">equivalencies</span><span class="o">=</span><span class="n">au</span><span class="o">.</span><span class="n">spectral</span><span class="p">())</span> \
+            <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">unit</span><span class="o">.</span><span class="n">physical_type</span> <span class="o">==</span> <span class="s1">'length'</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">x_nm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">wave_nm</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">(</span><span class="n">x_nm</span><span class="p">)</span>
+                                 <span class="ow">or</span> <span class="n">table</span><span class="o">.</span><span class="n">wave_nm</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">x_nm</span><span class="p">)):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The references of the LSF (</span><span class="si">{</span><span class="n">table</span><span class="o">.</span><span class="n">wave_nm</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">-"</span>
+                           <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">table</span><span class="o">.</span><span class="n">wave_nm</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> nm) are all outside the spectrum: "</span>
+                           <span class="s2">"its pixels take the kernel of the nearest one."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Attached the </span><span class="si">{</span><span class="n">table</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="o">.</span><span class="n">with_new_spectrum</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">with_lsf_table</span><span class="p">(</span><span class="n">table</span><span class="p">))</span></div>
 </div>
 
 

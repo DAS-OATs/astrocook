@@ -1,0 +1,7 @@
+astrocook.core.lsf\_table module
+================================
+
+.. automodule:: astrocook.core.lsf_table
+   :members:
+   :show-inheritance:
+   :undoc-members:

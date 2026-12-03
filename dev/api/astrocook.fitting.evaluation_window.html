@@ -454,6 +454,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.debug_hooks.html">astrocook.core.debug_hooks module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.identification.html">astrocook.core.identification module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html">astrocook.core.line_detection module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.resolution.html">astrocook.core.resolution module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.session.html">astrocook.core.session module</a></li>
@@ -508,6 +509,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
@@ -644,7 +646,8 @@ is that on the whole spectrum</p>
 <dd><p>The pixels within +-(<code class="docutils literal notranslate"><span class="pre">fwhm_factor</span></code> FWHM + <code class="docutils literal notranslate"><span class="pre">b_factor</span></code> b) of a line
 of a component of any of <code class="docutils literal notranslate"><span class="pre">hypotheses</span></code>: the FWHM the instrumental one
 at the line (c / R of the nearest pixel; 0 where the resolution is not
-known), b that of its component (with btur).</p>
+known; that of the kernel of the tabulated LSF of the spectrum, if it
+has one, 7d.8), b that of its component (with btur).</p>
 </dd></dl>
 
 <dl class="py class">

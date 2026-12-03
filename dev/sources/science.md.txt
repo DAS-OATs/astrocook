@@ -8,5 +8,6 @@ the results can be trusted.
 
 atomic_data
 voigt_model
+lsf
 accuracy
 ```

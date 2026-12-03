@@ -454,6 +454,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.debug_hooks.html">astrocook.core.debug_hooks module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.identification.html">astrocook.core.identification module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html">astrocook.core.line_detection module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.resolution.html">astrocook.core.resolution module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.session.html">astrocook.core.session module</a></li>
@@ -508,6 +509,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
@@ -769,6 +771,48 @@ the other roles.</p></li>
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.recipes.file.RecipeFile.import_lsf">
+<span class="sig-name descname"><span class="pre">import_lsf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remove</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="astrocook.session.session.html#astrocook.session.session.Session" title="astrocook.session.session.Session"><span class="pre">Session</span></a></span></span><a class="reference internal" href="../modules/astrocook/recipes/file.html#RecipeFile.import_lsf"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.recipes.file.RecipeFile.import_lsf" title="Link to this definition">#</a></dt>
+<dd><p>Attach a tabulated instrumental profile (LSF) to the spectrum
+(phase 7, PR 7d.8).</p>
+<p>The table holds kernels (velocity -&gt; response) at reference
+wavelengths (<a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable" title="astrocook.core.lsf_table.LSFTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">LSFTable</span></code></a>); the fits
+convolve each pixel with the kernel at its wavelength, interpolated
+between the two references around it (the nearest one beyond
+them), in place of the Gaussian of the <code class="docutils literal notranslate"><span class="pre">resol</span></code> column. A
+component with a resolving power of its own keeps its Gaussian.
+The <code class="docutils literal notranslate"><span class="pre">resol</span></code> column is not changed, and keeps its other uses (the
+flags of the components, the windows around the lines). The table
+replaces one already attached; it is saved in the archive and
+follows the undo.</p>
+<p>The file (<code class="docutils literal notranslate"><span class="pre">docs/lsf.md</span></code>): a table read by the names of its
+columns (text with a header, ECSV, FITS), one row per sample, with
+the wavelength (<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">lam</span></code>, <code class="docutils literal notranslate"><span class="pre">wave</span></code>, …; nm without a unit),
+the velocity (<code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">velocity</span></code>; km/s without a unit) and
+the response (<code class="docutils literal notranslate"><span class="pre">response</span></code>, <code class="docutils literal notranslate"><span class="pre">lsf</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>); or the
+JSON of the table in an archive.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_path</strong> (<em>str</em>) – The file of the table; empty with <code class="docutils literal notranslate"><span class="pre">remove</span></code>.</p></li>
+<li><p><strong>remove</strong> (<em>bool</em>) – Remove the table of the spectrum instead.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A new session whose spectrum has the table (or none).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="astrocook.session.session.html#astrocook.session.session.Session" title="astrocook.session.session.Session">Session</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="astrocook.recipes.errors.html#astrocook.recipes.errors.RecipeError" title="astrocook.recipes.errors.RecipeError"><strong>RecipeError</strong></a> – If neither a file nor <code class="docutils literal notranslate"><span class="pre">remove</span></code> is given, both are, the file
+    cannot be read as a table of an LSF, or <code class="docutils literal notranslate"><span class="pre">remove</span></code> is asked of a
+    spectrum without a table.</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -826,6 +870,7 @@ the other roles.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.file.RecipeFile.export_ascii_outputs"><code class="docutils literal notranslate"><span class="pre">RecipeFile.export_ascii_outputs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.file.RecipeFile.import_ascii"><code class="docutils literal notranslate"><span class="pre">RecipeFile.import_ascii()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.file.RecipeFile.import_model"><code class="docutils literal notranslate"><span class="pre">RecipeFile.import_model()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.file.RecipeFile.import_lsf"><code class="docutils literal notranslate"><span class="pre">RecipeFile.import_lsf()</span></code></a></li>
 </ul>
 </li>
 </ul>

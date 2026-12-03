@@ -54,7 +54,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astrocook.mocks.physics module" href="astrocook.mocks.physics.html" />
+    <link rel="next" title="astrocook.mocks.lsf module" href="astrocook.mocks.lsf.html" />
     <link rel="prev" title="astrocook.mocks package" href="astrocook.mocks.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -454,6 +454,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.debug_hooks.html">astrocook.core.debug_hooks module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.identification.html">astrocook.core.identification module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html">astrocook.core.line_detection module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.resolution.html">astrocook.core.resolution module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.session.html">astrocook.core.session module</a></li>
@@ -508,6 +509,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
@@ -619,7 +621,8 @@ which the model of <code class="docutils literal notranslate"><span class="pre">
 <dt class="sig sig-object py" id="astrocook.mocks.generate.pixel_transmission">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">pixel_transmission</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">transmission_sub</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_pixels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#pixel_transmission"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.pixel_transmission" title="Link to this definition">#</a></dt>
 <dd><p>A transmission on the sub-pixels, convolved with the instrumental
-profile and averaged over each pixel.</p>
+profile (the tabulated one of <code class="docutils literal notranslate"><span class="pre">truth.lsf</span></code>, if any, else the Gaussian
+of <code class="docutils literal notranslate"><span class="pre">truth.resol</span></code>) and averaged over each pixel.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -666,7 +669,9 @@ its shift from the systemic z_em and its asymmetry).</p>
 <dd><p>Mock spectrum for <code class="docutils literal notranslate"><span class="pre">truth</span></code>.</p>
 <p>The spectrum has the true continuum (with emission lines) in the
 <code class="docutils literal notranslate"><span class="pre">cont</span></code> column and the noiseless flux in <code class="docutils literal notranslate"><span class="pre">mock_flux</span></code>; <code class="docutils literal notranslate"><span class="pre">z_em</span></code> and the resolving power are
-set (the latter also in the metadata, so that it survives a save).</p>
+set (the latter also in the metadata, so that it survives a save). A
+mock with a tabulated LSF (<code class="docutils literal notranslate"><span class="pre">truth.lsf</span></code>) carries it, as the
+<a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable" title="astrocook.core.lsf_table.LSFTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">LSFTable</span></code></a> of the spectrum (7d.8).</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">truth_columns=False</span></code> the two columns are left out, as for an
 observed spectrum: the recipes would otherwise use the true continuum
 (in the MCP pilot an agent fitted on it). The flux is the same.</p>
@@ -694,11 +699,11 @@ observed spectrum: the recipes would otherwise use the true continuum
       </div>
     </a>
     <a class="right-next"
-       href="astrocook.mocks.physics.html"
+       href="astrocook.mocks.lsf.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">astrocook.mocks.physics module</p>
+        <p class="prev-next-title">astrocook.mocks.lsf module</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

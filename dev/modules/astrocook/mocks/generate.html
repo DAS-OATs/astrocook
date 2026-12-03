@@ -491,12 +491,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">astropy.units</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">au</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.lsf_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">META_KEY</span> <span class="k">as</span> <span class="n">LSF_TABLE_KEY</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.spectrum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Spectrum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.structures</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataColumn</span><span class="p">,</span> <span class="n">SpectrumData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.physics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">C_KMS</span><span class="p">,</span> <span class="n">FWHM_TO_SIGMA</span><span class="p">,</span> <span class="n">bal_optical_depth</span><span class="p">,</span> <span class="n">convolve_velocity</span><span class="p">,</span> <span class="n">is_hydrogen</span><span class="p">,</span>
     <span class="n">lyman_limit_optical_depth</span><span class="p">,</span> <span class="n">optical_depth</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.lsf</span><span class="w"> </span><span class="kn">import</span> <span class="n">convolve_table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.telluric</span><span class="w"> </span><span class="kn">import</span> <span class="n">telluric_optical_depth</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.truth</span><span class="w"> </span><span class="kn">import</span> <span class="n">MockTruth</span>
 
@@ -565,9 +567,14 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">pixel_transmission</span><span class="p">(</span><span class="n">truth</span><span class="p">:</span> <span class="n">MockTruth</span><span class="p">,</span> <span class="n">transmission_sub</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
                        <span class="n">n_pixels</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A transmission on the sub-pixels, convolved with the instrumental</span>
-<span class="sd">    profile and averaged over each pixel."""</span>
+<span class="sd">    profile (the tabulated one of ``truth.lsf``, if any, else the Gaussian</span>
+<span class="sd">    of ``truth.resol``) and averaged over each pixel."""</span>
     <span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">truth</span><span class="o">.</span><span class="n">oversample</span><span class="p">)</span>
-    <span class="n">flux_sub</span> <span class="o">=</span> <span class="n">convolve_velocity</span><span class="p">(</span><span class="n">transmission_sub</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">dv_kms</span> <span class="o">/</span> <span class="n">k</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">resol</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">truth</span><span class="o">.</span><span class="n">lsf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">sub</span> <span class="o">=</span> <span class="n">subpixel_grid</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span>
+        <span class="n">flux_sub</span> <span class="o">=</span> <span class="n">convolve_table</span><span class="p">(</span><span class="n">transmission_sub</span><span class="p">,</span> <span class="n">sub</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">dv_kms</span> <span class="o">/</span> <span class="n">k</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">lsf</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">flux_sub</span> <span class="o">=</span> <span class="n">convolve_velocity</span><span class="p">(</span><span class="n">transmission_sub</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">dv_kms</span> <span class="o">/</span> <span class="n">k</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">resol</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">flux_sub</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n_pixels</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
 
 
@@ -649,7 +656,9 @@
 
 <span class="sd">    The spectrum has the true continuum (with emission lines) in the</span>
 <span class="sd">    ``cont`` column and the noiseless flux in ``mock_flux``; ``z_em`` and the resolving power are</span>
-<span class="sd">    set (the latter also in the metadata, so that it survives a save).</span>
+<span class="sd">    set (the latter also in the metadata, so that it survives a save). A</span>
+<span class="sd">    mock with a tabulated LSF (``truth.lsf``) carries it, as the</span>
+<span class="sd">    :class:`~astrocook.core.lsf_table.LSFTable` of the spectrum (7d.8).</span>
 
 <span class="sd">    With ``truth_columns=False`` the two columns are left out, as for an</span>
 <span class="sd">    observed spectrum: the recipes would otherwise use the true continuum</span>
@@ -680,11 +689,14 @@
         <span class="c1"># The resolution goes into the resol column only (#526)</span>
         <span class="n">aux</span><span class="p">[</span><span class="s2">"resol"</span><span class="p">]</span> <span class="o">=</span> <span class="n">DataColumn</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">truth</span><span class="o">.</span><span class="n">resol</span><span class="p">)),</span> <span class="n">unit</span><span class="p">,</span>
                                     <span class="n">description</span><span class="o">=</span><span class="s2">"Resolving power"</span><span class="p">)</span>
+    <span class="n">meta</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"MOCK"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">truth</span><span class="o">.</span><span class="n">lsf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">meta</span><span class="p">[</span><span class="n">LSF_TABLE_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="n">truth</span><span class="o">.</span><span class="n">lsf</span><span class="o">.</span><span class="n">as_lsf_table</span><span class="p">()</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">SpectrumData</span><span class="p">(</span>
         <span class="n">x</span><span class="o">=</span><span class="n">DataColumn</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">au</span><span class="o">.</span><span class="n">nm</span><span class="p">),</span> <span class="n">xmin</span><span class="o">=</span><span class="n">DataColumn</span><span class="p">(</span><span class="n">xmin</span><span class="p">,</span> <span class="n">au</span><span class="o">.</span><span class="n">nm</span><span class="p">),</span>
         <span class="n">xmax</span><span class="o">=</span><span class="n">DataColumn</span><span class="p">(</span><span class="n">xmax</span><span class="p">,</span> <span class="n">au</span><span class="o">.</span><span class="n">nm</span><span class="p">),</span>
         <span class="n">y</span><span class="o">=</span><span class="n">DataColumn</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">unit</span><span class="p">),</span> <span class="n">dy</span><span class="o">=</span><span class="n">DataColumn</span><span class="p">(</span><span class="n">dy</span><span class="p">,</span> <span class="n">unit</span><span class="p">),</span>
-        <span class="n">aux_cols</span><span class="o">=</span><span class="n">aux</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s2">"MOCK"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span> <span class="n">z_em</span><span class="o">=</span><span class="n">truth</span><span class="o">.</span><span class="n">z_em</span><span class="p">)</span>
+        <span class="n">aux_cols</span><span class="o">=</span><span class="n">aux</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="n">meta</span><span class="p">,</span> <span class="n">z_em</span><span class="o">=</span><span class="n">truth</span><span class="o">.</span><span class="n">z_em</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">Spectrum</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 
 </pre></div>

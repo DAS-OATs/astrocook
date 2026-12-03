@@ -1,0 +1,7 @@
+astrocook.mocks.lsf module
+==========================
+
+.. automodule:: astrocook.mocks.lsf
+   :members:
+   :show-inheritance:
+   :undoc-members:

@@ -454,6 +454,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.debug_hooks.html">astrocook.core.debug_hooks module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.identification.html">astrocook.core.identification module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html">astrocook.core.line_detection module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.resolution.html">astrocook.core.resolution module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.session.html">astrocook.core.session module</a></li>
@@ -508,6 +509,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
@@ -892,6 +894,35 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html#astrocook.core.line_detection.detect_lines"><code class="docutils literal notranslate"><span class="pre">detect_lines()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.META_KEY"><code class="docutils literal notranslate"><span class="pre">META_KEY</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.SCHEMA_VERSION"><code class="docutils literal notranslate"><span class="pre">SCHEMA_VERSION</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.SCHEMA_NAME"><code class="docutils literal notranslate"><span class="pre">SCHEMA_NAME</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.FWHM_TO_SIGMA"><code class="docutils literal notranslate"><span class="pre">FWHM_TO_SIGMA</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable"><code class="docutils literal notranslate"><span class="pre">LSFTable</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.wave_nm"><code class="docutils literal notranslate"><span class="pre">LSFTable.wave_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.velocity"><code class="docutils literal notranslate"><span class="pre">LSFTable.velocity</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.kernels"><code class="docutils literal notranslate"><span class="pre">LSFTable.kernels</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.source"><code class="docutils literal notranslate"><span class="pre">LSFTable.source</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.n_ref"><code class="docutils literal notranslate"><span class="pre">LSFTable.n_ref</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.reach"><code class="docutils literal notranslate"><span class="pre">LSFTable.reach</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.bracket"><code class="docutils literal notranslate"><span class="pre">LSFTable.bracket()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.kernel_at"><code class="docutils literal notranslate"><span class="pre">LSFTable.kernel_at()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.cdf"><code class="docutils literal notranslate"><span class="pre">LSFTable.cdf()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.fwhm_at"><code class="docutils literal notranslate"><span class="pre">LSFTable.fwhm_at()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.resolving_power_at"><code class="docutils literal notranslate"><span class="pre">LSFTable.resolving_power_at()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.equivalent_resolution"><code class="docutils literal notranslate"><span class="pre">LSFTable.equivalent_resolution()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.min_fwhm"><code class="docutils literal notranslate"><span class="pre">LSFTable.min_fwhm()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.from_function"><code class="docutils literal notranslate"><span class="pre">LSFTable.from_function()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.gaussian"><code class="docutils literal notranslate"><span class="pre">LSFTable.gaussian()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.to_dict"><code class="docutils literal notranslate"><span class="pre">LSFTable.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.from_dict"><code class="docutils literal notranslate"><span class="pre">LSFTable.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.describe"><code class="docutils literal notranslate"><span class="pre">LSFTable.describe()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.lsf_table.html#astrocook.core.lsf_table.LSFTable.__init__"><code class="docutils literal notranslate"><span class="pre">LSFTable.__init__()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html#astrocook.core.model_grid.SAME_GRID_TOLERANCE"><code class="docutils literal notranslate"><span class="pre">SAME_GRID_TOLERANCE</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html#astrocook.core.model_grid.COVERED_FRACTION"><code class="docutils literal notranslate"><span class="pre">COVERED_FRACTION</span></code></a></li>
@@ -929,6 +960,8 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum"><code class="docutils literal notranslate"><span class="pre">Spectrum</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.__init__"><code class="docutils literal notranslate"><span class="pre">Spectrum.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.resolution"><code class="docutils literal notranslate"><span class="pre">Spectrum.resolution()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.lsf_table"><code class="docutils literal notranslate"><span class="pre">Spectrum.lsf_table</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.with_lsf_table"><code class="docutils literal notranslate"><span class="pre">Spectrum.with_lsf_table()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.x"><code class="docutils literal notranslate"><span class="pre">Spectrum.x</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.xmin"><code class="docutils literal notranslate"><span class="pre">Spectrum.xmin</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum.xmax"><code class="docutils literal notranslate"><span class="pre">Spectrum.xmax</span></code></a></li>

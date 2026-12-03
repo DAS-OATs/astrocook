@@ -490,6 +490,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.lsf</span><span class="w"> </span><span class="kn">import</span> <span class="n">MockLSF</span>
+
 
 <div class="viewcode-block" id="MockComponent">
 <a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent">[docs]</a>
@@ -667,6 +669,12 @@
 <span class="sd">    flux of the quasar equals the background in the forest of</span>
 <span class="sd">    :func:`~astrocook.mocks.lya_forest`: a record of how the forest was</span>
 <span class="sd">    drawn, for the metrics, not used by :func:`~astrocook.mocks.generate`.</span>
+
+<span class="sd">    ``lsf`` (:class:`~astrocook.mocks.lsf.MockLSF`, phase 7, PR 7d.8):</span>
+<span class="sd">    a tabulated instrumental profile, used in place of the Gaussian of</span>
+<span class="sd">    ``resol``, which is still written in the ``resol`` column (the R a</span>
+<span class="sd">    Gaussian fit would assume); the spectrum carries the table. Its kernel</span>
+<span class="sd">    must be resolved by the sub-pixels (``oversample``).</span>
 <span class="sd">    """</span>
     <span class="n">components</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">]</span>
     <span class="n">lam_min_nm</span><span class="p">:</span> <span class="nb">float</span>
@@ -688,6 +696,7 @@
     <span class="n">bal_troughs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">BALTrough</span><span class="p">]</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">telluric</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TelluricModel</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">proximity_kms</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">lsf</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MockLSF</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="MockTruth.to_dict">
 <a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.to_dict">[docs]</a>
@@ -706,6 +715,8 @@
         <span class="n">data</span><span class="p">[</span><span class="s2">"bal_troughs"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">_bal_from_dict</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bal_troughs"</span><span class="p">,</span> <span class="p">[])]</span>
         <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"telluric"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">data</span><span class="p">[</span><span class="s2">"telluric"</span><span class="p">]</span> <span class="o">=</span> <span class="n">TelluricModel</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">[</span><span class="s2">"telluric"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lsf"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"lsf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">MockLSF</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lsf"</span><span class="p">])</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span></div>
 
 
