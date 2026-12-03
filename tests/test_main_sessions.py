@@ -96,8 +96,8 @@ def test_open_a_missing_or_bad_file(empty, monkeypatch, tmp_path, caplog):
     bad = tmp_path / "bad.fits"
     bad.write_text("not a spectrum")
     shown = []
-    monkeypatch.setattr(QMessageBox, "critical", staticmethod(lambda *a: shown.append(a[1])))
-    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: shown.append(a[1])))
+    monkeypatch.setattr(empty, "_show_custom_message",
+                        lambda title, header, text, **k: shown.append(title))
     empty.open_session_from_path(str(bad))
     assert empty.session_histories == [] and len(shown) == 1
 
@@ -114,8 +114,8 @@ def test_open_with_the_dialog(qtbot, empty, monkeypatch, tmp_path):
     monkeypatch.setattr(dialog, "getOpenFileNames", staticmethod(
         lambda *a, **k: ([str(SESSION_FILE), str(bad), str(SESSION_FILE)], "")))
     warnings = []
-    monkeypatch.setattr(module.QMessageBox, "warning",
-                        staticmethod(lambda *a, **k: warnings.append(a[2])))
+    monkeypatch.setattr(empty, "_show_custom_message",
+                        lambda title, header, text, **k: warnings.append(text))
     empty._on_open_spectrum()
     qtbot.waitUntil(lambda: getattr(empty, "_loading_worker", None) is None, timeout=30000)
     assert _names(empty) == [SESSION_FILE.stem] * 2  # the bad file skipped

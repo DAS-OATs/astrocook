@@ -25,7 +25,8 @@ logger = logging.getLogger(__name__)
 # Define the type for the log manager
 LogManager = HistoryLog
 
-def load_session_from_file(archive_path: str, name: str, gui_context: Any, format_name: str) -> Union['Session', int]:
+def load_session_from_file(archive_path: str, name: str, gui_context: Any, format_name: str,
+                           error_file: Optional[str] = None) -> Union['Session', int]:
     """
     Orchestrate the loading of a session from a file or archive.
 
@@ -45,6 +46,10 @@ def load_session_from_file(archive_path: str, name: str, gui_context: Any, forma
     format_name : str
         A format identifier string (e.g., ``'generic_spectrum'``, ``'eso_midas'``)
         used to select the appropriate loader for raw files. Use ``'auto'`` to attempt detection.
+    error_file : str, optional
+        The file that holds the error array, for a flux in a 1D FITS image
+        (format ``'fits_image_1d'``, e.g. XSHOOTER_REDUCE: ``X.fits`` and
+        ``Xe.fits``). Refused for any other format.
 
     Returns
     -------
@@ -82,9 +87,15 @@ def load_session_from_file(archive_path: str, name: str, gui_context: Any, forma
                 format_name = 'generic_spectrum'
 
         v2_loader = get_loader(format_name)
+        if error_file is not None and format_name != 'fits_image_1d':
+            logger.error(f"Could not read {os.path.basename(archive_path)}: "
+                         f"a separate error file is read for 1D FITS images "
+                         f"only, not for the format {format_name}.")
+            return 0
         if v2_loader:
             try:
-                spec_data = v2_loader(archive_path)
+                kwargs = {} if error_file is None else {'error_file': error_file}
+                spec_data = v2_loader(archive_path, **kwargs)
                 return Session(name=name, gui=gui_context, spec=Spectrum(data=spec_data))
             except Exception as e:
                 logger.error(f"Could not read {os.path.basename(archive_path)} "

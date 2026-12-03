@@ -12,6 +12,7 @@ import logging
 import numpy as np
 from PySide6.QtWidgets import QMessageBox
 
+from astrocook.gui.message_box import plain
 from astrocook.recipes.errors import RecipeError
 from astrocook.recipes.registry import get_recipe
 
@@ -210,8 +211,9 @@ class ContinuumControlsMixin(HostBase):
                     # log; another error is a bug, shown by the hook. The
                     # recipe raises it, logged here once (phase 6-bis, PR 3)
                     logger.error(str(e))
-                    QMessageBox.warning(self, "Continuum Not Saved",
-                                        f"The continuum could not be saved:\n{e}")
+                    self._show_custom_message(
+                        "Continuum Not Saved", "The continuum could not be saved",
+                        plain(e))
 
     def _on_stride_change(self):
         # 1. Safety Check: If plot_viewer doesn't exist yet (during startup), do nothing.

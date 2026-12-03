@@ -4,6 +4,7 @@ import astropy.units as au
 import itertools
 import logging
 import numpy as np
+import os
 import re
 from typing import Callable, Dict, Optional, Tuple
 
@@ -13,7 +14,7 @@ from astrocook.core.model_grid import auto_edges
 from astrocook.core.telluric import TELLURIC_COLUMN, TELLURIC_CORRECTED, TELLURIC_NAMES
 from astrocook.core.units import (ARBITRARY_FLUX, FLUX_AUX_COLUMNS, known_unit,
                                   parse_flux_unit)
-from astrocook.io import tables
+from astrocook.io import error_companion, tables
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +119,11 @@ def detect_file_format(file_path: str) -> str:
             instrume = hdul[0].header.get('INSTRUME', '').upper()
             if ('XSHOOTER' in instrume) and 'BinTableHDU' in str(type(hdul[-1])):
                 return "xshooter_fits"
+
+            # 5. 1D image with a linear WCS (e.g. XSHOOTER_REDUCE: flux and
+            # error in two files); the error file is given by error_file=
+            if error_companion.is_fits_image_1d(file_path):
+                return "fits_image_1d"
             
     except (OSError, fits.VerifyError):
         pass
@@ -1046,6 +1052,96 @@ def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
             aux_cols=aux_cols,
             meta=meta
         )
+
+
+def _image_wavelength(header, n: int):
+    """The wavelength of the pixels of a 1D image from its linear WCS, as
+    ``(x, unit)`` (Angstrom or nm). The scale is logarithmic (log10 of the
+    wavelength in Angstrom) with ``DC-FLAG = 1`` or, with no ``CUNIT1``, when
+    all the values lie between 2.5 and 6 (316 Angstrom to 1e6 Angstrom: a
+    linear scale in microns would be 0.3-5 at most in the optical-NIR, and
+    declares its ``CUNIT1``)."""
+    crval = float(header['CRVAL1'])
+    cdelt = float(header.get('CDELT1', header.get('CD1_1')))
+    crpix = float(header.get('CRPIX1', 1.0))
+    w = crval + (np.arange(n) + 1.0 - crpix) * cdelt
+    cunit = str(header.get('CUNIT1', '')).strip()
+    log = int(header.get('DC-FLAG', 0)) == 1
+    if not cunit and not log and 2.5 <= w.min() and w.max() <= 6.0:
+        log = True
+    if log:
+        return _x_unit_heuristics(10.0 ** w)
+    if cunit:
+        try:
+            return (w * au.Unit(cunit)).to(au.nm).value, au.nm
+        except (ValueError, au.UnitConversionError) as e:
+            raise ValueError(f"cannot read CUNIT1 = {cunit!r} as a "
+                             f"wavelength unit: {e}") from e
+    if w.max() < 2.5:
+        raise ValueError("cannot tell the unit of the wavelength (CRVAL1 "
+                         f"{crval}, no CUNIT1)")
+    return _x_unit_heuristics(w)
+
+
+@register_loader("fits_image_1d")
+def load_fits_image_1d(file_path: str, error_file: Optional[str] = None,
+                       **kwargs) -> SpectrumData:
+    """
+    Loader for a 1D FITS image with a linear WCS (the flux in the primary
+    HDU), e.g. the spectra of XSHOOTER_REDUCE.
+
+    The error is in a file of its own, a second image with the same shape and
+    wavelength scale: ``error_file`` (the windows propose it, see
+    :mod:`astrocook.io.error_companion`). Without it the error is zero.
+    A pixel where the error is zero or not finite is not valid: its error is
+    set to infinity (as the loaders do for ``ivar = 0``). The flux has no
+    unit (``arb_flux``) unless ``BUNIT`` says so.
+    """
+    with fits.open(file_path) as hdul:
+        header = hdul[0].header
+        y = np.asarray(hdul[0].data, dtype=float)
+        meta = dict(header)
+        bunit = header.get('BUNIT')
+    if y.ndim != 1:
+        raise ValueError(f"{os.path.basename(file_path)} is not a 1D image.")
+    x, x_unit = _image_wavelength(header, len(y))
+    x = np.asarray(x, dtype=float)
+
+    if error_file is None:
+        dy = np.zeros_like(y)
+    else:
+        with fits.open(error_file) as hdul:
+            dy = np.asarray(hdul[0].data, dtype=float)
+            eheader = hdul[0].header
+        if dy.shape != y.shape:
+            raise ValueError(
+                f"{os.path.basename(error_file)} has {dy.size} pixels, "
+                f"{os.path.basename(file_path)} {y.size}: not its error.")
+        ex, _ = _image_wavelength(eheader, len(dy))
+        if not np.allclose(ex, x, rtol=1e-9, atol=0.0):
+            raise ValueError(f"{os.path.basename(error_file)} has not the "
+                             "wavelength scale of the flux file.")
+        if np.nanmin(dy) < 0:
+            raise ValueError(f"{os.path.basename(error_file)} has negative "
+                             "values: it is not an error array (are flux "
+                             "and error exchanged?).")
+        invalid = ~np.isfinite(dy) | (dy == 0)
+        dy[invalid] = np.inf
+        meta['ERRFILE'] = os.path.basename(error_file)
+
+    # In increasing wavelength; the pixels without a finite flux are dropped
+    order = np.argsort(x)
+    x, y, dy = x[order], y[order], dy[order]
+    keep = np.isfinite(x) & (x > 0) & np.isfinite(y)
+    x, y, dy = x[keep], y[keep], dy[keep]
+
+    y_unit = _flux_unit(bunit, 'BUNIT')
+    xmin_col, xmax_col = _auto_limits(x, x_unit)
+    meta['ORIGIN'] = 'fits_image_1d_loader'
+    return SpectrumData(
+        x=DataColumn(x, x_unit, "Wavelength"), xmin=xmin_col, xmax=xmax_col,
+        y=DataColumn(y, y_unit, "Flux"), dy=DataColumn(dy, y_unit, "Error"),
+        aux_cols={}, meta=meta)
 
 
 @register_loader("generic_spectrum")

@@ -193,6 +193,25 @@ def main():
     elif hasattr(app, 'startup_files') and app.startup_files:
         files_to_load.extend(app.startup_files)
 
+    # Flux and error in two files: paired if both are on the command line,
+    # otherwise the companion is proposed (as the window does)
+    from astrocook.io.error_companion import resolve_error_files
+    from PySide6.QtWidgets import QMessageBox
+    from astrocook.gui.message_box import show_custom_message
+
+    def ask_yes_no(title, header, text):
+        if splash:
+            splash.hide()  # it stays on top of the question
+        answer = show_custom_message(
+            None, title, header, text,
+            buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            default_btn=QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+        if splash:
+            splash.show()
+        return answer
+
+    files_to_load, error_files = resolve_error_files(files_to_load, ask_yes_no)
+
     # C. Load loop
     for file_path in files_to_load:
         real_path = os.path.realpath(file_path)
@@ -205,7 +224,8 @@ def main():
                 name = os.path.splitext(os.path.basename(real_path))[0]
                 
                 # Note: We now use 'auto' as the standard thanks to your previous fix
-                new_sess = load_session_from_file(real_path, name, mock_gui, format_name='auto')
+                new_sess = load_session_from_file(real_path, name, mock_gui, format_name='auto',
+                                                  error_file=error_files.get(file_path))
                 
                 if new_sess and new_sess != 0:
                     # An archive with a marker is followed by the window
@@ -231,7 +251,7 @@ def main():
     main_window = MainWindow(loaded_sessions, None)
 
     # Connecting the signal to open files when requested by macOS
-    app.file_open_requested.connect(lambda path: main_window.open_session_from_path(path))
+    app.file_open_requested.connect(lambda path: main_window.open_files([path]))
 
     main_window.show()
 

@@ -21,8 +21,10 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDia
                                QFormLayout, QLabel, QLineEdit, QMenu, QMessageBox,
                                QProgressDialog, QSizePolicy, QVBoxLayout)
 
+from astrocook.gui.message_box import plain
 from astrocook.gui.settings import app_settings, confirm_close_unsaved, starting_folder
 from astrocook.core.resolution import resolution_summary
+from astrocook.io.error_companion import resolve_error_files
 from astrocook.session.session import Session, load_session_from_file
 from astrocook.session.history import SessionHistory
 from astrocook.core.structures import HistoryLog
@@ -111,7 +113,8 @@ class MainSessionsMixin(HostBase):
 
             if new_log_copy is None:
                 logger.error("The new session is not created: its log could not be copied.")
-                QMessageBox.critical(self, "Branching Error", "Could not copy session log state.")
+                self._show_custom_message("Branching Error", "The new session is not created",
+                                          "Could not copy the state of the session log.")
                 return
 
             # 2. Update the new state from the recipe to point to the *new* log
@@ -437,13 +440,15 @@ class MainSessionsMixin(HostBase):
 
     # --- Opening files (one, or several in the background) ---
 
-    def _load_session(self, file_path: str):
+    def _load_session(self, file_path: str, error_file: Optional[str] = None):
         """The session of a file (auto-detected format), or 0. The session
         remembers the path until it is added (``_source_path``): an archive
-        with a marker is then followed."""
+        with a marker is then followed. ``error_file``: the error array of a
+        1D image, in a file of its own."""
         session_name = os.path.splitext(os.path.basename(file_path))[0]
         session = load_session_from_file(archive_path=file_path, name=session_name,
-                                         format_name='auto', gui_context=self.mock_gui_context)
+                                         format_name='auto', gui_context=self.mock_gui_context,
+                                         error_file=error_file)
         if session and session != 0:
             cast(Any, session)._source_path = file_path
         return session
@@ -453,12 +458,26 @@ class MainSessionsMixin(HostBase):
         a background thread with a progress dialog (Guido: several sessions
         took long, with the window frozen and no sign of progress)."""
         paths = [p for p in paths if p]
+        paths, errors = self._resolve_error_files(paths)
         if len(paths) == 1:
-            self.open_session_from_path(paths[0])
+            self.open_session_from_path(paths[0], errors.get(paths[0]))
         elif paths:
-            self._open_files_in_background(paths)
+            self._open_files_in_background(paths, errors)
 
-    def _open_files_in_background(self, paths: List[str]):
+    def _resolve_error_files(self, paths: List[str]):
+        """Flux and error in two files (XSHOOTER_REDUCE: ``X.fits`` and
+        ``Xe.fits``): paired if both are selected, otherwise the companion
+        found by the name is proposed and the user confirms
+        (:func:`~astrocook.io.error_companion.resolve_error_files`)."""
+        return resolve_error_files(paths, self._ask_yes_no)
+
+    def _ask_yes_no(self, title: str, header: str, text: str) -> bool:
+        return self._show_custom_message(
+            title, header, text,
+            buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            default_btn=QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes
+
+    def _open_files_in_background(self, paths: List[str], errors=None):
         """A worker loads the files one after the other; each session is
         added as soon as it is ready; Cancel skips those not yet started;
         the failures are told once, at the end."""
@@ -468,7 +487,9 @@ class MainSessionsMixin(HostBase):
         dialog.setWindowModality(Qt.WindowModality.WindowModal)
         dialog.setMinimumDuration(0)
         dialog.setValue(0)
-        worker = SessionLoadWorker(paths, self._load_session)
+        errors = errors or {}
+        worker = SessionLoadWorker(
+            paths, lambda p: self._load_session(p, errors.get(p)))
         failures = []
         started = time.perf_counter()
 
@@ -509,8 +530,9 @@ class MainSessionsMixin(HostBase):
                 text += ", cancelled"
             self.show_status(text)
             if failures:
-                QMessageBox.warning(self, "Some Files Not Opened",
-                                    "These files could not be opened:\n\n" + "\n".join(failures))
+                self._show_custom_message(
+                    "Some Files Not Opened", "Some files could not be opened",
+                    "\n".join(plain(f) for f in failures))
 
         worker.signals.started.connect(on_started)
         worker.signals.loaded.connect(on_loaded)
@@ -1053,7 +1075,8 @@ class MainSessionsMixin(HostBase):
     def _save_session(self, history_to_save: Optional[SessionHistory]):
         """Saves the specified SessionHistory."""
         if not history_to_save or not history_to_save.current_state.spec:
-            QMessageBox.warning(self, "No Session", "No active session to save.")
+            self._show_custom_message("No Session", "Nothing to save",
+                                      "There is no active session to save.")
             return False # Indicate failure
 
         session_to_save_final = history_to_save.current_state
@@ -1086,7 +1109,8 @@ class MainSessionsMixin(HostBase):
                 return True # Indicate success
             except Exception as e:
                 logger.error(f"Could not save the session to {file_name}: {e}", exc_info=True)
-                QMessageBox.critical(self, "Save Error", f"Could not save session:\n{e}")
+                self._show_custom_message("Save Error", "Could not save the session",
+                                          plain(e))
                 return False
         return False
 
@@ -1181,7 +1205,7 @@ class MainSessionsMixin(HostBase):
 
         self._update_undo_redo_actions()
 
-    def open_session_from_path(self, file_path: str):
+    def open_session_from_path(self, file_path: str, error_file: Optional[str] = None):
         """
         Public method to load a session directly from a path string.
         Used by macOS FileOpen events and Drag & Drop.
@@ -1196,7 +1220,7 @@ class MainSessionsMixin(HostBase):
         
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            new_session = self._load_session(file_path)
+            new_session = self._load_session(file_path, error_file)
 
             if new_session and new_session != 0:
                 self.add_session(new_session)
@@ -1205,12 +1229,14 @@ class MainSessionsMixin(HostBase):
                 self._update_ui_state(is_valid_session=True)
             else:
                 logger.debug("The session could not be loaded (the reason is logged above).")
-                QMessageBox.warning(self, "Load Error", "Failed to load session.")
+                self._show_custom_message("Load Error", "Failed to load session",
+                                          plain(os.path.basename(file_path)))
 
         except Exception as e:
             # The boundary of the opening of a file (B)
             logger.error(f"Could not open {file_path}: {e}", exc_info=True)
-            QMessageBox.critical(self, "Error Loading File", f"Could not load {file_path}:\n{e}")
+            self._show_custom_message("Error Loading File",
+                                      f"Could not load {plain(os.path.basename(file_path))}", plain(e))
         finally:
             QApplication.restoreOverrideCursor()
             # Focus the window (on macOS the app may have been in the background)

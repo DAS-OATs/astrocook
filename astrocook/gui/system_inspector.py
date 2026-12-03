@@ -1091,10 +1091,11 @@ class SystemInspector(QWidget):
         
         meta = self.current_session.systs._data.meta
         if 'bayesian_results' not in meta or comp.uuid not in meta['bayesian_results']:
-            from PySide6.QtWidgets import QMessageBox
-            QMessageBox.information(self, "No Results", 
-                                  f"No Bayesian sampling results found for {comp.series} (z={comp.z:.4f}).\n"
-                                  "Please run 'Re-fit Bayesian' first.")
+            from astrocook.gui.message_box import plain, show_custom_message
+            show_custom_message(
+                self, "No Results", "No Bayesian sampling results",
+                f"No Bayesian sampling results found for {plain(comp.series)} (z={comp.z:.4f}).\n"
+                "Please run 'Re-fit Bayesian' first.")
             return
             
         res = meta['bayesian_results'][comp.uuid]

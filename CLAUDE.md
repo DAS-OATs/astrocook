@@ -274,7 +274,9 @@ progress, its plan agreed on 13 November 2026: four blocks, 7a (measure:
 new mocks, metrics, the twin, the real spectra, the evaluation of a model
 on fixed pixels), 7b (emission model), 7c (identification), 7d
 (components and fit), each component with a design document in `design/`
-first. Phase 7-ter (external models: `import_model`, the column `telluric`; PRs T1-T4
+first. Block 7c closed on 30 November 2026 (7c.Z: what the prototype taught,
+in `design/identification.md`); the rest of 7b and 7c goes to block 7e
+(the whole model, emission and absorption together). Phase 7-ter (external models: `import_model`, the column `telluric`; PRs T1-T4
 and R, release 2.8.0 from `release/2.7.x` without phase 7) was planned on
 20 November 2026, interleaved with phase 7 (`ROADMAP.md`, "Phase 7-ter").
 Phase 7-bis (small technical fixes, PRs B1-B11, interleaved with

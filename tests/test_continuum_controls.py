@@ -198,13 +198,13 @@ def test_failed_save_is_logged(editing, monkeypatch, caplog):
         raise RecipeFailed("bad knots")  # as the recipe raises it (phase 6-bis, PR 3)
     monkeypatch.setattr(recipes, "update_from_knots", fail)
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning",
-                        staticmethod(lambda *a: warned.append(a[2])))
+    monkeypatch.setattr(window, "_show_custom_message",
+                        lambda title, header, text, **k: warned.append((header, text)))
     with caplog.at_level(logging.ERROR):
         window.edit_cont_button.click()
     assert "bad knots." in caplog.text
     # Shown to the user too (phase 6)
-    assert warned == ["The continuum could not be saved:\nbad knots."]
+    assert warned == [("The continuum could not be saved", "bad knots.")]
 
 
 @pytest.mark.parametrize("answer", ["Save", "Discard", "Cancel"])

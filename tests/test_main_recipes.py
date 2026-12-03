@@ -268,7 +268,8 @@ def test_cancelled_set_properties_drops_the_pending_recipe(window, monkeypatch):
 def test_recipe_dialog_without_a_session(qtbot, monkeypatch, tmp_path):
     empty = _new_window(qtbot, monkeypatch, tmp_path)
     warned = []
-    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: warned.append(a[1])))
+    monkeypatch.setattr(empty, "_show_custom_message",
+                        lambda title, *a, **k: warned.append(title))
     empty._launch_recipe_dialog("flux", "smooth")
     assert warned == ["No Session"] and empty.active_recipe_dialog is None
 
@@ -576,9 +577,10 @@ def test_script_result_replaces_the_history(qtbot, ready):
 def test_script_error(ready, monkeypatch):
     window = ready
     errors = []
-    monkeypatch.setattr(QMessageBox, "critical", staticmethod(lambda *a: errors.append(a[2])))
+    monkeypatch.setattr(window, "_show_custom_message",
+                        lambda title, header, text, **k: errors.append((header, text)))
     window._on_script_error((3, "smooth(x)", "bad"))
-    assert errors == ["Failed on line 3:\nsmooth(x)\n\nError: bad"]
+    assert errors == [("The script stopped at line 3", "smooth(x)\n\nError: bad")]
 
 
 def test_log_scripter(ready):

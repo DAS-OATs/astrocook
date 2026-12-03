@@ -66,6 +66,23 @@ def _isolated_qsettings(tmp_path_factory, monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def _no_modal_message_box(monkeypatch):
+    """A message box that nobody answers blocks the test for ever (there is
+    no timeout): ``QMessageBox.exec`` fails with the text of the box. A test
+    that expects a message patches ``_show_custom_message`` of its window (or
+    ``QMessageBox.exec`` itself, to look at the box)."""
+    try:
+        from PySide6.QtWidgets import QMessageBox
+    except ImportError:  # the core tests need no Qt
+        return
+
+    def unanswered(self):
+        raise AssertionError(f"A message box was opened that the test does "
+                            f"not answer: {self.windowTitle()!r}: {self.text()}")
+    monkeypatch.setattr(QMessageBox, "exec", unanswered)
+
+
 def pytest_addoption(parser):
     parser.addoption(
         "--update-snapshots", action="store_true", default=False,

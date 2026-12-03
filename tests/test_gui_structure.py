@@ -115,6 +115,9 @@ MAIN_WINDOW |= {'_setup_follow', '_apply_follow_style', '_banner_room', '_follow
                 '_on_followed_loaded', '_on_followed_failed', '_replace_followed_state',
                 '_end_follow', '_writer_text', '_update_follow_banner', '_refuse_if_followed',
                 '_refuse_recipe_if_followed', '_on_make_editable_copy', '_show_if_followed'}
+#: ... and the error array in a file of its own, proposed by the name
+#: (flux and error in two files, 30 November 2026)
+MAIN_WINDOW |= {'_resolve_error_files', '_ask_yes_no'}
 #: ... without the lists of the recipes that need z_em or the resolution,
 #: now declared by each recipe in the registry (phase 6-bis, PR 1)
 MAIN_WINDOW -= {'_RECIPES_REQUIRING_RESOL', '_RECIPES_REQUIRING_Z_EM'}
