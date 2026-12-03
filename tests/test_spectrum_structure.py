@@ -10,7 +10,7 @@ from astrocook.core.spectrum import Spectrum
 
 #: Methods and properties of Spectrum before the split (2.2.0), and those
 #: added since: columns_in_range (phase 6-ter, PR 3), axis_z_ref (phase
-#: 7-bis, B6)
+#: 7-bis, B6), lsf_table and with_lsf_table (phase 7, PR 7d.8)
 INTERFACE = {
     '_get_ne_contexts', '_renormalize_model', '_safe', '_xunit', '_xunit_old',
     '_yunit', '_z_em', 'apply_expression', 'axis_z_ref', 'calc_intersection_expression',
@@ -18,12 +18,12 @@ INTERFACE = {
     'detect_doublet_z', 'dy', 'equalize_to_reference', 'find_absorbed',
     'fit_continuum', 'fit_powerlaw', 'get_column', 'get_region_bounds',
     'get_resampled_column', 'get_velocity_bounds', 'has_aux_column',
-    'identify_lines', 'mask_expression', 'mask_region', 'merge_column', 'meta',
+    'identify_lines', 'lsf_table', 'mask_expression', 'mask_region', 'merge_column', 'meta',
     'model', 'norm', 'prepare_expression_context', 'rebin', 'remove_columns',
     'remove_meta_keys', 'resample_on_grid', 'resolution',
     'sanitize_legacy_tellurics', 'scale_flux', 'smooth', 'smooth_column',
     'split', 'stitch', 't', 'update_column', 'update_continuum_from_knots',
-    'update_model', 'with_flux_unit', 'with_properties', 'with_telluric_corrected', 'x', 'x_convert', 'xmax', 'xmin', 'y',
+    'update_model', 'with_flux_unit', 'with_lsf_table', 'with_properties', 'with_telluric_corrected', 'x', 'x_convert', 'xmax', 'xmin', 'y',
     'y_convert',
 }
 
