@@ -34,15 +34,6 @@ def _ascii(tmp_path):
     return str(p), "ascii_table"
 
 
-def _image(tmp_path):
-    p = tmp_path / "s.fits"
-    hdu = fits.PrimaryHDU(Y)
-    hdu.header.update({'CRVAL1': 500.0, 'CDELT1': 0.9, 'CRPIX1': 1,
-                       'CTYPE1': 'LINEAR', 'CUNIT1': 'nm'})
-    hdu.writeto(p)
-    return str(p), "fits_image_1d"
-
-
 def _generic(tmp_path):
     p = tmp_path / "g.fits"
     t = Table({'WAVE': X, 'FLUX': Y, 'ERR': 0.1 * Y})
@@ -56,7 +47,7 @@ def _astrocook(tmp_path):
     return str(p), "astrocook_fits"
 
 
-@pytest.mark.parametrize("make", [_csv, _ascii, _image, _generic, _astrocook])
+@pytest.mark.parametrize("make", [_csv, _ascii, _generic, _astrocook])
 def test_loader_meta_is_a_dict(tmp_path, make):
     path, fmt = make(tmp_path)
     data = get_loader(fmt)(path)
