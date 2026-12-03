@@ -90,3 +90,18 @@ def test_constructor_keeps_a_dict():
 
 def test_constructor_accepts_none():
     assert _data(None).meta == {}
+
+
+def test_system_list_constructor_converts_a_fits_header():
+    from astrocook.core.structures import SystemListData
+    data = SystemListData(meta=fits.Header({'OBJECT': 'qso'}))
+    assert type(data.meta) is dict and data.meta == {'OBJECT': 'qso'}
+    meta = {'a': 1}
+    assert SystemListData(meta=meta).meta is meta
+    assert SystemListData(meta=None).meta == {}
+
+
+@pytest.mark.parametrize("name", ["v1_systems.acs", "J0103-1305_metallines_lya_new.acs2"])
+def test_archive_system_list_meta_is_a_dict(name):
+    session = load_session_from_file(str(DATA / name), "s", None, "auto")
+    assert isinstance(session.systs._data.meta, dict)
