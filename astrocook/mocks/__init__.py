@@ -41,6 +41,7 @@ from astrocook.mocks.populations import (
     expected_forest_lines, lya_forest, mean_transmission_fg08, metal_systems,
     proximity_omega, strong_hi_systems,
 )
+from astrocook.mocks.lsf import MockLSF, convolve_table, espresso_like_lsf
 from astrocook.mocks.telluric import O2_BANDS_NM, telluric_optical_depth
 from astrocook.mocks.truthmap import (
     CATEGORIES, TruthMap, component_category, truth_map,
@@ -57,5 +58,6 @@ __all__ = [
     "lya_forest", "mean_transmission_fg08", "metal_systems",
     "strong_hi_systems", "associated_absorbers", "proximity_omega",
     "O2_BANDS_NM", "telluric_optical_depth",
+    "MockLSF", "convolve_table", "espresso_like_lsf",
     "CATEGORIES", "TruthMap", "component_category", "truth_map",
 ]

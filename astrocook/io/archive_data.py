@@ -22,6 +22,9 @@ data of the session), each with the name and the version of its schema:
   species not detected (phase 7, PR 7d.7),
   :class:`~astrocook.core.upper_limits.UpperLimit`, in the metadata of the
   system list.
+- ``lsf_table`` (``.json``): the tabulated instrumental profile of the
+  spectrum (phase 7, PR 7d.8), :class:`~astrocook.core.lsf_table.LSFTable`,
+  in the metadata of the spectrum.
 
 A datum is added by an entry of :data:`DATA`. The archives saved before
 this module open unchanged (they have no such files), and a version that
@@ -41,6 +44,8 @@ import numpy as np
 
 from astrocook.core.identification import META_KEY as IDENTIFICATION_KEY
 from astrocook.core.identification import Identification
+from astrocook.core.lsf_table import META_KEY as LSF_TABLE_KEY
+from astrocook.core.lsf_table import LSFTable
 from astrocook.core.structures import FitRecord
 from astrocook.core.upper_limits import META_KEY as UPPER_LIMITS_KEY
 from astrocook.core.upper_limits import from_file_dict as _limits_from_dict
@@ -200,6 +205,20 @@ def _read_upper_limits(path: str) -> Any:
         return _limits_from_dict(json.load(f))
 
 
+# --- tabulated LSF (JSON; 7d.8) ---
+
+def _write_lsf_table(value: Any, path: str) -> None:
+    if not isinstance(value, LSFTable):
+        raise TypeError(f"not an LSFTable: {type(value).__name__}")
+    with open(path, "w") as f:
+        json.dump(value.to_dict(), f)
+
+
+def _read_lsf_table(path: str) -> LSFTable:
+    with open(path) as f:
+        return LSFTable.from_dict(json.load(f))
+
+
 #: The structured data of the archive
 DATA: Tuple[ArchiveDatum, ...] = (
     ArchiveDatum("identification", "spec", IDENTIFICATION_KEY, "json",
@@ -212,6 +231,8 @@ DATA: Tuple[ArchiveDatum, ...] = (
                  get=_get_fit_records, put=_put_fit_records),
     ArchiveDatum("upper_limits", "systs", UPPER_LIMITS_KEY, "json",
                  _write_upper_limits, _read_upper_limits, "the upper limits"),
+    ArchiveDatum("lsf_table", "spec", LSF_TABLE_KEY, "json",
+                 _write_lsf_table, _read_lsf_table, "the tabulated LSF"),
 )
 
 

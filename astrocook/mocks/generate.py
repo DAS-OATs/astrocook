@@ -4,12 +4,14 @@ from typing import Tuple
 import numpy as np
 import astropy.units as au
 
+from astrocook.core.lsf_table import META_KEY as LSF_TABLE_KEY
 from astrocook.core.spectrum import Spectrum
 from astrocook.core.structures import DataColumn, SpectrumData
 from astrocook.mocks.physics import (
     C_KMS, FWHM_TO_SIGMA, bal_optical_depth, convolve_velocity, is_hydrogen,
     lyman_limit_optical_depth, optical_depth,
 )
+from astrocook.mocks.lsf import convolve_table
 from astrocook.mocks.telluric import telluric_optical_depth
 from astrocook.mocks.truth import MockTruth
 
@@ -64,9 +66,14 @@ def bal_tau(truth: MockTruth, sub_nm: np.ndarray) -> np.ndarray:
 def pixel_transmission(truth: MockTruth, transmission_sub: np.ndarray,
                        n_pixels: int) -> np.ndarray:
     """A transmission on the sub-pixels, convolved with the instrumental
-    profile and averaged over each pixel."""
+    profile (the tabulated one of ``truth.lsf``, if any, else the Gaussian
+    of ``truth.resol``) and averaged over each pixel."""
     k = int(truth.oversample)
-    flux_sub = convolve_velocity(transmission_sub, truth.dv_kms / k, truth.resol)
+    if truth.lsf is not None:
+        _, sub = subpixel_grid(truth)
+        flux_sub = convolve_table(transmission_sub, sub, truth.dv_kms / k, truth.lsf)
+    else:
+        flux_sub = convolve_velocity(transmission_sub, truth.dv_kms / k, truth.resol)
     return flux_sub.reshape(n_pixels, k).mean(axis=1)
 
 
@@ -133,7 +140,9 @@ def generate(truth: MockTruth, truth_columns: bool = True) -> Spectrum:
 
     The spectrum has the true continuum (with emission lines) in the
     ``cont`` column and the noiseless flux in ``mock_flux``; ``z_em`` and the resolving power are
-    set (the latter also in the metadata, so that it survives a save).
+    set (the latter also in the metadata, so that it survives a save). A
+    mock with a tabulated LSF (``truth.lsf``) carries it, as the
+    :class:`~astrocook.core.lsf_table.LSFTable` of the spectrum (7d.8).
 
     With ``truth_columns=False`` the two columns are left out, as for an
     observed spectrum: the recipes would otherwise use the true continuum
@@ -164,9 +173,12 @@ def generate(truth: MockTruth, truth_columns: bool = True) -> Spectrum:
         # The resolution goes into the resol column only (#526)
         aux["resol"] = DataColumn(np.full(len(x), float(truth.resol)), unit,
                                     description="Resolving power")
+    meta: dict = {"MOCK": True}
+    if truth.lsf is not None:
+        meta[LSF_TABLE_KEY] = truth.lsf.as_lsf_table()
     data = SpectrumData(
         x=DataColumn(x, au.nm), xmin=DataColumn(xmin, au.nm),
         xmax=DataColumn(xmax, au.nm),
         y=DataColumn(y, unit), dy=DataColumn(dy, unit),
-        aux_cols=aux, meta={"MOCK": True}, z_em=truth.z_em)
+        aux_cols=aux, meta=meta, z_em=truth.z_em)
     return Spectrum(data)

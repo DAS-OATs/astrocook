@@ -265,6 +265,9 @@ class MainMenusMixin(HostBase):
         # a Browse button for the file and the open sessions
         import_model_action = self._recipe_action("import_model", "File")
         file_menu.insertAction(self.save_action, import_model_action)
+        # A tabulated instrumental profile (phase 7, PR 7d.8)
+        import_lsf_action = self._recipe_action("import_lsf", "File")
+        file_menu.insertAction(self.save_action, import_lsf_action)
 
         file_menu.addSeparator()
         close_action = QAction("&Close Session", self)
@@ -423,7 +426,7 @@ class MainMenusMixin(HostBase):
         for action in file_menu.actions():
             file_menu.removeAction(action)
         for group in ((open_action, self.recent_menu.menuAction()), (save_action,),
-                      (import_action, import_model_action,
+                      (import_action, import_model_action, import_lsf_action,
                        self.import_systems_ascii_action, self.import_systems_action),
                       (export_action, methods_action), (close_action,)):
             if file_menu.actions():

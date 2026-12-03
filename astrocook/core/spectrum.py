@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Union, cast, overload
 
 from astrocook.core.spectrum_operations import convert_x_axis, convert_y_axis
 from astrocook.core.structures import SpectrumData, DataColumn
+from astrocook.core.lsf_table import META_KEY as LSF_TABLE_KEY, LSFTable
 from astrocook.core.resolution import column_to_resolving_power, migrate_resolution
 from astrocook.core.telluric import migrate_telluric, telluric_transmission
 from astrocook.core.spectrum_combine import CombineMixin
@@ -193,6 +194,27 @@ class Spectrum(CombineMixin, ContinuumMixin, ExpressionsMixin, FluxMixin, LinesM
         if col is None:
             return np.full(len(self._data.x.values), np.nan)
         return column_to_resolving_power(col.values, col.unit)
+
+    @property
+    def lsf_table(self) -> Optional[LSFTable]:
+        """The tabulated instrumental profile of the spectrum (phase 7, PR
+        7d.8), used by the convolution of the fits in place of the Gaussian
+        of the ``resol`` column; None without one."""
+        table = self._data.meta.get(LSF_TABLE_KEY)
+        return table if isinstance(table, LSFTable) else None
+
+    def with_lsf_table(self, table: Optional[LSFTable]) -> 'Spectrum':
+        """A copy of the spectrum with the tabulated LSF ``table`` (None
+        removes it); the ``resol`` column is not changed."""
+        meta = dict(self._data.meta)
+        if table is None:
+            meta.pop(LSF_TABLE_KEY, None)
+            entry = "Removed the tabulated LSF"
+        else:
+            meta[LSF_TABLE_KEY] = table
+            entry = f"Set the {table.describe()}"
+        return self.__class__(dataclasses.replace(self._data, meta=meta),
+                              history=self.history + [entry])
 
     # Accessors
     @property
