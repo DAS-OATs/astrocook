@@ -15,6 +15,7 @@ after an intended change, run::
 (add ``--run-slow`` to include the slow snapshots) and review the resulting
 diff before committing it.
 """
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +43,19 @@ def _gaps_file(tmp_path, monkeypatch):
     """The gaps recorded by a test (phase 6-ter, PR 5b) go to a file of the
     test, never to the one of the user."""
     monkeypatch.setenv("ASTROCOOK_GAPS_FILE", str(tmp_path / "gaps.jsonl"))
+
+
+@pytest.fixture(autouse=True)
+def _restore_logging_disable():
+    """A test leaves the global ``logging.disable`` as it found it: the
+    ``run_point`` functions of the benchmarks call
+    ``logging.disable(logging.WARNING)`` (right for a worker process of
+    theirs, never restored), and a test that runs one silenced the warnings
+    and the progress lines of every later test of its pytest-xdist worker
+    (the MCP tests of the warnings and of the progress, found in PR 7d.6)."""
+    level = logging.root.manager.disable
+    yield
+    logging.disable(level)
 
 
 @pytest.fixture(autouse=True)
