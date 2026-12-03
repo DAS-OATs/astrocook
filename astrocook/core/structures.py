@@ -157,6 +157,16 @@ class SpectrumData:
     z_em: float = 0.0 # Emission redshift
     resol: float = 0.0 # Median resolution
 
+    def __post_init__(self) -> None:
+        # The metadata are a plain dict, whatever the caller passes: a
+        # ``fits.Header`` refuses the values that are not FITS ones (e.g. the
+        # Identification of core/identification.py), and ``identify_lines``
+        # failed on every V1 session because of it (#848). A dict, or a dict
+        # subclass (the OrderedDict of an astropy table), is kept as it is.
+        if not isinstance(self.meta, dict):
+            object.__setattr__(self, 'meta',
+                               {} if self.meta is None else dict(self.meta))
+
     @classmethod
     def from_flat_data(cls, 
                        x_values: np.ndarray, x_unit: au.Unit,
