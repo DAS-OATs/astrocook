@@ -464,6 +464,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.telluric.html">astrocook.core.telluric module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.templates.html">astrocook.core.templates module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html">astrocook.core.units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html">astrocook.core.upper_limits module</a></li>
 </ul>
 </details></li>
 </ul>
@@ -497,6 +498,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.lsf.html">astrocook.fitting.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html">astrocook.fitting.model_evaluation module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_fitter.html">astrocook.fitting.voigt_fitter module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_model.html">astrocook.fitting.voigt_model module</a></li>
 </ul>
@@ -1382,12 +1384,82 @@ The numbers are reported in <code class="docutils literal notranslate"><span cla
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.recipes.absorbers.RecipeAbsorbers.upper_limit">
+<span class="sig-name descname"><span class="pre">upper_limit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">series</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'profile'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="astrocook.session.session.html#astrocook.session.session.Session" title="astrocook.session.session.Session"><span class="pre">Session</span></a></span></span><a class="reference internal" href="../modules/astrocook/recipes/absorbers.html#RecipeAbsorbers.upper_limit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.recipes.absorbers.RecipeAbsorbers.upper_limit" title="Link to this definition">#</a></dt>
+<dd><p>Compute an upper limit on the column of a species not detected (F156).</p>
+<p>The limit is stored apart from the model, in the system list
+(<a class="reference internal" href="astrocook.core.upper_limits.html#module-astrocook.core.upper_limits" title="astrocook.core.upper_limits"><code class="xref py py-mod docutils literal notranslate"><span class="pre">astrocook.core.upper_limits</span></code></a>): the System Inspector shows it
+as a row of its own, and it is saved in the archive. It is removed
+when the data or the components on its pixels change; a limit of
+the same series within 1 km/s is replaced. Delegates to
+<a class="reference internal" href="astrocook.fitting.upper_limits.html#astrocook.fitting.upper_limits.upper_limit" title="astrocook.fitting.upper_limits.upper_limit"><code class="xref py py-func docutils literal notranslate"><span class="pre">astrocook.fitting.upper_limits.upper_limit()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>series</strong> (<em>str</em>) – Species (all its lines, e.g. <code class="docutils literal notranslate"><span class="pre">'SiIV'</span></code>) or transition
+(<code class="docutils literal notranslate"><span class="pre">'SiIV_1402'</span></code>). Required.</p></li>
+<li><p><strong>z</strong> (<em>float</em><em>, </em><a class="reference internal" href="astrocook.recipes.registry.html#astrocook.recipes.registry.ParamSpec.optional" title="astrocook.recipes.registry.ParamSpec.optional"><em>optional</em></a>) – Redshift. Give it or <code class="docutils literal notranslate"><span class="pre">uuid</span></code>.</p></li>
+<li><p><strong>uuid</strong> (<em>str</em><em>, </em><a class="reference internal" href="astrocook.recipes.registry.html#astrocook.recipes.registry.ParamSpec.optional" title="astrocook.recipes.registry.ParamSpec.optional"><em>optional</em></a>) – Take the redshift of this component.</p></li>
+<li><p><strong>b</strong> (<em>float</em><em>, </em><a class="reference internal" href="astrocook.recipes.registry.html#astrocook.recipes.registry.ParamSpec.optional" title="astrocook.recipes.registry.ParamSpec.optional"><em>optional</em></a>) – Doppler parameter, fixed (km/s). Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>: with
+<code class="docutils literal notranslate"><span class="pre">uuid</span></code> the b of that component (b and b_tur in quadrature,
+the width of its lines), else 10 km/s
+(<a class="reference internal" href="astrocook.fitting.upper_limits.html#astrocook.fitting.upper_limits.DEFAULT_B" title="astrocook.fitting.upper_limits.DEFAULT_B"><code class="xref py py-data docutils literal notranslate"><span class="pre">astrocook.fitting.upper_limits.DEFAULT_B</span></code></a>; Guido, 3
+December 2026, F183).</p></li>
+<li><p><strong>sigma</strong> (<em>float</em><em>, </em><a class="reference internal" href="astrocook.recipes.registry.html#astrocook.recipes.registry.ParamSpec.optional" title="astrocook.recipes.registry.ParamSpec.optional"><em>optional</em></a>) – Confidence (sigma). Defaults to <code class="docutils literal notranslate"><span class="pre">3.0</span></code>: the chi2 rises by 9 at
+the limit.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><a class="reference internal" href="astrocook.recipes.registry.html#astrocook.recipes.registry.ParamSpec.optional" title="astrocook.recipes.registry.ParamSpec.optional"><em>optional</em></a>) – <code class="docutils literal notranslate"><span class="pre">'profile'</span></code> (the default): the profile likelihood on fixed
+pixels, the components with a line there refitted at each log N;
+<code class="docutils literal notranslate"><span class="pre">'ew'</span></code>: from the noise of the equivalent width alone.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A new session whose system list holds the limit. The limit is
+reported in <code class="docutils literal notranslate"><span class="pre">extra['upper_limit']</span></code> of the result.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="astrocook.session.session.html#astrocook.session.session.Session" title="astrocook.session.session.Session">Session</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.recipes.absorbers.RecipeAbsorbers.delete_upper_limit">
+<span class="sig-name descname"><span class="pre">delete_upper_limit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">uuid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="astrocook.session.session.html#astrocook.session.session.Session" title="astrocook.session.session.Session"><span class="pre">Session</span></a></span></span><a class="reference internal" href="../modules/astrocook/recipes/absorbers.html#RecipeAbsorbers.delete_upper_limit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.recipes.absorbers.RecipeAbsorbers.delete_upper_limit" title="Link to this definition">#</a></dt>
+<dd><p>Delete an upper limit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>uuid</strong> (<em>str</em>) – Identifier of the upper limit (<code class="docutils literal notranslate"><span class="pre">UpperLimit.uuid</span></code>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A new session without the limit.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="astrocook.session.session.html#astrocook.session.session.Session" title="astrocook.session.session.Session">Session</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="astrocook.recipes.absorbers.CORE_COLUMNS">
 <span class="sig-prename descclassname"><span class="pre">astrocook.recipes.absorbers.</span></span><span class="sig-name descname"><span class="pre">CORE_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('x',</span> <span class="pre">'xmin',</span> <span class="pre">'xmax',</span> <span class="pre">'y',</span> <span class="pre">'dy',</span> <span class="pre">'cont',</span> <span class="pre">'model')</span></span><a class="headerlink" href="#astrocook.recipes.absorbers.CORE_COLUMNS" title="Link to this definition">#</a></dt>
 <dd><p>The columns of the spectrum itself, which the residuals cannot replace</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.recipes.absorbers.SAME_LIMIT_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.recipes.absorbers.</span></span><span class="sig-name descname"><span class="pre">SAME_LIMIT_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#astrocook.recipes.absorbers.SAME_LIMIT_KMS" title="Link to this definition">#</a></dt>
+<dd><p>A limit of the same series within this velocity of a new one is replaced
+by it (km/s): the same redshift, to the rounding of a z typed by hand</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.recipes.absorbers.upper_limit_summary">
+<span class="sig-prename descclassname"><span class="pre">astrocook.recipes.absorbers.</span></span><span class="sig-name descname"><span class="pre">upper_limit_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lim</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="../modules/astrocook/recipes/absorbers.html#upper_limit_summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.recipes.absorbers.upper_limit_summary" title="Link to this definition">#</a></dt>
+<dd><p>What a reader of a limit needs (the MCP outputs, <code class="docutils literal notranslate"><span class="pre">extra</span></code>): its
+fields without the fingerprints.</p>
 </dd></dl>
 
 </section>
@@ -1469,9 +1541,13 @@ The numbers are reported in <code class="docutils literal notranslate"><span cla
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.RecipeAbsorbers.refit_all"><code class="docutils literal notranslate"><span class="pre">RecipeAbsorbers.refit_all()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.RecipeAbsorbers.clean_negligible"><code class="docutils literal notranslate"><span class="pre">RecipeAbsorbers.clean_negligible()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.RecipeAbsorbers.evaluate_model"><code class="docutils literal notranslate"><span class="pre">RecipeAbsorbers.evaluate_model()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.RecipeAbsorbers.upper_limit"><code class="docutils literal notranslate"><span class="pre">RecipeAbsorbers.upper_limit()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.RecipeAbsorbers.delete_upper_limit"><code class="docutils literal notranslate"><span class="pre">RecipeAbsorbers.delete_upper_limit()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.CORE_COLUMNS"><code class="docutils literal notranslate"><span class="pre">CORE_COLUMNS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.SAME_LIMIT_KMS"><code class="docutils literal notranslate"><span class="pre">SAME_LIMIT_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.recipes.absorbers.upper_limit_summary"><code class="docutils literal notranslate"><span class="pre">upper_limit_summary()</span></code></a></li>
 </ul>
   </nav></div>
 

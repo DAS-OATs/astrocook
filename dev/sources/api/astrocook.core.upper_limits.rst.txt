@@ -1,0 +1,7 @@
+astrocook.core.upper\_limits module
+===================================
+
+.. automodule:: astrocook.core.upper_limits
+   :members:
+   :show-inheritance:
+   :undoc-members:

@@ -464,6 +464,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.telluric.html">astrocook.core.telluric module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.templates.html">astrocook.core.templates module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html">astrocook.core.units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html">astrocook.core.upper_limits module</a></li>
 </ul>
 </details></li>
 </ul>
@@ -497,6 +498,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.lsf.html">astrocook.fitting.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html">astrocook.fitting.model_evaluation module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_fitter.html">astrocook.fitting.voigt_fitter module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_model.html">astrocook.fitting.voigt_model module</a></li>
 </ul>
@@ -1176,6 +1178,46 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html#astrocook.core.units.known_unit"><code class="docutils literal notranslate"><span class="pre">known_unit()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html#astrocook.core.units.parse_flux_unit"><code class="docutils literal notranslate"><span class="pre">parse_flux_unit()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html#astrocook.core.units.is_flux_density_per_wavelength"><code class="docutils literal notranslate"><span class="pre">is_flux_density_per_wavelength()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.core.upper_limits.html">astrocook.core.upper_limits module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.META_KEY"><code class="docutils literal notranslate"><span class="pre">META_KEY</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.SCHEMA_VERSION"><code class="docutils literal notranslate"><span class="pre">SCHEMA_VERSION</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.SCHEMA_NAME"><code class="docutils literal notranslate"><span class="pre">SCHEMA_NAME</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.METHODS"><code class="docutils literal notranslate"><span class="pre">METHODS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit"><code class="docutils literal notranslate"><span class="pre">UpperLimit</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.series"><code class="docutils literal notranslate"><span class="pre">UpperLimit.series</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.z"><code class="docutils literal notranslate"><span class="pre">UpperLimit.z</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.b"><code class="docutils literal notranslate"><span class="pre">UpperLimit.b</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.logN_lim"><code class="docutils literal notranslate"><span class="pre">UpperLimit.logN_lim</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.sigma"><code class="docutils literal notranslate"><span class="pre">UpperLimit.sigma</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.method"><code class="docutils literal notranslate"><span class="pre">UpperLimit.method</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.transitions"><code class="docutils literal notranslate"><span class="pre">UpperLimit.transitions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.skipped"><code class="docutils literal notranslate"><span class="pre">UpperLimit.skipped</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.ranges_nm"><code class="docutils literal notranslate"><span class="pre">UpperLimit.ranges_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.n_pix"><code class="docutils literal notranslate"><span class="pre">UpperLimit.n_pix</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.b_inst"><code class="docutils literal notranslate"><span class="pre">UpperLimit.b_inst</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.logN_best"><code class="docutils literal notranslate"><span class="pre">UpperLimit.logN_best</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.significance"><code class="docutils literal notranslate"><span class="pre">UpperLimit.significance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.refitted"><code class="docutils literal notranslate"><span class="pre">UpperLimit.refitted</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.__init__"><code class="docutils literal notranslate"><span class="pre">UpperLimit.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.ref_uuid"><code class="docutils literal notranslate"><span class="pre">UpperLimit.ref_uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.b_from"><code class="docutils literal notranslate"><span class="pre">UpperLimit.b_from</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.reach_nm"><code class="docutils literal notranslate"><span class="pre">UpperLimit.reach_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.components"><code class="docutils literal notranslate"><span class="pre">UpperLimit.components</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.data"><code class="docutils literal notranslate"><span class="pre">UpperLimit.data</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.recipe"><code class="docutils literal notranslate"><span class="pre">UpperLimit.recipe</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.time"><code class="docutils literal notranslate"><span class="pre">UpperLimit.time</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.uuid"><code class="docutils literal notranslate"><span class="pre">UpperLimit.uuid</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.to_dict"><code class="docutils literal notranslate"><span class="pre">UpperLimit.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.from_dict"><code class="docutils literal notranslate"><span class="pre">UpperLimit.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.UpperLimit.label"><code class="docutils literal notranslate"><span class="pre">UpperLimit.label()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.limits_of"><code class="docutils literal notranslate"><span class="pre">limits_of()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.with_limits"><code class="docutils literal notranslate"><span class="pre">with_limits()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.to_file_dict"><code class="docutils literal notranslate"><span class="pre">to_file_dict()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html#astrocook.core.upper_limits.from_file_dict"><code class="docutils literal notranslate"><span class="pre">from_file_dict()</span></code></a></li>
 </ul>
 </li>
 </ul>

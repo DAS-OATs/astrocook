@@ -1,0 +1,7 @@
+astrocook.fitting.upper\_limits module
+======================================
+
+.. automodule:: astrocook.fitting.upper_limits
+   :members:
+   :show-inheritance:
+   :undoc-members:

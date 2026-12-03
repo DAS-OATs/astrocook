@@ -21,6 +21,7 @@ Submodules
    astrocook.core.telluric
    astrocook.core.templates
    astrocook.core.units
+   astrocook.core.upper_limits
 
 Module contents
 ---------------

@@ -16,6 +16,7 @@ Submodules
    astrocook.fitting.hypotheses_sweep
    astrocook.fitting.lsf
    astrocook.fitting.model_evaluation
+   astrocook.fitting.upper_limits
    astrocook.fitting.voigt_fitter
    astrocook.fitting.voigt_model
 
