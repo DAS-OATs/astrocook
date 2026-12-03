@@ -297,12 +297,15 @@ def run_chain_point(point):
 
 def summarize_chain(records):
     """The system column of the chain, by the flags of 7d.2, the true
-    saturation and the sign of the apparent columns."""
+    saturation, the sign of the apparent columns in the data alone, and the
+    flag ``hidden_saturation`` of the fitter (7d.6: the data against the
+    model of the fit). "flagged": ``saturated`` or ``unresolved``."""
     rs = [r for r in records if r["fit_logN"] is not None]
     res = {id(r): r["fit_logN"] - r["true_logN"] for r in rs}
     unflagged = [r for r in rs if not {"saturated", "unresolved"} & set(r["measurement_flags"])]
     flagged = [r for r in rs if r not in unflagged]
     aod = [r for r in unflagged if r["aod"] and _aod_sign(r)]
+    hidden = [r for r in rs if "hidden_saturation" in r["measurement_flags"]]
 
     def col(sel):
         return _stats([res[id(r)] for r in sel])
@@ -322,7 +325,14 @@ def summarize_chain(records):
         unflagged_aod_true_saturated=int(sum(r["tau0_max"] > 3 for r in aod)),
         unflagged_no_aod=col([r for r in unflagged if r not in aod]),
         unflagged_no_aod_true_saturated=int(sum(r["tau0_max"] > 3 for r in unflagged
-                                                if r not in aod)))
+                                                if r not in aod)),
+        # The flag of the fitter (7d.6): the data against the model
+        hidden=col(hidden),
+        hidden_true_saturated=int(sum(r["tau0_max"] > 3 for r in hidden)),
+        unflagged_not_hidden=col([r for r in unflagged if r not in hidden]),
+        unflagged_not_hidden_true_saturated=int(sum(r["tau0_max"] > 3 for r in unflagged
+                                                    if r not in hidden)),
+        flagged_hidden=col([r for r in flagged if r in hidden]))
 
 
 def main():

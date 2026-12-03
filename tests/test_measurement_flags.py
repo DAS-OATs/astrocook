@@ -154,10 +154,16 @@ def _spec(logN, b, resol=45000.0, snr=50.0, z=2.97, telluric=None):
                               lam_min_nm=lam - 1.0, lam_max_nm=lam + 2.0, dv_kms=2.5,
                               resol=resol, snr=snr, z_em=z + 0.5, seed=4))
     if telluric is not None:
+        # The flux absorbed by the tellurics it declares, as in a real
+        # spectrum (the normalisation is cont x telluric: without it the
+        # hidden saturation of 7d.6 sees the lines raised by the column)
         x = spec.x.to("Angstrom").value
+        trans = telluric(x)
         data = spec._data
-        cols = dict(data.aux_cols, telluric=DataColumn(telluric(x), None))
-        spec = spec.__class__(dataclasses.replace(data, aux_cols=cols))
+        cols = dict(data.aux_cols, telluric=DataColumn(trans, None))
+        y = DataColumn(data.y.value * trans, data.y.unit)
+        dy = DataColumn(data.dy.value * trans, data.dy.unit)
+        spec = spec.__class__(dataclasses.replace(data, y=y, dy=dy, aux_cols=cols))
     return spec
 
 
@@ -186,7 +192,7 @@ def test_the_fit_changes_no_number():
     flagged = _fit(spec, 14.0, 10.0).components[0]
     original = vf.measurement_flags
     try:
-        vf.measurement_flags = lambda comp, pix: ()
+        vf.measurement_flags = lambda comp, pix, hidden=False: ()
         plain = _fit(spec, 14.0, 10.0).components[0]
     finally:
         vf.measurement_flags = original
@@ -215,3 +221,97 @@ def test_evaluate_uncertainties_updates_the_flags():
     updated = VoigtFitter(spec, systs).evaluate_uncertainties()
     assert updated.components[0].flags == ("z_at_window",)
     assert updated.components[0].dlogN < 1
+
+
+# --- The hidden saturation (phase 7, PR 7d.6; F59, F176) -------------------------
+
+#: A blend of three narrow saturated CIV components within 40 km/s (the
+#: case of F176 at R = 8900)
+_BLEND = [(-20.0, 13.9, 4.0), (0.0, 14.1, 4.0), (20.0, 13.9, 4.0)]
+
+
+def _blend_spec(resol=8900.0, snr=100.0, z=2.97, blend=_BLEND, series="CIV"):
+    comps = [MockComponent(series, z + dv / C_KMS * (1 + z), logN, b) for dv, logN, b in blend]
+    lam = CIV * (1 + z)
+    return generate(MockTruth(components=comps, lam_min_nm=lam - 1.5, lam_max_nm=lam + 2.5,
+                              dv_kms=C_KMS / resol / 2.5, resol=resol, snr=snr, z_em=z + 0.5,
+                              seed=7, oversample=8))
+
+
+def _fit_comps(spec, start, z=2.97, series="CIV"):
+    comps = [ComponentData(id=i + 1, z=z + dv / C_KMS * (1 + z), dz=None, logN=logN,
+                           dlogN=None, b=b, db=None, series=series)
+             for i, (dv, logN, b) in enumerate(start)]
+    fitted, _, _ = VoigtFitter(spec, SystemList(SystemListData(components=comps))).fit(
+        b_max=50.0, logN_max=19.0)
+    return fitted.components
+
+
+def test_hidden_saturation_one_broad_component():
+    """A saturated blend fitted by one broad component that is not
+    saturated: the column is low, and the data have the sign that the model
+    has not."""
+    fitted = _fit_comps(_blend_spec(), [(0.0, 13.8, 10.0)])
+    assert len(fitted) == 1
+    comp = fitted[0]
+    assert "saturated" not in comp.flags
+    assert "hidden_saturation" in comp.flags
+    true = np.log10(sum(10 ** logN for _, logN, _ in _BLEND))
+    assert comp.logN < true - 0.3  # -0.41 dex
+
+
+def test_no_hidden_saturation_when_the_fit_sees_it():
+    """The same blend fitted from its true components: the model has the
+    difference of the data, so no hidden saturation (the narrow components
+    are saturated, or unresolved, themselves)."""
+    for comp in _fit_comps(_blend_spec(), _BLEND):
+        assert "hidden_saturation" not in comp.flags
+
+
+def test_no_hidden_saturation_for_a_weak_line():
+    fitted = _fit_comps(_blend_spec(blend=[(0.0, 13.0, 20.0)]), [(0.0, 12.8, 15.0)])
+    assert fitted[0].flags == ()
+
+
+def test_apparent_columns_and_groups():
+    from astrocook.fitting.component_flags import (
+        ApparentColumns, apparent_columns, hidden_saturation, series_groups)
+    spec = _blend_spec()
+    x = spec.x.to("Angstrom").value
+    cont = spec.get_column("cont").value
+    base = dict(wave=x, resol=np.full(x.size, 8900.0))
+    pix = FitPixels(flux=spec.y.value / cont, error=spec.dy.value / cont, **base)
+    comps = [_comp(z=2.97 + dv / C_KMS * 3.97, logN=14.6, b=20.0) for dv in (0.0, 40.0, 300.0)]
+    comps = [dataclasses.replace(c, id=i) for i, c in enumerate(comps)]
+    # Within 2 FWHM (67 km/s at R = 8900) the components lie together
+    groups = series_groups(comps, pix)
+    assert [len(g) for g in groups] == [2, 1]
+    cols = apparent_columns(groups[0], pix)
+    assert isinstance(cols, ApparentColumns)
+    assert (cols.strongest, cols.weakest) == ("CIV_1548", "CIV_1550")
+    assert cols.difference > 3 * cols.error and cols.model_difference is None
+    # Without the model, the data alone; with a model that has the same
+    # difference, no flag
+    assert {comps[0].uuid, comps[1].uuid} <= hidden_saturation(comps[:2], pix)
+    assert hidden_saturation(comps[:2], pix, model=pix.flux) == set()
+    # A model called only on the pixels of the groups with the sign
+    calls = []
+
+    def model(mask):
+        calls.append(mask)
+        return np.where(mask, 1.0, np.nan)
+    assert hidden_saturation(comps[:2], pix, model=model) == {c.uuid for c in comps[:2]}
+    assert len(calls) == 1 and calls[0].sum() < x.size
+    # No flux, or H I: no apparent columns
+    assert apparent_columns(groups[0], FitPixels(**base)) is None
+    assert apparent_columns([dataclasses.replace(comps[0], series="Ly_ab")], pix) is None
+
+
+def test_hidden_saturation_flag_order_and_names():
+    from astrocook.mcp_server.outputs import FLAG_GLOSSARY
+    pix = _pixels()
+    assert measurement_flags(_comp(), pix, hidden=True) == ("hidden_saturation",)
+    # Not on a component already saturated: log N is already not measured
+    assert measurement_flags(_comp(logN=15.0, b=8.0), pix, hidden=True) == ("saturated",)
+    assert MEASUREMENT_FLAGS.index("hidden_saturation") == MEASUREMENT_FLAGS.index("saturated") + 1
+    assert "hidden_saturation" in FLAG_NAMES and "'hidden_saturation'" in FLAG_GLOSSARY

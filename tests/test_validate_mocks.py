@@ -166,8 +166,8 @@ def test_fit_metrics():
     assert m["flags"]["absurd_errors"] == 1 and m["flags"]["b_at_bound"] == 1
     assert m["n_flagged"] == 1
     # The flags of 7d.2 counted apart, and the pulls by flag
-    assert m["measurement_flags"] == dict(unresolved=1, saturated=0, large_errors=1,
-                                          telluric_overlap=0)
+    assert m["measurement_flags"] == dict(unresolved=1, saturated=0, hidden_saturation=0,
+                                          large_errors=1, telluric_overlap=0)
     assert len(m["pulls_by_flag"]["unresolved"]["logN"]) == 1
     assert m["pulls_by_flag"]["none"]["logN"] == []
 

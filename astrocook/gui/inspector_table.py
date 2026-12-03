@@ -66,6 +66,8 @@ _MEASUREMENT_FLAGS = {
     'unresolved': ('b', "Unresolved: b below half the instrumental b, b is not measured."),
     'saturated': ('logN', "Saturated: the weakest line of the series is saturated, "
                           "logN is not measured."),
+    'hidden_saturation': ('logN', "Hidden saturation: the weaker line of the doublet has the "
+                                  "larger apparent column, logN may be underestimated."),
     'large_errors': (None, "Errors too large to have a meaning."),
     'telluric_overlap': (None, "On a telluric absorption: the errors are not to be trusted."),
 }

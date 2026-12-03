@@ -373,7 +373,8 @@ class ComponentData:
     computed; or ``not_fitted`` (phase 6-bis): Refit All could not fit its
     group, and it keeps its values from before; or a value that is not a
     measurement (phase 7, PR 7d.2: ``unresolved``, ``saturated``,
-    ``large_errors``, ``telluric_overlap``, see
+    ``large_errors``, ``telluric_overlap``; PR 7d.6:
+    ``hidden_saturation``, see
     :mod:`astrocook.fitting.component_flags`). Cleared when a parameter is
     edited, and set again by the next fit. """
     fit: Optional[FitRecord] = field(default=None, compare=False)

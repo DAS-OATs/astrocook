@@ -99,6 +99,8 @@ FLAG_NAMES: Dict[str, str] = {
     'not_fitted': "the values from before the fit (the fit of the group failed)",
     'unresolved': "b below half the instrumental b (unresolved: b is not measured)",
     'saturated': "a saturated weakest line (log N is not measured)",
+    'hidden_saturation': ("a weaker line with a larger apparent column than the stronger "
+                          "(a hidden saturation: log N may be a lower limit)"),
     'large_errors': "uncertainties too large to have a meaning",
     'telluric_overlap': "a line on a telluric absorption (uncertainties not to be trusted)",
 }

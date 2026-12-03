@@ -11,7 +11,9 @@ import numpy as np
 from typing import List, Literal, Tuple, Dict, Any, Optional, Union, overload
 
 from astrocook.core.atomic_data import ATOM_DATA, STANDARD_MULTIPLETS, is_multiplet, series_lines
-from astrocook.fitting.component_flags import FitPixels, measurement_flags, with_measurement_flags
+from astrocook.fitting.component_flags import (
+    FitPixels, hidden_saturation, measurement_flags, with_measurement_flags,
+)
 from astrocook.fitting.fit_record import final_record, fit_record, previous_fit
 from astrocook.fitting.lsf import TABLE, PixelLSF
 from astrocook.core.spectrum import Spectrum
@@ -697,12 +699,30 @@ class VoigtFitter:
                     new[name] = full_errors[j]
                 elif j in linked_errors:
                     new[name] = linked_errors[j]
-            c = dataclasses.replace(c, **new)
-            # The flags of 7d.2 on the new errors (those of #517 describe
-            # the last fit, and stay)
-            comps.append(dataclasses.replace(c, flags=with_measurement_flags(
-                c.flags, measurement_flags(c, pixels))))
+            comps.append(dataclasses.replace(c, **new))
+        # The flags of 7d.2 on the new errors (those of #517 describe the
+        # last fit, and stay)
+        comps = self._with_measurement_flags(comps, active, pixels)
         return SystemList(dataclasses.replace(self._system_list._data, components=comps))
+
+    def _with_measurement_flags(self, comps: List[ComponentData], active,
+                                pixels: FitPixels) -> List[ComponentData]:
+        """``comps`` with the flags of 7d.2 of the active ones (``active``:
+        their uuids, None: all) computed on their values; the hidden
+        saturation (7d.6) on the active components of a series that lie
+        together, against the model of ``comps`` (all of them, on the
+        pixels of the groups whose data have the sign). Annotations only."""
+        fitted = [c for c in comps if active is None or c.uuid in active]
+
+        def model(mask: np.ndarray) -> np.ndarray:
+            systs = SystemList(dataclasses.replace(self._system_list._data, components=comps))
+            _, flux = VoigtFitter(self._spectrum, systs).compute_model_flux(pixels=mask)
+            return flux / self._norm
+
+        hidden = hidden_saturation(fitted, pixels, model)
+        return [dataclasses.replace(c, flags=with_measurement_flags(
+                    c.flags, measurement_flags(c, pixels, hidden=c.uuid in hidden)))
+                if active is None or c.uuid in active else c for c in comps]
 
     def _cap_upper(self, bounds: Tuple[np.ndarray, np.ndarray], offset: int,
                    cap: float) -> Tuple[np.ndarray, np.ndarray]:
@@ -759,10 +779,12 @@ class VoigtFitter:
         """What the flags of 7d.2 read of the spectrum: the pixels, their
         R, those of the last fit, the telluric transmission (the column
         ``telluric``, also when the flux is already corrected: the errors
-        there are those of a corrected flux)."""
+        there are those of a corrected flux), the normalised flux and error
+        (the apparent columns of 7d.6)."""
         tell = self._spectrum.get_column('telluric')
         return FitPixels(wave=self._x_ang, resol=self._r_pix, fit_mask=self._fit_mask,
-                         telluric=None if tell is None else np.asarray(tell.value, dtype=float))
+                         telluric=None if tell is None else np.asarray(tell.value, dtype=float),
+                         flux=self._y_norm, error=self._dy_norm)
 
     def _cap_b(self, bounds: Tuple[np.ndarray, np.ndarray],
                b_max: float) -> Tuple[np.ndarray, np.ndarray]:
@@ -1361,9 +1383,6 @@ class VoigtFitter:
                 if any(e is not None and np.isnan(e)
                        for e in (dz_new, dlogN_new, db_new, dbtur_new)):
                     comp_flags += ('nan_errors',)
-                is_active = True
-            else:
-                is_active = False
 
             new_comp = dataclasses.replace(old_comp,
                 z=p_fitted_full[idx], 
@@ -1379,12 +1398,10 @@ class VoigtFitter:
                 flags=comp_flags,
                 fit=comp_fit
             )
-            if is_active:
-                # The flags of the values that are not measured (7d.2),
-                # computed on the fitted values: annotations only
-                new_comp = dataclasses.replace(new_comp, flags=with_measurement_flags(
-                    new_comp.flags, measurement_flags(new_comp, pixels)))
             new_components.append(new_comp)
+        # The flags of the values that are not measured (7d.2, 7d.6),
+        # computed on the fitted values: annotations only
+        new_components = self._with_measurement_flags(new_components, active_uuids, pixels)
             
         # Report the components whose uncertainties could not be computed
         # (findings register F20): the errors stay NaN, which the tables show
