@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>astrocook.core.structures &#8212; Astrocook 2.9.1 documentation</title>
+    <title>astrocook.core.structures &#8212; Astrocook 2.9.2 documentation</title>
   
   
   
@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../../../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../static/documentation_options.js?v=bc52e0b9"></script>
+    <script src="../../../static/documentation_options.js?v=8baa6ad3"></script>
     <script src="../../../static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../static/design-tabs.js?v=fcb327ea"></script>
@@ -46,7 +46,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.9.1" />
+  <meta name="docsearch:version" content="2.9.2" />
   
     
     <script src="../../../static/searchtools.js"></script>
@@ -652,6 +652,16 @@
     <span class="n">z_em</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="c1"># Emission redshift</span>
     <span class="n">resol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="c1"># Median resolution</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># The metadata are a plain dict, whatever the caller passes: a</span>
+        <span class="c1"># ``fits.Header`` refuses the values that are not FITS ones (e.g. the</span>
+        <span class="c1"># Identification of core/identification.py), and ``identify_lines``</span>
+        <span class="c1"># failed on every V1 session because of it (#848). A dict, or a dict</span>
+        <span class="c1"># subclass (the OrderedDict of an astropy table), is kept as it is.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'meta'</span><span class="p">,</span>
+                               <span class="p">{}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">))</span>
+
 <div class="viewcode-block" id="SpectrumData.from_flat_data">
 <a class="viewcode-back" href="../../../api/astrocook.core.structures.html#astrocook.core.structures.SpectrumData.from_flat_data">[docs]</a>
     <span class="nd">@classmethod</span>
@@ -837,7 +847,14 @@
     <span class="c1"># Placeholder for complex V1 structures (mutable state reference, if needed)</span>
     <span class="n">v1_models_t</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span> 
     <span class="n">meta</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
-<span class="w">    </span><span class="sd">""" Metadata for the system list. """</span></div>
+<span class="w">    </span><span class="sd">""" Metadata for the system list. """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># A plain dict, as for SpectrumData.meta: a fits.Header refuses the</span>
+        <span class="c1"># values that are not FITS ones. A dict or a subclass is kept as it is.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'meta'</span><span class="p">,</span>
+                               <span class="p">{}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="LogEntry">
