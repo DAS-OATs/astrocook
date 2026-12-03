@@ -41,20 +41,31 @@ an asymmetric clipping, or the fixed one) and the starting telluric depths
 (fitted with the continuum, the absorption below 3 sigma clipped); the
 lines seeded by the matched filters on the flux normalised by both (no
 multiplet: no species assumed); then, step by step, a fit of everything
-and lines added at the peaks of the matched filters on the data over the
-model (one per step on the red side, up to five in the forest). The path
-is run past the stop (until the reduced chi2 is below 0.9, every stop rule
-has been passed by a few steps, or a cap of steps) and recorded; the stop
-rules are applied on it afterwards: SpIC_H (Webb et al. 2021; its minimum
-along the path), the reduced chi2 (the first model with chi2_nu <=
-1 + 2 sqrt(2/nu)), AIC and BIC; on S/N 100 the same path with the errors
-scaled by 0.8 and 1.25 (F29).
+and the moves from the residuals over the continuum, the most significant
+first (one per step on the red side, up to five in the forest): a line
+added at a peak of absorption (not where the model is black), or the line
+that absorbs most at a peak of excess (the data above the model, above 4
+sigma) split in two (the halves not saturated at the start). Without the
+splits a wide line on a blend kept the model too deep between two lines
+for many steps, and the halves of a saturated line split again and again
+made a comb of narrow black lines; both were found on the forest of the
+first runs. A line whose column falls to its lower bound is dropped. The
+path is run past the stop (until the reduced chi2 is below 0.9, every stop
+rule has been passed by a few steps, or a cap of steps; when no peak of
+absorption is left above 2 sigma, the path goes on with those above 1)
+and recorded; the stop rules are applied on it afterwards: SpIC_H (Webb et
+al. 2021; its minimum along the path), the reduced chi2 (the first model
+with chi2_nu <= 1 + 2 sqrt(2/nu)), the same on chi2 / N (every free
+parameter counted in nu is too many where the lines are blended or
+saturated), AIC and BIC; on S/N 100 the same path with the errors scaled
+by 0.8 and 1.25 (F29).
 
 The metrics at each step: the bias of the continuum against the true one
 (median per pixel, in % and in sigma of the pixel, the 300 km/s at each
 edge of the window left out), the fitted lines against the true ones
 (within ``MATCH_KMS``, 20 km/s: the completeness of the detectable lines,
-the spurious lines), the doublets found by the ratio of the fitted
+the spurious lines and their classes: seeds, broad, narrow, on a telluric
+line), the doublets found by the ratio of the fitted
 wavelengths (CIV, SiIV, MgII, within 3 sigma of the fitted z), the time.
 
 Usage::
@@ -149,11 +160,16 @@ FINE_B_MIN = 3.0
 #: Lines are seeded and added at peaks of the matched filters above these
 SEED_SIGMA = 3.0
 ADD_SIGMA = 2.0
+#: When no peak is above ADD_SIGMA (a fit of the forest leaves none, with
+#: its reduced chi2 still above 1), the path goes on with peaks above this
+ADD_SIGMA_LOW = 1.0
 #: A line is split at a peak of excess (the data above the model) above
 #: this: an over-wide line on a blend (the model too deep between two
 #: lines), a local minimum that the lines added at the absorption do not
 #: leave for many steps
 SPLIT_SIGMA = 4.0
+#: The largest central optical depth of the halves of a split line
+SPLIT_TAU0 = 2.0
 #: The model below this fraction of the continuum is black: no lines are
 #: added from the residuals there
 BLACK = 0.05
@@ -171,6 +187,11 @@ DETECT_SIGMA = 3.0
 PRESENT_SIGMA = 1.0
 #: Telluric transmission below which a fitted line is on a telluric line
 TELLURIC_T = vm.TELLURIC_T
+#: The classes of the spurious lines: broad (b at or near its upper bound:
+#: a line that does the work of the continuum) and narrow (b at or near its
+#: lower bound: a single pixel, or a black telluric line)
+BROAD_B = 80.0
+NARROW_B = 2.0
 #: Log N of the forest lines that must be found
 FOREST_LOGN = 13.0
 #: The doublets of the ratio test, and the significance of the test
@@ -517,13 +538,21 @@ def strongest_line(model, lines, lam_nm):
     return int(line[np.argmax(d_logn)])
 
 
-def split_line(line):
+def split_line(line, resol):
     """A line split in two: at -+ 0.8 b from its centre, each with half its
-    column and 0.6 its b (two lines whose sum has about its width)."""
+    column and 0.6 its b (two lines whose sum has about its width), but not
+    narrower than the instrumental profile and not saturated at the start
+    (a central optical depth of at most SPLIT_TAU0: a saturated line split
+    in two saturated halves, again and again, made a comb of narrow black
+    lines that kept black a trough with 10 per cent transmission); the fit
+    raises the columns where the data want them."""
     z, logn, b = line
     dz = 0.8 * b / C_KMS * (1 + z)
-    b_new = max(0.6 * b, B_BOUNDS[0] + 1.0)
-    return [[z - dz, logn - 0.3, b_new], [z + dz, logn - 0.3, b_new]]
+    b_inst = C_KMS / resol / 1.665
+    b_new = max(0.6 * b, b_inst, B_BOUNDS[0] + 1.0)
+    n_max = SPLIT_TAU0 * b_new / (1.4974e-15 * LYA["f"] * LYA["wave"])
+    logn_new = min(logn - 0.3, float(np.log10(n_max)))
+    return [[z - dz, logn_new, b_new], [z + dz, logn_new, b_new]]
 
 
 def start_continuum(model, win):
@@ -682,8 +711,12 @@ def run_window(win, model, truth, prior_lines, record_errors):
         lit = model_flux > BLACK * s_c
         with np.errstate(divide="ignore", invalid="ignore"):
             depth = np.where(lit, 1 - win.y / model_flux, 0.95)
+        add_pks = peaks(win, np.where(lit, 1.0 + res_c, np.nan), err_c, ADD_SIGMA)
+        if not add_pks:
+            # Past the stop: the path goes on with the lesser peaks
+            add_pks = peaks(win, np.where(lit, 1.0 + res_c, np.nan), err_c, ADD_SIGMA_LOW)
         moves = [("add", dict(pk, depth=float(np.clip(depth[pk["i"]], 0.02, 0.95))))
-                 for pk in peaks(win, np.where(lit, 1.0 + res_c, np.nan), err_c, ADD_SIGMA)]
+                 for pk in add_pks]
         moves += [("split", pk) for pk in peaks(win, 1.0 - res_c, err_c, SPLIT_SIGMA)]
         moves.sort(key=lambda m: -m[1]["sig"])
         added = []
@@ -701,7 +734,7 @@ def run_window(win, model, truth, prior_lines, record_errors):
                 if j is None or j in split:
                     continue
                 split.add(j)
-                new_lines = split_line(lines[j])
+                new_lines = split_line(lines[j], win.resol)
                 lines[j] = new_lines.pop(0)
                 lb[j] = line_bounds(lines[j][0])
                 origin[j] = step + 1
@@ -731,7 +764,7 @@ def criteria(rec, model, n_pix, scale=1.0):
         terms.append(VelocityComponent(["continuum"], k_other, float(n_pix)))
     k = rec["k"]
     nu = max(n_pix - k, 1)
-    return dict(chi2=chi2, chi2_nu=chi2 / nu, nu=nu,
+    return dict(chi2=chi2, chi2_nu=chi2 / nu, nu=nu, chi2_n=chi2 / n_pix,
                 spic=spic(chi2, terms, 0.5),
                 aic=chi2 + 2 * k, bic=chi2 + k * np.log(n_pix))
 
@@ -742,6 +775,10 @@ def stop_indices(steps, model, n_pix, scale=1.0):
     out = {name: int(np.argmin([c[name] for c in cr])) for name in ("spic", "aic", "bic")}
     chi_ok = [i for i, c in enumerate(cr) if c["chi2_nu"] <= 1 + 2 * np.sqrt(2 / c["nu"])]
     out["chi2"] = chi_ok[0] if chi_ok else None
+    # The same on chi2 / N: every free parameter counted in nu is too many
+    # where the lines are blended or saturated (the forest)
+    n_ok = [i for i, c in enumerate(cr) if c["chi2_n"] <= 1 + 2 * np.sqrt(2 / n_pix)]
+    out["chi2_n"] = n_ok[0] if n_ok else None
     return out, cr
 
 
@@ -785,8 +822,14 @@ def line_metrics(win, rec, truth_lines):
     on_tell = (~matched) & (tell_at < TELLURIC_T) & inside
     spurious = (~matched) & inside
     orig = np.asarray(rec["origin"], dtype=int)
+    b_fit = np.array([ln[2] for ln in rec["lines"]])
+    broad = b_fit >= BROAD_B
+    narrow = b_fit <= NARROW_B
     out = dict(n_fit=int(inside.sum()), n_true_det=len(det),
                n_spurious_seed=int(np.sum(spurious & (orig == 0))),
+               n_spurious_broad=int(np.sum(spurious & broad)),
+               n_spurious_narrow=int(np.sum(spurious & narrow & ~broad)),
+               n_spurious_tell=int(np.sum(on_tell)),
                n_found=int(np.sum(found)), n_spurious=int(spurious.sum()),
                n_on_telluric=int(on_tell.sum()))
     out["completeness"] = out["n_found"] / len(det) if det else None
@@ -1114,9 +1157,9 @@ def report(path):
     points = [(45000.0, 30.0), (45000.0, 100.0), (8900.0, 30.0)]
     print("Red side, at the SpIC_H stop\n")
     print("| R, S/N | model | bias % (median; per mock) | bias sigma | completeness | "
-          "spurious (of them seeds) | on tellurics | doublets found | false pairs | "
+          "spurious: seeds, broad, narrow, on tellurics | doublets found | false pairs | "
           "time to stop / total (s) |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|")
     for resol, snr in points:
         for m in "ABCE":
             es = select("red", m, resol, snr)
@@ -1126,16 +1169,17 @@ def report(path):
             bp = [r["metrics"]["continuum"]["pct"] for r in recs]
             bs = [r["metrics"]["continuum"]["sigma"] for r in recs]
             sp = sum(r["metrics"]["lines"]["n_spurious"] for r in recs)
-            sps = sum(r["metrics"]["lines"]["n_spurious_seed"] for r in recs)
             nf = sum(r["metrics"]["lines"]["n_fit"] for r in recs)
-            tel = sum(r["metrics"]["lines"]["n_on_telluric"] for r in recs)
+            cls = ", ".join(str(sum(r["metrics"]["lines"][k] for r in recs))
+                            for k in ("n_spurious_seed", "n_spurious_broad",
+                                      "n_spurious_narrow", "n_spurious_tell"))
             dbl = _pooled(recs, "n_found", "n_both_fitted", "doublets")
-            fp = sum(r["metrics"]["doublets"]["n_false"] for r in recs) / len(recs)
+            fp = ", ".join(str(r["metrics"]["doublets"]["n_false"]) for r in recs)
             print(f"| {int(resol)}, {int(snr)} | {m} | {np.median(bp):+.3f} "
                   f"({', '.join(f'{x:+.2f}' for x in bp)}) | {np.median(bs):+.3f} "
                   f"({', '.join(f'{x:+.3f}' for x in bs)}) | "
-                  f"{_pooled(recs, 'n_found', 'n_true_det')} | {sp}/{nf} = {sp / max(nf, 1):.2f} ({sps}) | "
-                  f"{tel} | {dbl} | {fp:.1f} | "
+                  f"{_pooled(recs, 'n_found', 'n_true_det')} | {sp}/{nf} = {sp / max(nf, 1):.2f}: "
+                  f"{cls} | {dbl} | {fp} | "
                   f"{np.median([r['time'] for r in recs]):.0f} / "
                   f"{np.median([e['path'][-1]['time'] for e in es]):.0f} |")
     print("\nForest, at the SpIC_H stop\n")
@@ -1165,7 +1209,7 @@ def report(path):
     for kind, m in (("red", "C"), ("forest", "D")):
         for snr in (30.0, 100.0):
             es = select(kind, m, 45000.0, snr)
-            for rule in ("spic", "chi2", "aic", "bic"):
+            for rule in ("spic", "chi2", "chi2_n", "aic", "bic"):
                 recs = [at_stop(e, rule) for e in es]
                 if any(r is None for r in recs):
                     print(f"| {kind}, {int(snr)} | {rule} | not reached in "
