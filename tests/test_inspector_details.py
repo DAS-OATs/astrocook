@@ -91,6 +91,31 @@ def test_component_and_the_criteria_of_its_flags(qapp):
     assert "criteria" not in _text(component_html(comp, None, {}))
 
 
+def test_the_apparent_columns_of_a_component(qapp):
+    """The criterion of hidden_saturation (7d.6): the apparent columns of the
+    two lines over the group of the component, with the difference of the
+    model when the spectrum has one."""
+    z = 3.0
+    wave = np.linspace(6150.0, 6250.0, 4000)
+    flux = np.ones_like(wave)
+    for lam, depth in ((1548.204, 0.9), (1550.781, 0.85)):
+        flux -= depth * np.exp(-0.5 * ((wave - lam * (1 + z)) / 0.4) ** 2)
+    comp = ComponentData(id=3, z=z, dz=1e-5, logN=14.0, dlogN=0.1, b=20.0, db=2.0,
+                         series="CIV", flags=("hidden_saturation",))
+    other = dataclasses.replace(comp, id=4, z=z + 1e-4, uuid="other")
+    base = dict(wave=wave, resol=np.full(wave.size, 8900.0), flux=flux,
+                error=np.full(wave.size, 0.01))
+    text = _text(component_html(comp, FitPixels(**base), {}, components=[comp, other]))
+    for part in ("Apparent log N", "CIV_1548", "CIV_1550", "over 2 components",
+                 "the model not known", "Hidden saturation:"):
+        assert part in text, part
+    text = _text(component_html(comp, FitPixels(model=flux, **base), {}))
+    assert "in the model +" in text and "over 2" not in text
+    # No flux: no row
+    pixels = FitPixels(wave=wave, resol=np.full(wave.size, 8900.0))
+    assert "Apparent" not in _text(component_html(comp, pixels, {}))
+
+
 def test_the_error_of_a_frozen_or_linked_parameter_is_not_shown(qapp):
     a, _ = _pair()
     text = _text(component_html(a, None, {"b": ParameterConstraint(is_free=False)}))

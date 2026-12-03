@@ -44,8 +44,8 @@ from ..core.lsf_table import LSFTable
 from ..core.structures import ComponentData, FitRecord
 from ..core.upper_limits import UpperLimit
 from ..fitting.component_flags import (
-    SATURATED_TAU, TELLURIC_DEPTH, UNRESOLVED_RATIO, FitPixels, b_instrumental,
-    flag_quantities)
+    HIDDEN_SATURATION_SIGMA, SATURATED_TAU, TELLURIC_DEPTH, UNRESOLVED_RATIO, FitPixels,
+    apparent_columns, b_instrumental, flag_quantities, series_groups)
 from ..fitting.voigt_fitter import _transitions
 from .theme import SELECTION
 from .inspector_table import C_KMS, dz_kms, flag_cue, pretty_expression
@@ -170,12 +170,40 @@ def _value(comp: ComponentData, param: str, free: bool) -> str:
     return text + _UNITS[param]
 
 
+def apparent_html(comp: ComponentData, components: Sequence[ComponentData],
+                  pixels: FitPixels) -> Optional[str]:
+    """The row of the apparent columns of the group of ``comp`` (the
+    components of its series that lie with it, among ``components``; the
+    criterion of ``hidden_saturation``), or None if they are not measured."""
+    same = [c for c in components if c.series == comp.series] or [comp]
+    if not any(c.uuid == comp.uuid for c in same):
+        same = [*same, comp]
+    group = next((g for g in series_groups(same, pixels)
+                  if any(c.uuid == comp.uuid for c in g)), [comp])
+    cols = apparent_columns(group, pixels)
+    if cols is None:
+        return None
+    others = len(group) - 1
+    over = f" over {len(group)} components" if others else ""
+    model = ("the model not known" if cols.model_difference is None
+             else f"in the model {cols.model_difference:+.2f}")
+    return _row("Apparent log N",
+                f"{html.escape(cols.strongest)} {cols.logN_strongest:.2f}, "
+                f"{html.escape(cols.weakest)} {cols.logN_weakest:.2f}{over} "
+                f"(difference {cols.difference:+.2f} ± {cols.error:.2f}, {model}; "
+                f"hidden saturation when the data exceed the model by "
+                f"{HIDDEN_SATURATION_SIGMA:g} σ)")
+
+
 def component_html(comp: ComponentData, pixels: Optional[FitPixels],
                    constraints: Dict[str, object],
-                   lsf_table: Optional[LSFTable] = None) -> str:
+                   lsf_table: Optional[LSFTable] = None,
+                   components: Sequence[ComponentData] = ()) -> str:
     """The values of ``comp``, the quantities of the criteria of its flags
-    (on ``pixels``, the whole spectrum), its flags, one per line, and the
-    tabulated LSF of the spectrum, if any (:func:`lsf_html`)."""
+    (on ``pixels``, the whole spectrum; the apparent columns over the
+    components of its series in ``components`` that lie with it), its
+    flags, one per line, and the tabulated LSF of the spectrum, if any
+    (:func:`lsf_html`)."""
     rows = []
     for param in _PARAMS:
         if param == "btur" and not comp.btur and "btur" not in constraints:
@@ -206,6 +234,9 @@ def component_html(comp: ComponentData, pixels: Optional[FitPixels],
             _row(f"τ<sub>0</sub> of {html.escape(q.weakest or 'the weakest line')}",
                  f"{_num(q.tau0_weakest, '{:.3g}')} (saturated above {SATURATED_TAU:g})"),
         ]
+        apparent = apparent_html(comp, components, pixels) if pixels is not None else None
+        if apparent is not None:
+            crit.append(apparent)
         if q.telluric_depth is not None:
             crit.append(_row("Telluric depth", f"{_num(q.telluric_depth, '{:.3f}')} "
                              f"(on a telluric line above {TELLURIC_DEPTH:g})"))
@@ -481,7 +512,7 @@ class DetailsPanel(QWidget):
         limits at its redshift."""
         parts: List[Callable[[], str]] = [
             lambda: group_html(comp, components),
-            lambda: component_html(comp, pixels, constraints, lsf_table),
+            lambda: component_html(comp, pixels, constraints, lsf_table, components),
             lambda: parameter_html(comp, param, constraints.get(param) if param else None,
                                    components),
             lambda: limits_here_html(comp, limits),
