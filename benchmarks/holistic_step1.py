@@ -68,10 +68,22 @@ the spurious lines and their classes: seeds, broad, narrow, on a telluric
 line), the doublets found by the ratio of the fitted
 wavelengths (CIV, SiIV, MgII, within 3 sigma of the fitted z), the time.
 
+7e.0-bis (``--experiment 7e.0-bis``, the default; ``--experiment 7e.0``
+runs the forward path of 7e.0 as it was): the two moves that 7e.0 lacked,
+in a forward-backward path (``run_window_bis``). After the fit of each
+step every line, the seeds included, is tested for removal: taken out, its
+neighbours refitted on the pixels they reach, the removal kept if the
+criterion of the path (SpIC_H or BIC) improves; then the moves of 7e.0,
+not where a line was removed. b is bounded at 60 km/s (``B_MAX_BIS``). The
+path ends when its criterion has not improved for a few steps. Every model
+with the removal under SpIC_H, C also under BIC and with the bound of b of
+7e.0; on the red side at S/N 100 C with the errors scaled, each scale its
+own path (F29). The report is section 2 of ``design/whole_model.md``.
+
 Usage::
 
     python benchmarks/holistic_step1.py [--quick] [--workers 4]
-        [--output benchmarks/results/holistic_step1.json]
+        [--experiment 7e.0-bis] [--output benchmarks/results/holistic_step1_bis.json]
         [--figures design/whole_model]
 
 The aggregate JSON holds the summary by model and window kind and the
@@ -988,7 +1000,7 @@ def run_window_bis(win, model, crit, b_max):
         res_c = (win.y - model_flux) / s_c
         err_c = win.dy / s_c
         lit = model_flux > BLACK * s_c
-        with np.errstate(divide="ignore", invalid="ignore"):
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
             depth = np.where(lit, 1 - win.y / model_flux, 0.95)
 
         def free_of_removed(pk):
@@ -1453,7 +1465,6 @@ FIGURES = [  # (snr, resol, seed, kind, model): what the report shows
 FIGURES_BIS = [  # (snr, resol, seed, kind, variant): what section 2 shows
     (30.0, 45000.0, 0, "red", "C/spic/b60"),
     (100.0, 45000.0, 2, "red", "C/spic/b60"),
-    (100.0, 45000.0, 2, "red", "C/spic/b100"),
     (30.0, 45000.0, 0, "forest", "C/spic/b60"),
 ]
 
