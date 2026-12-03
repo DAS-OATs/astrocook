@@ -441,6 +441,13 @@ class SystemListData:
     meta: Dict[str, Any] = field(default_factory=dict)
     """ Metadata for the system list. """
 
+    def __post_init__(self) -> None:
+        # A plain dict, as for SpectrumData.meta: a fits.Header refuses the
+        # values that are not FITS ones. A dict or a subclass is kept as it is.
+        if not isinstance(self.meta, dict):
+            object.__setattr__(self, 'meta',
+                               {} if self.meta is None else dict(self.meta))
+
 @dataclass
 class LogEntry:
     """
