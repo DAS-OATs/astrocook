@@ -91,13 +91,16 @@ class V1ArchiveManager:
             logger.debug(f"Cleaned up temporary directory: {self.temp_dir}")
 
 
-def _v1_meta(hdr: fits.Header) -> fits.Header:
+def _v1_meta(hdr: fits.Header) -> dict:
     """Header kept by V1: the first 50 cards, without the long keywords
-    that are not Astrocook ones (``AC ...``)."""
+    that are not Astrocook ones (``AC ...``). A ``dict``, as the metadata
+    of the other loaders: a ``fits.Header`` refuses the values that are not
+    FITS ones, and ``identify_lines`` failed on a V1 session when it stored
+    its identification (PR 7c.3; reported by Guido, 2 December 2026)."""
     meta = hdr[:50]
     for key in [k for k in meta if 'AC' not in k and len(k) > 8]:
         del meta[key]
-    return meta
+    return dict(meta)
 
 
 def read_v1_spectrum(path: str) -> SpectrumData:

@@ -36,6 +36,18 @@ from astrocook.gui._window_host import HostBase
 logger = logging.getLogger(__name__)
 
 
+#: The longest message of a recipe shown whole in its box (characters)
+MAX_MESSAGE_CHARS = 2000
+
+
+def _cut(text: str, limit: int) -> str:
+    """``text``, cut at ``limit`` characters with a note if it is longer."""
+    if len(text) <= limit:
+        return text
+    return (text[:limit] + f"... ({len(text) - limit} more characters: "
+            "the whole message is in the log)")
+
+
 def _add_log_entry(history, recipe_name: str, params: dict) -> None:
     """Record a recipe in the log of a session history (phase 6).
 
@@ -847,7 +859,13 @@ class MainRecipesMixin(HostBase):
         
         # 1. Cleanup UI
         self._cleanup_progress_ui()
-            
+
+        # A message can hold the repr of a whole structure (that of the
+        # identification was 113 000 characters, from a V1 archive, 2
+        # December 2026): laid out in the label of the box it hung the GUI
+        # on macOS. The box shows its start; the log has all of it
+        message = _cut(message, MAX_MESSAGE_CHARS)
+
         # 2. Build the scrollable details text (Traceback + Warnings)
         details_text = ""
         
@@ -865,7 +883,8 @@ class MainRecipesMixin(HostBase):
             unique_warnings = list(dict.fromkeys(self._captured_warnings))
             if unique_warnings:
                 details_text += "Previous Warnings:\n" + "-"*40 + "\n"
-                details_text += "\n".join(unique_warnings)
+                details_text += "\n".join(_cut(w, MAX_MESSAGE_CHARS)
+                                           for w in unique_warnings)
 
         if retry_prerequisite:
             # --- CASE C: the prerequisite is asked again (FT8) ---

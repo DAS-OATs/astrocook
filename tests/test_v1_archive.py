@@ -190,3 +190,15 @@ def test_v1_log_is_not_read():
     with tarfile.open(DATA / "v1_systems.acs") as tar:
         assert json.loads(tar.extractfile("v1_systems.json").read()) == {"set_menu": []}
     assert _load("v1_systems").log_manager is None
+
+
+def test_identification_on_a_v1_session(archive):
+    # The metadata of a V1 spectrum is a dict, as that of the other loaders:
+    # a fits.Header refused the structure of the identification (PR 7c.3),
+    # and identify_lines failed on every V1 session (2 December 2026)
+    from astrocook.core.identification import META_KEY
+    _, session = archive
+    assert type(session.spec.meta) is dict
+    session = session.edit.set_properties(z_em=3.0)
+    out = session.absorbers.identify_lines(multiplets="CIV,SiIV,MgII")
+    assert META_KEY in out.spec.meta
