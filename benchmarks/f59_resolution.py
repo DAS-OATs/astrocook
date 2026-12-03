@@ -139,7 +139,8 @@ def _model_error(spec, species, comps):
 def apparent_columns(spec, species, comps, resol):
     """The apparent column (Savage & Sembach 1991) of each line of the
     doublet over the velocity range of the system (its components +- 2
-    FWHM), on the flux over the true continuum: log N_a of the stronger
+    FWHM), on the flux over the continuum of the spectrum (the true one in
+    the mocks of the systems alone, that of the chain in ``--chain``): log N_a of the stronger
     and of the weaker line, and the error of their difference. A weaker
     line with a larger N_a is the sign of unresolved saturation."""
     x = spec.x.to("nm").value
@@ -257,6 +258,73 @@ def summarize(records):
     return out
 
 
+def run_chain_point(point):
+    """The chain of ``validate_mocks.py`` on one mock of the grid: the
+    system column of each metal system, the flags of its fitted components,
+    the components fitted and true, the continuum of the chain over the
+    true one at its lines, and the apparent columns over the velocity
+    range of its fitted components (what a flag would see)."""
+    import logging
+
+    from astrocook.mocks import continuum as true_continuum
+    snr, resol, z_em, seed = point
+    logging.disable(logging.WARNING)
+    truth, systems, _ = vm.make_truth(snr, resol, z_em, seed)
+    cont, _, fit, _ = vm.run_chain(generate(truth, truth_columns=False))
+    metrics = vm.fit_metrics(truth, systems, fit.systs)
+    fitted = [c for c in (fit.systs.components if fit.systs else []) if c.series in vm.METALS]
+    x = cont.spec.x.to("nm").value
+    ratio = cont.spec.get_column("cont").value / true_continuum(truth, x)
+    out = []
+    for s, row in zip(systems, metrics["systems"], strict=True):
+        comps = s["components"]
+        zs = [c.z for c in comps]
+        lo = min(zs) - vm.MATCH_KMS / C_KMS * (1 + min(zs))
+        hi = max(zs) + vm.MATCH_KMS / C_KMS * (1 + max(zs))
+        inside = [(f.z, f.logN, f.b) for f in fitted
+                  if f.series == s["species"] and lo <= f.z <= hi]
+        near = np.zeros(len(x), bool)
+        for t in STANDARD_MULTIPLETS[s["species"]]:
+            near |= np.abs(x / (ATOM_DATA[t]["wave"] / 10 * (1 + s["z"])) - 1) * C_KMS < 100
+        row.update(snr=snr, resol=resol, z_em=z_em, seed=seed, fit_comps=inside,
+                   tau0_max=max(tau0(s["species"], c.logN, c.b) for c in comps),
+                   cont_ratio=float(np.median(ratio[near])),
+                   aod=apparent_columns(cont.spec, s["species"], inside, resol)
+                   if inside else None)
+        out.append(row)
+    return out
+
+
+def summarize_chain(records):
+    """The system column of the chain, by the flags of 7d.2, the true
+    saturation and the sign of the apparent columns."""
+    rs = [r for r in records if r["fit_logN"] is not None]
+    res = {id(r): r["fit_logN"] - r["true_logN"] for r in rs}
+    unflagged = [r for r in rs if not {"saturated", "unresolved"} & set(r["measurement_flags"])]
+    flagged = [r for r in rs if r not in unflagged]
+    aod = [r for r in unflagged if r["aod"] and _aod_sign(r)]
+
+    def col(sel):
+        return _stats([res[id(r)] for r in sel])
+    return dict(
+        n_systems=len(records), n_with_fit=len(rs), all=col(rs),
+        n_fitted_per_system=float(np.mean([r["n_fitted"] for r in rs])),
+        n_true_per_system=float(np.mean([r["n_true"] for r in rs])),
+        cont_ratio=_stats([r["cont_ratio"] - 1 for r in rs]),
+        flagged=col(flagged),
+        flagged_true_saturated=col([r for r in flagged if r["tau0_max"] > 3]),
+        unflagged=col(unflagged),
+        unflagged_true_saturated=col([r for r in unflagged if r["tau0_max"] > 3]),
+        unflagged_true_unsaturated=col([r for r in unflagged if r["tau0_max"] <= 3]),
+        unflagged_by_n_true={str(n): col([r for r in unflagged if r["n_true"] == n])
+                             for n in sorted({r["n_true"] for r in unflagged})},
+        unflagged_aod=col(aod),
+        unflagged_aod_true_saturated=int(sum(r["tau0_max"] > 3 for r in aod)),
+        unflagged_no_aod=col([r for r in unflagged if r not in aod]),
+        unflagged_no_aod_true_saturated=int(sum(r["tau0_max"] > 3 for r in unflagged
+                                                if r not in aod)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--resol", type=float, nargs="+", default=[8900.0, 45000.0])
@@ -265,7 +333,25 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="systems per R (a quick run)")
     ap.add_argument("--json", default=None, help="the summary")
     ap.add_argument("--records", default=None, help="the records of each system")
+    ap.add_argument("--chain", action="store_true",
+                    help="the chain of validate_mocks.py on the mocks of the grid full "
+                         "at the first --resol (about 10 minutes at R 8900 on 4 cores)")
     args = ap.parse_args()
+    if args.chain:
+        g = vm.GRIDS["full"]
+        points = [(s, args.resol[0], z, sd) for s in g["snr"] for z in g["z_em"]
+                  for sd in g["seeds"]]
+        t0 = time.time()
+        with Pool(args.workers) as pool:
+            records = [r for rs in pool.map(run_chain_point, points, chunksize=1) for r in rs]
+        summary = dict(chain=summarize_chain(records))
+        print(json.dumps(summary, indent=1))
+        print(f"{len(points)} mocks in {time.time() - t0:.0f} s", file=sys.stderr)
+        if args.json:
+            Path(args.json).write_text(json.dumps(summary, indent=1) + "\n")
+        if args.records:
+            Path(args.records).write_text(json.dumps(records))
+        return
     recs = systems_of(resol=tuple(args.resol))
     if args.limit:
         recs = [r for res in args.resol
