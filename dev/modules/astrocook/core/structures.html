@@ -886,7 +886,8 @@
 <span class="sd">    computed; or ``not_fitted`` (phase 6-bis): Refit All could not fit its</span>
 <span class="sd">    group, and it keeps its values from before; or a value that is not a</span>
 <span class="sd">    measurement (phase 7, PR 7d.2: ``unresolved``, ``saturated``,</span>
-<span class="sd">    ``large_errors``, ``telluric_overlap``, see</span>
+<span class="sd">    ``large_errors``, ``telluric_overlap``; PR 7d.6:</span>
+<span class="sd">    ``hidden_saturation``, see</span>
 <span class="sd">    :mod:`astrocook.fitting.component_flags`). Cleared when a parameter is</span>
 <span class="sd">    edited, and set again by the next fit. """</span>
     <span class="n">fit</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">FitRecord</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
