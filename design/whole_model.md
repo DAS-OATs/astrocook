@@ -7,7 +7,10 @@ taught" at the end of `design/identification.md` (the closing of block 7c,
 30 November 2026). Its first section is the report of the experiment of
 PR 7e.0, which measured step 1 of the holistic flow before any design, the
 second that of PR 7e.0-bis (the same with the removal of lines and b
-bounded); the design itself (7e.1) follows them.
+bounded); the design itself (7e.1) follows them, in sections 3-7: what it
+starts from (3), chapter 1, the likelihood and the emission components (4),
+chapter 2, the absorption (5), the prototypes proposed for the block (6),
+and the questions for Guido (7).
 
 ## 1. The experiment on step 1 (PR 7e.0, 3 December 2026)
 
@@ -781,3 +784,739 @@ What this does not say, beyond 1.7: the removal is greedy and local (a
 line and its neighbours, one removal per group per step); A and B were not
 run under BIC, so the ceiling under BIC is not measured; the windows are
 the same nine, three mocks per point.
+
+## 3. The design: what it starts from (PR 7e.1, 4 December 2026)
+
+The design of the whole model, in two chapters: the likelihood and the
+emission components (section 4, what 7b.1 was), and the absorption, the
+holistic flow with the eight steps of the expert on the fitted lines
+(section 5). Section 6 proposes the prototypes of the block to its
+planning conversation, section 7 lists what Guido decides at the reading.
+No code; no number of this section is measured unless it cites sections
+1-2 or a PR.
+
+*What it starts from.* "What the prototype taught" of
+`design/identification.md` (the local comparison by groups cannot fix the
+background, the coherence across groups, the continuum, the incidence and
+the caps: hence one model of the whole spectrum); step 1 measured twice
+(sections 1 and 2: it holds as the backbone, the forest included at R
+45000; the removal of lines decides; the criterion of the removal is the
+criterion of the stop; the forest and the red side want different costs of
+a line); and the rows that 7e.1 takes up (row 7e.1 of `ROADMAP.md`): 7b.1,
+7b.4, 7b.6 (the approach to the tellurics), 7c.4e (the chain of atomic
+recipes, F170), 7c.4f, 7c.4g, 7c.5, 7c.6, 7c.7, 7c.8, 7b.5, 7d.3-7d.5.
+
+*Decisions in force that the design keeps.*
+1. The comparison of hypotheses on the same pixels by SpIC_H, the evidence
+   of 7c.4d-quater deciding only the near-ties, |ΔSpIC_H| <= T, T
+   provisionally 2, to be measured again on the twins with the calibration
+   of F164 (Guido, 30 November 2026, decision 1 of the closing of 7c).
+2. *The stop of a window* (Guido, 4 December 2026, after section 2.6): one
+   criterion is proposed, whose cost of a line depends on a prior on the
+   density of the lines, dN/dz from the literature, varying along the
+   spectrum; its link with F182 (the priors of the evidence) is stated.
+   The stop by the kind of window (BIC outside the forest, SpIC_H in it,
+   measured in 7e.0-bis) is the reference and the fallback. The two rules
+   are compared in the first prototype of step 1, at the checkpoint with
+   Guido, with no new experiment before it (section 5.3).
+3. b <= 60 km/s for the free lines of step 1 (section 2.6, point 4).
+4. A rule for the paths that cycle on telluric residuals (section 2.5;
+   section 5.2 here).
+5. F29: the scale of the errors checked before any stop (sections 1.4,
+   2.4; section 4.2 here).
+6. The common decisions with 7b (`design/identification.md`, "Common
+   decisions with 7b"): one vocabulary of the regions; the column
+   `telluric`, the model transmission, written or imported, read by the
+   identification and the fit.
+7. The chain of 7c.4e: (a) the state between the atomic steps in the
+   structure of 7c.3 (the `Identification` of the metadata, in the
+   archive); (b) the model is that of the joint recipe; (d) the names of
+   the recipes decided by Guido at the reading (section 5.7 proposes
+   them); (e) the procedure of the expert, organic and global.
+8. The benchmark in development (block 7e, "Benchmark in development"):
+   the development set of 7a.1-bis for a PR, the full benchmark at the
+   milestones.
+
+## 4. Chapter 1: the likelihood and the emission components
+
+### 4.1 The model
+
+The model of the flux of the whole spectrum:
+
+    M(lambda) = LSF @ [ C(lambda) * T(lambda) * exp(-tau_abs(lambda)) ] + Z(lambda)
+
+- C, the emission: the continuum and the emission lines (4.3, 4.4);
+- T, the telluric transmission (4.7): the column `telluric` when the
+  data bring it, otherwise a model; 1 where there is none;
+- tau_abs, the astrophysical optical depth: the Voigt components (free
+  lines, then systems: chapter 2), the damped H I (4.5), the BAL troughs
+  (4.6), the Lyman limit of an optically thick system (4.5);
+- LSF, the line spread function of the spectrum (the exact convolution of
+  #526, the tabulated LSF of 7d.8 when there is one), applied to the
+  product: the tellurics and the astrophysical lines are convolved
+  together, as in 7e.0;
+- Z, a zero level, free only in a window that has saturated pixels (the
+  cores of DLAs, the black troughs of the forest at z > 4): the residual
+  of the sky subtraction, which a fixed zero turns into a bias of the
+  columns of the saturated lines. A constant per window, with a Gaussian
+  prior of width the error of the pixels in the trough; where no pixel is
+  saturated it is frozen at 0 (a parameter with no pixel, as the O2 depth
+  of 7e.0, is frozen, not left to wander).
+
+The likelihood is Gaussian on the pixels with the error spectrum dy
+scaled by one factor s per spectrum (4.2); the masked pixels (bad pixels,
+the gaps of the orders) are out of it. Every fit is of all the parameters
+of a window together, with the analytic Jacobian of 7c.4d-bis and the
+linear columns of the continuum (as in 7e.0); the uncertainties of the
+lines include those of the continuum, because the coefficients of the
+spline are in the same Jacobian (7b.4: the continuum marginalised in the
+Laplace sense, no separate propagation).
+
+### 4.2 The errors (F29)
+
+Sections 1.4 and 2.4: with the errors 20 per cent low a red window keeps
++10 to +31 lines under SpIC_H, +1 under BIC where the model fits and +30
+in the H2O window; any criterion that counts chi2 against a cost leans on
+the scale of dy, and the prior on the density of section 5.3 does too
+(its cost of a line is in the units of chi2). So the scale is measured
+before the first stop, in two moves:
+
+1. *Before step 1*, from the data alone: the robust scatter of the
+   differences of adjacent pixels of the flux over dy, MAD / 0.6745 /
+   sqrt(2), on the red side outside the telluric bands, in windows where
+   the starting continuum sees no absorption. Insensitive to the shape of
+   the continuum and to broad features. Its value is s_0. A spectrum
+   rebinned with correlated pixels gives a s_0 below the true scale (the
+   differences of correlated pixels are smaller): the same measure on
+   pixels two and three apart gives the correlation length, and with it
+   the effective number of pixels of F164.
+2. *After step 1 on the red side*: the chi2 / N of the pixels where the
+   model is within 1 per cent of the continuum (unabsorbed, not telluric),
+   s_1^2. It checks s_0 with the model in place.
+
+*Proposed:* if s_1 differs from 1 by more than its statistical scatter
+(sqrt(2/N)) plus 5 per cent, the criterion of the stop uses dy * s_1, and
+the result and the log say so (`error_scale`, with s_0 and s_1); the
+data are not changed. The errors of the fitted parameters are already
+scaled by sqrt(chi2_nu) (F29, phase 1-bis, #534). This changes the
+numbers of the stop on a spectrum whose dy is off, so it is a decision of
+Guido (section 7, question 3); the alternative is to measure s and only
+report it. In the forest there is no unabsorbed pixel: it uses the s of
+the red side (one per spectrum; a spectrum stitched from arms with their
+own error spectra has one s per arm).
+
+### 4.3 The continuum
+
+*One global spline.* C is a cubic B-spline in velocity over the whole
+spectrum, its knots denser where the emission changes fast: every 2000
+km/s on the red side, every 4000 km/s in the forest (the forest wants a
+stiff continuum: 2000 km/s was worse in section 1.3), every 1000 km/s
+within one FWHM of an emission line (section 1.2: on the NV emission
++0.15 per cent with 1000 km/s against +0.53 with 2000; with the removal
+under BIC the outlier was gone anyway, section 2.2, so the denser knots
+are a safety, not a need shown). The windows of the fits (5.2) free the
+coefficients whose support touches them and freeze the others: the
+continuum is continuous across the windows by construction, and its free
+edges, which made the edges of a lone window off by up to 10 per cent
+(section 1.1), are gone.
+
+*The emission lines as components* (the alternative): Gaussians (or a
+template) for Ly-a, NV, SiIV+OIV], CIV, CIII], MgII on top of a smoother
+spline. Their parameters give z_em (4.4), and they are what a PCA of the
+continuum predicts. Proposed for the first prototype: the denser knots
+(simple, measured); the emission lines as components when z_em (7b.3) and
+the forest prior (below) need them.
+
+*The prior in the forest.* Measured: at R 45000 the forest at z 4 fixes
+its own continuum without a prior (-1.6 / +0.3 per cent, scatter 2.4 /
+0.4, section 1.3; under SpIC_H with the removal -1.75 / +0.37, one window
++5.4 at S/N 100, section 2.3); at R 8900 and in windows with few spikes
+it does not (scatter 3.7-5.8, -5.5 in the third window), and the prior on
+the mean transmission of one window harms (+15.9 per cent on one mock at R
+8900: its scatter between windows is 13 per cent, and it is offset from
+the mocks, F187). A prior on the continuum of the forest must constrain
+its *shape* over many windows, not its level in one. Proposed, in order:
+1. *The global spline itself*: the coefficients shared across windows
+   already tie a window with few spikes to its neighbours; measured first,
+   with no other prior (the cheapest, and it may be enough at R 45000).
+2. *The mean transmission over the whole forest*, not per window: one
+   residual (mean of y / C over all the forest pixels - F(z)) / sigma_F,
+   with sigma_F the scatter of the mean over the length of the forest
+   (about 13 per cent / sqrt(number of independent windows), a few per
+   cent over a forest of 13 windows); F(z) from the literature (FG08 or
+   Becker et al. 2013, the value to take from the paper; the slope with z
+   free), not from the mocks (F187).
+3. *The extrapolation from the red side*: a power law (with the emission
+   lines) fitted to the red side and continued under the forest, or a PCA
+   prediction of the blue side from the red one, as a Gaussian prior on
+   the coefficients of the spline of the forest with the error of the
+   prediction (from the paper of the PCA chosen). Needs realistic continua
+   (the mocks have a power law with Gaussians: 7a.1-bis) to be measured.
+The prior is an option of the model with its sources, off by default
+until a measure shows it helps where the data do not hold the continuum
+(R 8900, low S/N).
+
+*The starting continuum* (7b.2, reduced): only to seed step 1. The spline
+fitted to the flux with an asymmetric clipping (below 2 sigma, above 3
+sigma: section 1.1), the telluric model fitted with it; in the forest the
+extrapolation of the red side (item 3 above) or the clipped spline,
+whichever is above the other. Not `estimate_auto`, whose one-sided bias
+makes false regions (F168) and seeds; `estimate_auto` stays as a recipe
+for who does not want the whole model (7b.2) and for the replay of the
+logs. F53, F56, F60 (the forest continuum of `estimate_auto`): their cure
+is the joint fit; they stay open for `estimate_auto` until the default
+changes (7b.5, section 5.8).
+
+*The uncertainty* (7b.4): the covariance of the coefficients of the spline
+from the joint fit, as a band of the continuum (the column `cont` and its
+error, a new column `dcont`), and in the errors of the lines through the
+joint Jacobian.
+
+### 4.4 z_em (F153, 7b.3)
+
+z_em sets where the zones of the spectrum begin (the forest, the Ly-b
+region, the proximity zone), and through them the prior on the density of
+the lines (5.3). An estimator as a recipe (7b.3, standing alone): from the
+emission lines that are least shifted (the low ionisation lines, MgII,
+CIII] where covered; Ly-a and CIV are blueshifted and absorbed), and from
+the onset of the forest (the reddest wavelength where the density of the
+fitted lines of step 1 jumps). Its uncertainty sigma_z_em is part of the
+result; the zones of 5.3 change over +-2 sigma_z_em as a smooth ramp, not
+a step. In the model z_em is not a parameter of the likelihood (unless
+the emission lines are components, 4.3): it is fixed from the recipe, and
+the user can set it.
+
+### 4.5 DLAs, sub-DLAs and Lyman-limit systems
+
+Components of the model, not masks. A damped H I (log N >= 19, with its
+wings over thousands of km/s) is a Voigt component like the others, but
+its wings are degenerate with the continuum: a spline with knots inside
+the wings follows them. Proposed:
+- *Found first* (a preliminary step, before step 1, as a recipe): the
+  saturated troughs wider than a few hundred km/s, which no free line
+  with b <= 60 km/s makes, seeded by a matched filter with the damped profile
+  (log N 19, 20, 21), confirmed by the fit of the trough and its wings
+  with the zero level free (4.1), and by the Ly-b and the low ions at the
+  same z when covered (the low ions give z to a few km/s: their sweep is
+  step 2 of the expert, 5.5).
+- *The continuum across it*: no knots inside the core and the wings (the
+  span where the wing absorbs more than 1 per cent), the spline
+  interpolating across with its stiffness, and the prior on the shape of
+  4.3 (item 3) when the DLA is in the forest.
+- *The forest on top of it*: the free lines of step 1 are fitted on the
+  wings as anywhere else (the transmission of the DLA times that of the
+  forest), and in the core nothing (the model is zero; no line is added
+  where the model is below 5 per cent of the continuum, as in 7e.0).
+- *Lyman-limit systems* (log N 17-19): the continuum optical depth below
+  91.2 (1 + z) nm, tau = N sigma_LL (lambda / 91.2 (1 + z))^3, a component
+  of the system's H I; needed for the Ly-b forest of the quasars at z >
+  4, not for the first prototype.
+- The cap `max_logN` = 19 of the forest fits (7d.5) is then a property of
+  the free lines (a free line above 19 is a DLA to be found by the
+  preliminary step, and is flagged), not of the model.
+The damped H I with its wings is the case where the mocks (7a.1-bis: DLAs
+with their metals) and the SQUAD catalogue of DLAs (7a.4) measure it.
+
+### 4.6 BALs
+
+The troughs of a BAL are not Voigt components: smooth, wide (thousands of
+km/s), partially covering. Proposed, in two levels:
+1. *For the first prototypes, a region*: the troughs found by the
+   classical criterion (absorption below 0.9 of the continuum over more
+   than 2000 km/s, the "balnicity" of Weymann et al. 1991, from 3000 km/s
+   blueward of the emission), marked `bal` in the vocabulary of the
+   regions, the continuum across them as across a DLA (no knots inside),
+   and the free lines of step 1 not added inside (they would fit the
+   trough with tens of lines). The identification does not anchor a
+   system there (a region it reads, as decided with 7b).
+2. *Later, a component*: an optical depth tau_BAL(v) as a spline with
+   knots every 500-1000 km/s in the region, positive, under the narrow
+   lines (which are then fitted on top of it). The degeneracy with the
+   continuum is the same as that of the wings of a DLA, and it is broken
+   the same way (no continuum knots in the region).
+BALs are in the grid `robustness` (case `bal`); they were out of 7e.0.
+
+### 4.7 The tellurics (7b.6, 7c.5: the approach decided here)
+
+What was measured (section 1.2): a template split into O2 and H2O, a depth
+each and one shift, fitted with everything, takes the lines on the
+tellurics from 32 to 2 (S/N 30) and 209 to 13 (S/N 100), the O2 depth
+within a few per cent and the shift within 0.3 km/s; the H2O depth not
+(three windows of six off), and the paths that cycle in 7e.0-bis are on
+the H2O residuals. All on an exact template and one exposure. A combined
+spectrum is not a template times a depth (block 7e, "Tellurics in a
+combined spectrum", Cristiani): each exposure has its own barycentric
+shift and depth, and the clipping of the combination makes the combined
+absorption not a true sum. Guido: a usable model, not a physical one.
+
+Proposed, three layers, each used when the data allow it:
+1. *A correction made before the combination* (Molecfit per exposure, or
+   the pipeline): the flux comes corrected and the column `telluric` holds
+   the transmission (phase 7-ter, T1-T4). Then T is that column, and only
+   layer 3 is fitted, for the residuals of the correction.
+2. *The template model* (7b.6, in-house): the transmission of the SkyCalc
+   templates per molecule (O2, H2O, and the minor ones where they matter),
+   a depth per molecule and a shift per exposure group, at the resolution
+   of the spectrum; for a combined spectrum, the sum over the exposures of
+   the template shifted by the barycentric correction of each (from the
+   headers when they are there; the keyword depends on the pipeline) with
+   their weights of the combination, only the depths free (the two levels
+   of the proposal of phase 7-ter: the tellurics global, fitted on the
+   regions without absorbers, then fixed in the windows with a free scale
+   at most). The parameters with no pixel frozen.
+3. *Telluric nuisance components* (Guido and Cristiani): on top of 1 or 2,
+   components that are not Voigt (a Gaussian in optical depth, of width
+   not below the instrumental one), allowed only at the positions of the
+   lines of the template within the range of the barycentric shifts of the
+   exposures (plus the instrumental FWHM), with a depth loosely tied to the
+   template line times the depth of its molecule (a log-normal prior,
+   width to be set in the prototype). They take the telluric residuals
+   that layer 2 leaves (the clipping, the shape of the H2O lines). In the
+   prior on the density of 5.3 they have their own density (that of the
+   lines of the template), so on a telluric pixel a residual is cheaper as
+   a nuisance component than as a free astrophysical line, and the
+   evidence decides between the two only when they are close (|Δ| <= T).
+What follows for the absorption:
+- An astrophysical component that overlaps a telluric line (1 - T > 0.05
+  within +-2 max(b, b_inst)) is flagged `telluric_overlap` (7d.2, exists)
+  and its errors are not trusted.
+- No metal hypothesis is anchored on telluric pixels (F172): a doublet of
+  step 1 of the expert whose two lines are both on telluric pixels is not a
+  candidate unless it beats the telluric explanation (the nuisance
+  components) by more than T; one line on a telluric is allowed (the other
+  anchors it). This closes F54 and F172 by construction, to be measured.
+- Molecfit itself stays an external option (layer 1); the in-house model
+  is layer 2, the recipe of 7b.6 (it writes the column `telluric`, so the
+  other recipes read it the same way).
+
+### 4.8 The regions
+
+The vocabulary decided with 7b (`design/identification.md`, "Common
+decisions with 7b"), with the zones of 5.3 added: the *zones* of the
+spectrum by z_em (red side, Ly-a forest, Ly-b region and below, proximity
+zone, beyond the emission), which set the prior on the density; and the
+*regions* of the model (`dla`, `bal`, `telluric`, and from chapter 2
+`metal`, `forest` assumed or identified, `unidentified`). Chapter 1 writes
+the zones, `dla`, `bal` and the column `telluric`; chapter 2 writes the
+rest, in the structure of 7c.3 and in `abs_ids`.
+
+## 5. Chapter 2: the absorption
+
+### 5.1 The flow
+
+0. *The preliminaries* (chapter 1): the scale of the errors s_0 (4.2);
+   z_em (4.4); the DLAs and the BAL regions (4.5, 4.6); the global
+   telluric model on the regions without absorbers (4.7, layer 2); the
+   starting continuum (4.3).
+1. *Step 1, the first pass* (5.2): the continuum, the free lines and the
+   telluric residuals together, window by window, the red side first
+   (it gives s_1, the systems, the extrapolation of the continuum), then
+   the forest from the Ly-a emission blueward; the stop by the criterion of
+   5.3.
+2. *Step 2, the candidate systems* from the fitted lines, by the eight
+   steps of the expert (5.5), each a comparison of hypotheses on the same
+   pixels (5.4).
+3. *Step 3, the fit with the identifications* (5.6): each system accepted
+   replaces its free lines, the windows refitted, the moves of step 1 run
+   again on the residuals (components added to the systems, F58, F118).
+   Steps 2 and 3 alternate until no identification changes (at most two
+   rounds in the first prototype, the number measured).
+
+### 5.2 Step 1, the first pass
+
+As 7e.0-bis (section 2.1), with what it taught:
+- *The windows*: 8000 km/s on the red side, 6000 km/s in the forest, with
+  an overlap of 2000 km/s (one interval of the knots of the red side; more
+  than the reach of a line, +-(3 FWHM + 5 b)); a line belongs to the
+  window whose core (the window less half the overlap at each side) holds
+  its centre; the lines of the overlap are free in both windows, and the
+  next window starts from the solution of the previous one (warm start).
+  The local fits are those of the evaluation window of 7c.4a, the lines
+  outside it frozen components of the model. The cost (section 2.5: a
+  spectrum at z_em 4.5 in 39 minutes at S/N 100 on one core) is about
+  right; the windows of the forest are independent once the red side is
+  done, and run in parallel.
+- *The moves*, at each step after the fit of the window: (a) every line
+  tested for its removal (taken out, its neighbours refitted on the pixels
+  they reach, kept out if the criterion improves), the seeds included;
+  (b) lines added at the peaks of absorption above 2 sigma (one per step
+  on the red side, up to five in the forest); (c) the line that absorbs
+  most at a peak of excess above 4 sigma split in two; no line where the
+  model is below 5 per cent of the continuum; a line whose column falls to
+  its lower bound dropped.
+- *b <= 60 km/s* for the free lines (section 2.6, point 4: a FWHM of 100
+  km/s, a twentieth of the knots of the red side; above 99 per cent of the
+  b of the forest of the mocks and every b of their metals; it removes the
+  broad lines that do the work of the continuum and loses no true line).
+  The purpose written next to the bound in the code (`CLAUDE.md`,
+  heuristics). Broader absorption is a component of chapter 1 (the wings
+  of a DLA, a BAL, the continuum), not a free line; a real H I broader
+  than 60 km/s (rare at z > 2) is fitted as two, and step 3 may join them.
+- *The cycles on telluric residuals* (section 2.5: 10 of 120 paths at the
+  cap of 40 steps, a line added and another removed in turn, each step a
+  gain of a few tenths). Proposed rule, three parts: (1) on a pixel with
+  1 - T > 0.05 a residual is offered first to the telluric nuisance
+  components (4.7, layer 3), and a free line is added there only if it
+  beats the nuisance component by more than T (2); (2) the tabu of 7e.0-bis
+  extended: a position (two instrumental FWHM) where a line has been added
+  and removed is closed for the rest of the path, whatever line removed it;
+  (3) the path ends when the criterion has improved by less than T over
+  the last three steps (a gain below T is a tie, not evidence: the same
+  threshold as the near-ties of decision 1). The cap of steps stays as a
+  guard, and a window that reaches it is reported (`cap_reached` in the
+  result), not silent.
+- *The errors*: the stop uses dy scaled as decided in 4.2.
+
+### 5.3 The criterion of the stop: the cost of a line with a prior on the density
+
+*The decision* (Guido, 4 December 2026): one criterion, whose cost of a
+line depends on a prior on the density of the lines, dN/dz from the
+literature, varying along the spectrum; the stop by the kind of window
+(BIC outside the forest, SpIC_H in it, section 2.6) as the reference and
+the fallback; the two compared in the first prototype of step 1, at the
+checkpoint with Guido, with no new experiment before it.
+
+*The form.* The Laplace evidence of a model with n free lines, the lines a
+Poisson process along the spectrum with intensity lambda(v, log N) (lines
+per km/s per dex), is, up to terms that do not depend on the lines,
+
+    -2 ln Z = chi2_min + sum over the lines of c_i,
+    c_i = -2 ln[ lambda(v_i, log N_i) g(b_i) ] - ln det(2 pi Sigma_i)
+
+with g the prior of b and Sigma_i the posterior covariance of the three
+parameters of line i (from the Jacobian, 7c.4d-quater; the continuum
+coefficients share one term that does not change with n). So the cost of
+a line is its Occam factor (the volume its parameters are fixed to, against
+the prior) plus the prior improbability of a line *there*: -2 ln of the
+expected number of lines within its posterior width. A line in the forest
+at z 4, where one is expected every few tens of km/s, costs little; a line
+on the red side, where the metals give one per several thousand km/s,
+costs a lot. This is the reading of section 2.6 made into a rule: BIC and
+SpIC_H differ by an implicit density, and each works where its implicit
+density resembles the true one.
+
+*An order of magnitude* (from the populations of `fitting/evidence.py`,
+not measured): the H I at z 4.07 above log N 12.5 (Kim et al. 2002, beta
+1.5) about 1250 lines per unit z, 0.021 per km/s; the red side at 720 nm
+(CIV, SiIV, MgII of the populations, above log N 12.5 and 12) about 2.5e-4
+per km/s, 85 times fewer. With a posterior width of the position of 2
+km/s, the term of the position is 4.5 in the forest and 13.4 on the red
+side; the Occam terms of log N and b add the same few units to both. So
+the forest costs about 10 and the red side about 20 per weak line, which
+brackets the 9-12 of SpIC_H and the 24 of BIC on a red window (section
+2.6): the form gives the right order where each of the two works, from
+the literature and not from the mocks. The cost depends on ln lambda: a
+density off by a factor 2 moves it by 1.4, less than T; the prior need not
+be precise, only of the right order along the spectrum.
+
+*The density along the spectrum.* lambda at an observed wavelength is the
+sum over the species that can be there, each at its own z = lambda_obs /
+lambda_s - 1, of its incidence (`Population.log_rate`, with its f(N)) times
+dz/dv = (1 + z) / c:
+- the red side: the metals (CIV, SiIV, MgII, and the others at the rate
+  of the placeholder of `evidence.py`), and the unidentified lines at a
+  rate measured on the spectrum itself (`region_rates`; a free parameter of
+  the prototype, so that what is not in the literature is not forced);
+- the Ly-a forest: the H I (Ly-a) plus the metals;
+- the Ly-b region and below: the H I Ly-a at its z, plus the Ly-b (and
+  higher orders) of the H I at the z where they fall, plus the metals;
+- the proximity zone: the H I density lowered towards z_em (the proximity
+  effect), a ramp over a length from the literature, its form a parameter;
+- the telluric lines: the density of the lines of the template within the
+  shifts of the exposures, for the nuisance components only (4.7);
+- the edges of the zones smoothed over +-2 sigma_z_em (4.4).
+The species of a free line is not known in step 1: the density is a
+function of where the line is and of its strength, not of a species. The
+f(N) of each species is converted to the column of a Ly-a with the same
+optical depth (N_Lya = N_s f_s lambda_s / (f_Lya lambda_Lya)), so that the
+prior is on the strength of the free line as it is fitted (each line a Ly-a
+at its own z, as in 7e.0). The b prior of a free line is the mixture of
+the b of the forest and of the metals (`B_FOREST`, `B_METAL`) weighted by
+their share of the density there.
+
+*What it covers that the stop by window does not*: the sparse forest at
+low z (the density of the H I falls as (1 + z)^2.47: at z 2 about a quarter
+of that at z 4), the Ly-b region (two densities summed), the proximity zone, the
+DLAs (their wings have the forest on top), the metals inside the forest
+(their density adds to the H I), the edges between zones. The fallback
+has to choose a side at each of these.
+
+*Its link with F182* (stated, as decided). The densities are the
+incidences of the populations of `evidence.py`, the same as the priors of
+the evidence that decides the near-ties of decision 1: one source of the
+populations, one place to verify them. So F182 (the values marked "to
+verify", the H I incidence of Kim et al. 2002 against Kim, Cristiani &
+D'Odorico 2001, the slopes of CIV and MgII, the SiIV, the placeholder of
+the other metals) now touches the stop of every window, not only the ties;
+and the incidence of the H I is calibrated on 1.5 < z < 4, extrapolated to
+the forest at z 4-5 of the benchmark. Before the checkpoint: the values
+verified on the articles (a session that reaches arXiv), the extrapolation
+stated. Two facts limit what the mocks can say: they are built from
+similar literature (an optimistic test: the density of the prior and that
+of the mocks agree by construction where both come from Kim et al.), and
+their forest at z 4 is off (F187, 7a.1-bis); the twins and the real
+spectra (7a.3, 7a.4, F164) are the measure that the mocks cannot be.
+
+*The comparison at the checkpoint* (no experiment before it; in the first
+prototype of step 1, section 6). Each rule on its own path (section 2.4:
+the criterion of the stop is that of the removal, so two paths, not two
+rules on one path): the density criterion, and the fallback (BIC on the
+red side, SpIC_H in the forest, the zones of 5.3 deciding which). Measured
+on the development set of 7a.1-bis and on the nine windows of sections 1-2
+(the comparison with 7e.0-bis): the spurious lines of the red side at a
+completeness >= 0.9 (the threshold 5 per cent, met by BIC); the continuum
+of the forest (bias and scatter, the -5.5 per cent of BIC at S/N 30
+against the -1.75 of SpIC_H); the chi2_nu band; the errors off by +-20 per
+cent, each its own path; and the cases that only the density rule covers
+(the Ly-b region, a DLA in the forest, the proximity zone, the forest at z
+2-3). Guido chooses at the checkpoint; the rule not chosen stays as an
+option of the recipe, for comparison.
+
+*What the form does not settle*: the term ln det Sigma_i of a line in a
+blend is ill-defined when two lines are degenerate (their posterior is a
+ridge); the weak curvature of `evidence.py` (`WEAK_WIDTHS`) bounds it, and
+the prototype must check that the cost of a line of a blend is not driven
+by it. And the evidence leans on the scale of the errors like any chi2
+rule (4.2).
+
+### 5.4 The comparison of hypotheses, and where each criterion acts
+
+Two kinds of decisions, two criteria:
+- *How many lines* (the moves of step 1, and the components added from the
+  residuals in step 3): the criterion of the stop (5.3).
+- *Which explanation of the same absorption* (two Ly-a or a CIV doublet; a
+  free line or the SiII of a known system; a telluric or an astrophysical
+  line; one system or two): the comparison of hypotheses on the same
+  pixels, by SpIC_H, the evidence of 7c.4d-quater on the near-ties
+  (|ΔSpIC_H| <= T), as decided on 30 November 2026.
+A constrained system has fewer parameters than its free lines with the
+same chi2, so both criteria prefer it (the problem of the same chi2 of 7c,
+"What the prototype taught", solved by the flow: the comparison is now
+against the fitted free lines of a model that explains the spectrum, not
+against an under-modelled background).
+
+A remark for Guido, not a proposal: if the density criterion is chosen at
+the checkpoint, the comparison of hypotheses can use the same form (the
+evidence with the incidences of the species is what decides the ties
+already), and SpIC_H plus the evidence on the ties becomes a special case
+of one evidence. Not proposed now: decision 1 of 30 November 2026 holds,
+and the question belongs to the checkpoint (section 7, question 2).
+
+### 5.5 The eight steps of the expert, on the fitted lines
+
+The steps of row 7c.4e (e), each an atomic recipe of the chain (5.7),
+reading and writing the structure of 7c.3. The input of each is the fitted
+lines of step 1 (with their z, log N, b and errors from the joint
+Jacobian), not the regions of `abs_mask`.
+
+*Outside the forest:*
+1. *The doublets found and fitted.* A pair of fitted lines whose
+   wavelengths have the ratio of a doublet (CIV, SiIV, MgII, NV, and the
+   standard multiplets of #455: SiII, FeII, ... as soon as two lines are
+   there) within 3 sigma of their errors of z, with a cap on those errors
+   (section 1.7, point 7: 7363 false pairs in one window of B where the
+   errors were huge; proposed: sigma_v <= 5 km/s, or half the FWHM). For a
+   pair of the same ion the free lines also say more than their positions:
+   the two columns converted by f lambda must agree, and the two b must
+   agree, within the errors (a test of three numbers, stronger than the R^2
+   of F93, which it replaces for the fitted lines). The doublets are
+   grouped into velocity structures (the components of one system within a
+   few hundred km/s, F170: the structures compared, not single components),
+   and each structure becomes one hypothesis per phase (7c.4f, F174
+   direction 1): the high ions (CIV, SiIV, NV) with one kinematics (z
+   linked, b linked or by the mass), and likewise the low ions. The
+   hypothesis is compared with the free lines it replaces (5.4); the
+   accepted one replaces them in the model (step 3).
+2. *The isolated lines correlated with the doublets found.* At the z of
+   each accepted system, the ions with single lines (CII 1334, SiII 1260 and
+   1526, OI 1302, AlII 1670, FeII 2382 and 2600, ...): the sweep of the
+   anchored systems (`hypotheses_sweep.py`), now joint per phase (the low
+   ions with one kinematics, 7c.4f) and with the prior `at_system` of
+   `evidence.py`; a single line at the known z against the free line it
+   replaces is a near-tie by construction (the same model, F174), decided
+   by the evidence, with T as decided (no `SWEEP_TIE`).
+
+*In the Ly-a forest:*
+3. *Everything fitted as Ly-a*, which step 1 already did. The lines too
+   narrow for an H I (at R >= 45000, b below about 12 km/s: the width as a
+   filter of candidates, `validate_widths.py`, decision 2 of 30 November
+   2026, not a prior of the decision) are marked as candidates for steps 4
+   and 5, not removed: they stay Ly-a until a metal explains them better.
+   At R 8900 the width does not separate (section 3.6 of
+   `design/identification.md`), and the steps run on the positions alone.
+4. *The narrow lines left, correlated with the doublets found*: the metals
+   of the systems of step 1 that fall in the forest (the CIV of a system
+   whose SiIV is on the red side, the SiIV 1393 under the forest), and new
+   doublets with both lines among the narrow ones (step 1 of the expert in
+   the forest, with the density of the H I as the background of the chance
+   coincidence: the evidence of 5.4).
+5. *At the redshifts of the strongest systems* (the H I with log N above
+   about 15, from the depth of their Ly-a and their Ly-b, and the DLAs):
+   the lines that a metal of that system would have and that step 1
+   fitted as Ly-a (CIII 977, SiIII 1206, SiII 1193 and 1190, CII 1036, OVI
+   1031 and 1037, NII, ...), each a hypothesis against the free line, joint
+   per phase as in 2. The sweep `"HI"` of 7c.4d (the H I of the metal
+   systems, purity 0.96) is the other direction of the same step: the H I
+   at the z of a metal system.
+
+*In the rest of the forest (the Ly-b region and below):*
+6. *The Ly-b of each Ly-a* added in its range of redshifts (the model, not
+   a hypothesis: an H I fitted in the Ly-a forest has its Ly-b where it
+   has), with the same z, N, b; the absorption that is left filled with
+   other Ly-a (the free lines of step 1 in the Ly-b region, now fitted
+   with the Ly-b of the Ly-a forest in the model).
+7. *Step 6 extended to as many Lyman transitions as possible* (Ly-g, Ly-d,
+   ... down to the limit or the Lyman-limit break of 4.5), order by order,
+   each order a refit of the windows it touches; the higher orders are in
+   the model of the forest (revising decision 7 of
+   `design/identification.md`, as row 7c.4e says).
+8. *The narrow lines removed and compared with the strongest systems*, as
+   in 3-5 for the Ly-a forest.
+
+The order of the steps is that of the expert: the red side gives the
+systems, the systems give the lines to look for in the forest, the Ly-a
+forest gives the Lyman series of the Ly-b region. Each step reads the
+model left by the previous ones, so the decisions are made against a
+background that is already a model of the whole spectrum (the failure of
+the local comparison of 7c).
+
+### 5.6 Step 3: the fit with the identifications
+
+Each accepted hypothesis replaces its free lines with a constrained system
+(the structure of 7c.3 records which free lines it replaced, with the
+score). Then the windows touched are refitted (all the parameters, the
+bounds of the pipelines, the flags of 7d), and the moves of step 1 run
+again on the residuals, now adding components *to the systems* where a
+residual is at a line of a system (the kinematics of the system: a
+component added to the CIV is added to its SiIV too, linked) and free
+lines elsewhere, under the criterion of 5.3. This is what 7d.3-7d.5 asked
+of `optimize_system` and `doublets_auto`, in the model rather than in a
+pipeline:
+- F58 (components from the residuals) and F176 (the hidden saturation at
+  R 8900: a saturated blend fitted by one broad component, the remedy "the
+  decomposition where the data and the model disagree"): the split move
+  of step 1 on a component of a system whose two lines disagree, measured
+  by the flag `hidden_saturation` (7d.6);
+- F118 (a misfit spread over many pixels): the criterion sees the chi2 of
+  every pixel of the window, not the deepest residual;
+- F148 (the window on one line of a multiplet): the model holds every line
+  of a system by construction, and its window is the union of their
+  windows;
+- F149 (fits that do not converge): a move whose fit does not converge is
+  rejected with the reason in the result (as B9), and the path goes on
+  from the previous solution;
+- F121 (the acceptance of an ion): the comparison of 5.4, and no ion kept
+  at a bound of the fit (as 7-quater).
+The current recipes (`optimize_system`, `doublets_auto`, `metals_auto`)
+are kept as they are, for the replay of the logs and for who wants them.
+
+### 5.7 The chain of atomic recipes (7c.4e)
+
+Each step of 5.1 and 5.5 is an atomic recipe, exposed in the GUI and over
+MCP, logged; the state between them is the structure of 7c.3 (the
+`Identification` in the metadata, in the archive), so a chain replays from
+the log, undoes with the history, and an agent can stop halfway and
+resume (decision (a) of 7c.4e). The joint recipe is the chain run with its
+defaults. Names proposed, to be decided by Guido at the reading (decision
+(d); the conventions of the recipe API):
+
+| recipe | step | what it does |
+|---|---|---|
+| `flux.estimate_error_scale` | 0 (4.2) | s_0 and the correlation of the pixels; with a model, s_1 |
+| `edit.estimate_z_em` | 0 (4.4, 7b.3) | z_em and its error from the emission lines and the onset of the forest |
+| `absorbers.find_damped` | 0 (4.5) | the DLAs (and sub-DLAs), fitted with their wings and the zero level |
+| `continuum.find_bal` | 0 (4.6) | the BAL regions |
+| `continuum.fit_tellurics` | 0 (4.7, 7b.6) | the template model, the column `telluric` |
+| `absorbers.first_pass` | 1 (5.2) | the continuum, the free lines and the telluric residuals, window by window, with the criterion of 5.3 |
+| `absorbers.find_systems` | 2: 1, 4 | the doublets and multiplets from the fitted lines, joint per phase |
+| `absorbers.sweep_systems` | 2: 2, 5, 8 | the ions (and the H I) at the z of the known systems |
+| `absorbers.add_lyman_series` | 2: 6, 7 | the Lyman orders of the H I in the model |
+| `absorbers.refine_model` | 3 (5.6) | the refit with the identifications and the components from the residuals |
+| `absorbers.accept_alternative` | any | another alternative of a group accepted (7c.4e, requirement 2) |
+| `absorbers.model_auto` | all | the chain with its defaults |
+
+`absorbers.evaluate_model` (7a.5) is the yardstick of an agent's own model
+(requirement 3), extended to report the criterion of 5.3 next to AIC,
+BIC and SpIC_H. The MCP descriptions present the two ways (the joint
+recipe, the atomic recipes by hand), none preferred (requirement 4).
+`identify_lines(method="hypotheses")` stays as the reference of 7c and an
+option for the agents.
+
+### 5.8 The outputs, the GUI, the default
+
+- *The outputs* (7c.6, F119, F112): the result of each recipe of the chain
+  carries what it accepted, its alternatives with their scores (SpIC_H,
+  the evidence where it decided), the dropped ones with the reason, the
+  path of step 1 (the lines added, removed, split, with the criterion at
+  each step), the error scale, the windows at the cap; read from the
+  structure of 7c.3 (the uuids checked against the system list, a stale
+  one reported as such).
+- *The GUI* (7c.7): the alternatives and their credibility in the
+  Identifications window and in the System Inspector (from the edges of the
+  structure); the continuum with its band (`dcont`); the zones and the
+  regions on the plot; the telluric model and the nuisance components as
+  a layer of their own. Screenshots agreed with Guido.
+- *The credibility* (F164): the weights of the alternatives, calibrated by
+  the reliability diagram of 7c.4c on the mocks, then on the twins (7a.3).
+- *The default* (7c.8, 7b.5): the chain becomes the default of the GUI
+  pipeline, and the joint continuum the default continuum, only if the full
+  benchmark on both grids and the development spectra show it better, by
+  the criterion of "better" of section 11 of `design/identification.md`
+  (completeness and purity per species, the pulls, the calibration, the
+  continuum bias, the time); the release notes. `estimate_auto`,
+  `doublets_auto` and the others stay, for the replay of the logs.
+- *The measure in development*: each PR runs the development set of
+  7a.1-bis with the numbers of its question; the full benchmark at the
+  milestones (the end of a prototype, before a default changes, the
+  closing). The truth map cached.
+
+## 6. The prototypes of the block (a proposal for the planning conversation)
+
+The planning conversation of block 7e writes the PRs; this is the
+material, in the order the design implies, with the model and the
+estimate as `CLAUDE.md` asks (the calibration of 6-quater: about 2 h for
+a mechanical PR with tests and documentation, 2-4 h for a PR of
+judgement; the prototypes longer).
+
+| PR | content | depends on | model | estimate |
+|---|---|---|---|---|
+| 7a.1-bis | the realistic mocks and the development set (already in the plan) | — | Opus | 1 day |
+| — | F182: the values of the priors verified on the articles (a session that reaches arXiv) | — | Opus | 2 h |
+| 7e.2 | the prototype of step 1 in the package: the global spline, the windows with overlap, the error scale, the moves, b <= 60, the cycle rule, the two stop rules (5.3), on the red side and the Ly-a forest; measured on the development set and the windows of 7e.0 | 7a.1-bis, F182 | Opus | 2 days |
+| — | *checkpoint with Guido*: the criterion of the stop chosen | 7e.2 | | |
+| 7b.6 / 7e.3 | the telluric model (layer 2) and the nuisance components (layer 3), the column `telluric` | 7e.2 | Opus | 1-2 days |
+| 7b.3 | z_em (stands alone) | — | Opus | half a day |
+| 7e.4 | the DLAs (and the BAL regions) as parts of the model | 7e.2 | Opus | 1 day |
+| 7e.5 | steps 1-2 of the expert (outside the forest), joint per phase (7c.4f); step 3 of the flow on them | 7e.2 | Opus | 1-2 days |
+| 7e.6 | steps 3-5 (the Ly-a forest) | 7e.5 | Opus | 1 day |
+| 7e.7 | steps 6-8 (the Lyman series, the Ly-b region) | 7e.6 | Opus | 1 day |
+| 7e.8 | the outputs (7c.6) | 7e.5 | Sonnet | 2 h |
+| 7e.9 | the GUI (7c.7), screenshots | 7e.8 | Opus | half a day |
+| 7e.10 | the default (7c.8, 7b.5), the release notes, the full benchmark | all | Sonnet | 2 h |
+
+The prior on the shape of the continuum of the forest (4.3, items 2-3)
+goes into 7e.2 if the global spline alone is not enough at R 8900, or into
+a PR of its own after 7a.1-bis brings realistic continua.
+
+## 7. For Guido at the reading
+
+1. *The two chapters as a whole*: the model of 4.1 (the zero level free
+   only in the windows with saturated pixels), the global spline with the
+   windows that free its local coefficients (4.3, 5.2), the three layers of
+   the tellurics (4.7), the DLAs as components and the BALs first as
+   regions (4.5, 4.6).
+2. *The criterion* (5.3): the form (the Laplace evidence with a Poisson
+   prior on the lines, the density from the incidences of `evidence.py`),
+   its comparison with the fallback at the checkpoint, and whether the
+   checkpoint also asks if the comparison of hypotheses moves to the same
+   form (5.4, the remark).
+3. *The errors* (4.2): the scale s_1 used by the stop when it is off by
+   more than 5 per cent plus its scatter (it changes the numbers on a
+   spectrum with a wrong dy), or only measured and reported.
+4. *The cycle rule* (5.2): the gain per step below T as the end of a path,
+   the tabu extended, the nuisance components first on telluric pixels.
+5. *The test of the doublets from the fitted lines* (5.5, step 1): the cap
+   on the error of the position (5 km/s, or half the FWHM) and the test of
+   the columns and of b in place of the R^2.
+6. *The names of the recipes* (5.7).
+7. *The plan of section 6*, to the planning conversation of the block.
