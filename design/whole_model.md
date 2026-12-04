@@ -5,8 +5,9 @@ whole model"): one model of the emission and the absorption together, the
 procedure of an expert as its backbone. It starts from "What the prototype
 taught" at the end of `design/identification.md` (the closing of block 7c,
 30 November 2026). Its first section is the report of the experiment of
-PR 7e.0, which measured step 1 of the holistic flow before any design; the
-design itself (7e.1) follows it.
+PR 7e.0, which measured step 1 of the holistic flow before any design, the
+second that of PR 7e.0-bis (the same with the removal of lines and b
+bounded); the design itself (7e.1) follows them.
 
 ## 1. The experiment on step 1 (PR 7e.0, 3 December 2026)
 
@@ -436,3 +437,289 @@ law with Gaussians and the tellurics exact (both optimistic, 7a.1-bis);
 the windows are alone (their edges free; the overlap of 7e not tried); the
 red windows were chosen on the truth; no DLA, BAL or proximity zone; one
 z_em; three mocks per point. The steps 2 and 3 of the flow are not touched.
+
+## 2. The removal of lines and b bounded (PR 7e.0-bis, 3 December 2026)
+
+The experiment of section 1 again, with the two moves it lacked (row
+7e.0-bis of `ROADMAP.md`, decided by Guido after reading section 1): a move
+that removes lines, so that the path goes forward and backward and every
+line, the seeds included, is put to the test of the criterion; and b
+bounded well below the knot spacing, against the broad lines that do the
+work of the continuum. The question: with them, are the spurious lines of
+the red side brought near 5 per cent, which criterion stops a window
+(decision 1 of 30 November 2026, SpIC_H, confirmed or revised), and is the
+continuum unchanged or better? The same mocks, windows and models as
+section 1; the script is the same (`benchmarks/holistic_step1.py`, the
+forward path of 7e.0 kept as it was, `--experiment 7e.0`), the aggregate
+`benchmarks/results/holistic_step1_bis.json`, and
+`python benchmarks/holistic_step1.py --report benchmarks/results/holistic_step1_bis.json`
+prints the tables below. The run: 2497 s of wall time on 4 cores (9 mocks,
+120 runs).
+
+### 2.1 What changed
+
+*The removal.* After the fit of each step, every line is tested: taken out,
+its neighbours (the lines whose profiles, 3 b plus one instrumental FWHM
+on each side, overlap its own) refitted on the pixels they reach, the rest
+of the model fixed; the removal is kept if the chi2 of those pixels rises
+by less than what the line costs in the criterion of the path. For BIC a
+line costs 3 ln N (24 on the 3000 pixels of a red window); for SpIC_H
+2 f k R/(R - k - 1) + (1 - f) k ln R with k = 3, f = 1/2 and R the R_a of
+the line (9-12 for the weak lines). The removals that improve the criterion
+are kept, the most favourable first, none whose neighbours a kept removal
+has already moved (those are tested at the next step); then a fit of
+everything, recorded on the path; then the moves of section 1 (lines added
+at the peaks of absorption, lines split at the peaks of excess), but no line
+added within two instrumental FWHM of a line removed before (without this
+the path adds and removes the same noise peak for ever). The local refit
+does not move the continuum and the far lines, so its chi2 is an upper
+bound of that of the full refit: a removal it accepts the full fit accepts
+too. The path ends when its criterion has not improved by more than 0.1
+for three steps (red) or two (forest), when nothing is left to add, or at
+40 steps. Each path has its own criterion: the removal decides which lines
+are on the path, so the comparison of SpIC_H and BIC needs two paths, not
+two rules on one path.
+
+*b bounded* at 60 km/s on both windows (it was 100): a FWHM of 100 km/s, a
+twentieth of the knot spacing of the red side; above 99 per cent of the b
+of the forest of the mocks (log-normal, median 25 km/s, 0.15 dex) and all
+those of their metals (at most 35 km/s). The seeds are bounded the same.
+
+*The runs*: every model of section 1 (A, B, C, E on the red side; A, B,
+C, D in the forest) with the removal under SpIC_H and b bounded; C with the
+removal under BIC; C with the removal under SpIC_H and b up to 100 km/s
+(the two moves apart); on the red side at S/N 100 C with the errors scaled
+by 0.8 and 1.25, each scale its own path under each criterion (F29: the
+removal depends on the errors, so the same path with the errors scaled, as
+in section 1, is no longer the right test). The variations of the knots of
+section 1 were not run again. Each run is read at the stop of its own
+criterion (the minimum of it along the path).
+
+### 2.2 The red side
+
+At the stop of the criterion of the removal (the columns as in 1.2; the
+removed lines, with the seeds among them in brackets; C/spic/b60 is C with
+the removal under SpIC_H and b <= 60 km/s, and so on):
+
+| R, S/N | run | bias % | bias in sigma | completeness | spurious: seeds, broad, narrow, tellurics | removed (seeds) | doublets | false pairs |
+|---|---|---|---|---|---|---|---|---|
+| 45000, 30 | A/spic/b60 | 0 | 0 | 42/42 | 8/42 = 0.19: 5, 0, 1, 1 | 10 (0) | 18/21 | 1, 0, 0 |
+| 45000, 30 | B/spic/b60 | -0.21 | -0.068 | 40/42 | 12/38 = 0.32: 11, 0, 3, 0 | 11 (0) | 15/20 | 0, 0, 11 |
+| 45000, 30 | C/spic/b60 | +0.00 (-0.06, +0.00, +0.56) | +0.001 (-0.019, +0.001, +0.176) | 42/42 | 25/59 = 0.42: 13, 0, 1, 0 | 30 (4) | 18/21 | 1, 0, 13 |
+| 45000, 30 | C/spic/b100 | -0.03 (-0.06, -0.03, +0.55) | -0.008 | 42/42 | 18/52 = 0.35: 11, 8, 1, 1 | 45 (6) | 18/21 | 1, 0, 17 |
+| 45000, 30 | C/bic/b60 | -0.03 (-0.10, -0.03, +0.02) | -0.009 (-0.030, -0.009, +0.006) | 42/42 | 2/35 = 0.06: 2, 0, 0, 0 | 53 (15) | 18/21 | 0, 0, 1 |
+| 45000, 30 | E/spic/b60 | -0.21 | -0.065 | 41/42 | 47/81 = 0.58: 19, 0, 2, 32 | 9 (6) | 16/21 | 3, 1, 7 |
+| 45000, 100 | A/spic/b60 | 0 | 0 | 40/40 | 8/40 = 0.20: 3, 0, 0, 6 | 19 (2) | 20/20 | 0, 1, 3 |
+| 45000, 100 | B/spic/b60 | -1.16 | -1.181 | 36/40 | 66/92 = 0.72: 64, 0, 4, 65 | 33 (6) | 17/18 | 1, 8, 2 |
+| 45000, 100 | C/spic/b60 | +0.03 (+0.03, +0.02, +0.20) | +0.029 (+0.029, +0.024, +0.214) | 40/40 | 34/67 = 0.51: 14, 0, 2, 11 | 33 (6) | 20/20 | 2, 5, 37 |
+| 45000, 100 | C/spic/b100 | +0.03 (+0.03, +0.02, +0.36) | +0.035 (..., +0.385) | 40/40 | 29/62 = 0.47: 11, 16, 3, 7 | 38 (9) | 20/20 | 2, 5, 28 |
+| 45000, 100 | C/bic/b60 | +0.01 (+0.02, -0.01, +0.01) | +0.006 (+0.020, -0.013, +0.006) | 40/40 | 3/33 = 0.09: 2, 0, 0, 0 | 55 (17) | 20/20 | 0, 0, 1 |
+| 45000, 100 | E/spic/b60 | -0.48 | -0.497 | 36/40 | 214/239 = 0.90: 98, 0, 10, 196 | 14 (8) | 7/18 | 12, 2, 4 |
+| 8900, 30 | A/spic/b60 | 0 | 0 | 28/30 | 1/22 = 0.05 | 14 (1) | 12/14 | 0, 0, 0 |
+| 8900, 30 | C/spic/b60 | -0.14 (+0.26, -0.48, -0.14) | -0.042 | 28/30 | 1/22 = 0.05 | 19 (0) | 12/14 | 0, 0, 0 |
+| 8900, 30 | C/bic/b60 | -0.14 (+0.26, -0.54, -0.14) | -0.042 (+0.080, -0.166, -0.042) | 28/30 | 0/21 = 0 | 16 (1) | 12/14 | 0, 0, 0 |
+
+(Section 1, model C at the SpIC_H stop: spurious 0.48, 0.60, 0.12; bias
+-0.019, +0.038, +0.053 sigma. The rest of the table, B and E at R 8900, in
+the output of `--report`.)
+
+![C with the removal under SpIC_H, the red window of seed 0, R 45000, S/N 30](whole_model/bis_red_C_spic_b60_sn30_s0.png)
+
+*Under BIC the red side is clean.* With the removal under BIC the spurious
+lines fall to 2, 3 and 0 in the nine windows (0.06, 0.09 and 0 of the
+fitted lines; pooled 5/89 = 0.056, against 0.48-0.60 in section 1 and the
+threshold of 5 per cent, met within one line), at a completeness of 1.00,
+1.00 and 0.93 (the same as the ceiling), with the doublets as before (50
+of 55 with both lines fitted, 0.91) and at most one false pair per window
+(13 and 37 under SpIC_H in the outlier windows). The removal put 53 and 55
+lines to the test and took them away, 15 and 17 of them seeds. The
+continuum is the best of the experiment: -0.009 and +0.006 sigma at R
+45000 (the threshold 0.02 sigma met, both points; section 1 -0.019 and
++0.038), and the outlier windows of section 1 are gone (+0.02 and +0.01 per
+cent against +0.53 and +0.37): in the window on the NV emission and in the
+H2O band the outliers were the spurious lines, not the knots.
+
+*Under SpIC_H it is not.* The removal under SpIC_H removes 30-33 lines but
+leaves 25 and 34 spurious (0.42, 0.51): the lines it keeps are noise and
+telluric residuals of 3-4 sigma, whose chi2 gain is above the 9-12 that a
+weak line costs in SpIC_H and below the 24 of BIC. In the H2O window at S/N
+100 (figure below) many are on the H2O lines, the weak ones too (T > 0.9,
+not counted in the class of the tellurics), where the template with one depth for H2O does not
+fit to the noise. SpIC_H at the scale of a window charges a weak line
+about half of BIC, and that is the difference: the excess of section 1 was
+not only lines that no move put to the test.
+
+![C with the removal under SpIC_H in the H2O band, seed 2, R 45000, S/N 100](whole_model/bis_red_C_spic_b60_sn100_s2.png)
+
+*b bounded.* With b <= 60 km/s the broad spurious lines are gone (8 and 16
+under SpIC_H with b up to 100, 0 with the bound) and the continuum of the
+H2O window moves from +0.36 to +0.20 per cent; but under SpIC_H their place
+is taken by narrower lines (18 -> 25 and 29 -> 34 spurious lines in all):
+the bound removes the degeneracy with the spline, the criterion decides how
+many lines stay. No true line was lost by the bound (the completeness the
+same).
+
+*The ceiling and B.* A (the true continuum) under SpIC_H keeps 0.19-0.20
+spurious lines, as in section 1: the excess under SpIC_H is the criterion,
+not the continuum. B (`estimate_auto`) loses completeness with the removal
+(0.95, 0.90): with a continuum off by 0.2-1.2 per cent the removal takes
+away weak true lines too; its bias is that of section 1, the continuum
+being fixed.
+
+### 2.3 The forest
+
+| R, S/N | run | bias % | scatter % | N_fit / N_true det. | log N >= 13 found | spurious | removed (seeds) | time (s) |
+|---|---|---|---|---|---|---|---|---|
+| 45000, 30 | A/spic/b60 | 0 | 0 | 260/872 = 0.30 | 0.78 | 4/260 | 88 (6) | 89 / 94 |
+| 45000, 30 | C/spic/b60 | -1.75 (-1.8, -0.8, -6.0) | 2.77 | 254/872 = 0.29 | 0.76 | 3/254 | 80 (5) | 69 / 74 |
+| 45000, 30 | D/spic/b60 | -1.72 (-1.7, -1.7, -4.9) | 1.88 | 253/872 = 0.29 | 0.75 | 3/253 | 68 (6) | 69 / 77 |
+| 45000, 30 | C/bic/b60 | -5.50 (-2.2, -5.5, -5.9) | 2.04 | 224/872 = 0.26 | 0.75 | 1/224 | 110 (5) | 66 / 66 |
+| 45000, 30 | C/spic/b100 | -1.91 (-1.9, -1.8, -5.6) | 2.14 | 253/872 = 0.29 | 0.74 | 2/253 | 50 (3) | 59 / 66 |
+| 45000, 100 | A/spic/b60 | 0 | 0 | 289/885 = 0.33 | 0.82 | 5/289 | 111 (8) | 142 / 151 |
+| 45000, 100 | C/spic/b60 | +0.37 (+0.4, +5.4, -0.7) | 3.24 | 287/885 = 0.32 | 0.79 | 4/287 | 80 (4) | 160 / 172 |
+| 45000, 100 | D/spic/b60 | +0.13 (+0.4, +0.1, -0.7) | 0.59 | 286/885 = 0.32 | 0.78 | 5/286 | 77 (4) | 139 / 147 |
+| 45000, 100 | C/bic/b60 | -0.18 (+0.4, -0.2, -1.1) | 0.75 | 264/885 = 0.30 | 0.75 | 2/264 | 69 (5) | 115 / 128 |
+| 8900, 30 | C/spic/b60 | -2.52 (+0.8, -2.5, -6.5) | 3.63 | 174/527 = 0.33 | 0.71 | 1/174 | 43 (3) | 33 / 33 |
+| 8900, 30 | D/spic/b60 | +0.37 (+15.9, -1.3, +0.4) | 9.51 | 166/527 = 0.31 | 0.68 | 2/166 | 41 (2) | 32 / 32 |
+| 8900, 30 | C/bic/b60 | -5.39 (+0.8, -5.4, -10.5) | 5.65 | 146/527 = 0.28 | 0.65 | 1/146 | 39 (2) | 29 / 29 |
+
+(B as in section 1: -12.1, -4.1, -12.8 per cent.)
+
+![C with the removal under SpIC_H, the forest window of seed 0, R 45000, S/N 30](whole_model/bis_forest_C_spic_b60_sn30_s0.png)
+
+*The forest wants the lines that BIC removes.* In the forest the removal
+takes away 70-110 lines per three windows, and the fits keep fewer (0.29-
+0.33 of the detectable true lines against 0.34-0.38 in section 1; the
+lines of log N >= 13 found 0.74-0.82 against 0.82-0.86), with fewer
+spurious ones (1-2 per cent against 2-4). Under SpIC_H the continuum is as
+in section 1 at S/N 30 (-1.75 per cent, scatter 2.8; section 1 -1.6, 2.5),
+and at S/N 100 good in two windows of three (+0.4, -0.7) and +5.4 per cent
+in the third (section 1 -0.4): with fewer lines the continuum of that
+window rises over a group of blends, and the prior D brings it back
+(+0.13, scatter 0.6). Under BIC the forest stops early (chi2_nu 1.04-1.18,
+3 windows of 9 within 1 +- 3 sqrt(2/nu), against 7 of 9 under SpIC_H) and the
+continuum goes down where the lines are missing: -5.5 per cent at S/N 30,
+-5.4 at R 8900 (one window -10.5); at S/N 100 it holds (-0.2, scatter
+0.75). A line in a blend of the forest at S/N 30 is worth less than the
+ln N = 7.7 of BIC per parameter, and the continuum pays for it.
+
+The prior D at R 8900 harms again: +15.9 per cent on seed 0 (the prior on
+the mean transmission, centred 0.045 below the mocks, F187, pulls the
+continuum where the data do not hold it).
+
+### 2.4 The stop
+
+The rules applied afterwards on each path (C, b <= 60 km/s, R 45000; the
+lines per window, the spurious ones pooled):
+
+| window, S/N | path | rule | lines | chi2_nu | completeness | spurious | bias % |
+|---|---|---|---|---|---|---|---|
+| red, 30 | SpIC_H | SpIC_H | 17, 14, 28 | 1.012, 1.039, 1.031 | 42/42 | 25/59 | -0.06, +0.00, +0.56 |
+| red, 30 | SpIC_H | BIC | 16, 14, 20 | 1.015, 1.039, 1.062 | 42/42 | 17/50 | -0.08, +0.00, +0.27 |
+| red, 30 | SpIC_H | chi2 | 15, 13, 23 | 1.039, 1.047, 1.048 | 42/42 | 18/51 | -0.08, -0.09, +0.42 |
+| red, 30 | BIC | BIC | 14, 10, 11 | 1.020, 1.043, 1.093 | 42/42 | 2/35 | -0.10, -0.03, +0.02 |
+| red, 30 | BIC | SpIC_H | 15, 10, 13 | 1.018, 1.043, 1.085 | 42/42 | 4/38 | -0.09, -0.03, +0.08 |
+| red, 30 | BIC | chi2 | 13, 10, (not reached) | 1.045, 1.049 | 30/30 | 0/23 | -0.10, -0.09 |
+| red, 100 | SpIC_H | SpIC_H | 16, 15, 36 | 1.041, 0.977, 1.010 | 40/40 | 34/67 | +0.03, +0.02, +0.20 |
+| red, 100 | SpIC_H | BIC | 13, 11, 24 | 1.049, 0.985, 1.066 | 40/40 | 18/48 | +0.03, -0.01, +0.11 |
+| red, 100 | BIC | BIC | 11, 10, 12 | 1.060, 0.988, 1.040 | 40/40 | 3/33 | +0.02, -0.01, +0.01 |
+| red, 100 | BIC | chi2 | (not reached), 10, 12 | 0.988, 1.052 | 26/26 | 3/22 | -0.01, -0.00 |
+| forest, 30 | SpIC_H | SpIC_H | 81, 91, 85 | 1.010, 1.043, 1.107 | 585/872 | 3/254 | -1.75, -0.84, -6.03 |
+| forest, 30 | SpIC_H | BIC | 80, 81, 81 | 1.014, 1.131, 1.126 | 578/872 | 3/239 | -1.76, -4.54, -5.82 |
+| forest, 30 | BIC | BIC | 75, 77, 75 | 1.043, 1.135, 1.167 | 562/872 | 1/224 | -2.20, -5.50, -5.94 |
+| forest, 100 | SpIC_H | SpIC_H | 96, 93, 101 | 1.032, 1.041, 1.141 | 620/885 | 4/287 | +0.37, +5.37, -0.71 |
+| forest, 100 | BIC | BIC | 88, 84, 95 | 1.079, 1.179, 1.182 | 590/885 | 2/264 | +0.41, -0.18, -1.09 |
+
+(AIC stops with SpIC_H or one or two lines later on both paths; the rule
+on chi2 / N stops earliest, as in section 1. All the rules and R 8900 in
+the output of `--report`.)
+
+*The path matters more than the rule.* On the path of SpIC_H the rule of
+BIC (or of the reduced chi2) stops earlier, but with 17-18 spurious lines
+of 50 at S/N 30, three times those of the path of BIC (2 of 35): the
+lines that the removal under SpIC_H has let stay shape the rest of the
+path, and no rule applied afterwards takes them away. The criterion of the
+stop of a window is the criterion of its removal. The reduced chi2 is not
+reached on the path of BIC in 1-2 of the red windows (BIC stops there at
+chi2_nu 1.04-1.09, above 1 + 2 sqrt(2/nu) = 1.05): BIC stops where the reduced chi2 is a little above 1, and the
+reduced chi2 asks for the lines that BIC refuses.
+
+*Where the stop of SpIC_H falls.* Within chi2_nu 1 +- 3 sqrt(2/nu): on the
+red side 9 of 9 (SpIC_H) and 8 of 9 (BIC); in the forest 7 of 9 (SpIC_H)
+and 3 of 9 (BIC).
+
+*F29, each scale its own path* (the red side, S/N 100; lines at the stop
+per window, against the true errors):
+
+| criterion | errors x 0.8 | errors x 1.25 |
+|---|---|---|
+| SpIC_H | +14, +8, +10 lines; spurious 66 (34 with the true errors) | -4, -5, -19; spurious 8 |
+| BIC | +1, +1, +30; spurious 34 (3) | -1, 0, -4; spurious 0 |
+
+The completeness is 1.00 in every case. BIC is robust to errors
+overestimated and, where the model fits, to errors underestimated (+1
+line); in the H2O window it is not (+30 lines, the telluric residuals made
+significant by the errors 20 per cent low). The errors must still be
+checked before the stop (point 4 of 1.7).
+
+### 2.5 The cost and the paths
+
+The time to the stop on one core: 2-5 s per red window (E 39 s at S/N
+100), 66-172 s per forest window at R 45000, 29-41 s at R 8900: within the
+thresholds of section 1; a spectrum of 26 windows at S/N 100, 13 x 5 s + 13
+x 172 s = 39 minutes. The removal costs little: the local refits are on a
+few lines and a few hundred pixels.
+
+10 of the 120 paths reached the cap of 40 steps, all in two red windows
+(the H2O window of seed 2 at S/N 100, every run of it, and the window of
+seed 1 at S/N 30 under BIC and with b up to 100), 9 of them with the
+criterion still falling slowly at the cap: a line added and another removed
+in turn on the telluric residuals, each step a gain of a few tenths. The
+numbers at their stop would move little with more steps; a stop of 7e.1
+needs a rule for this cycle (a gain per step below a threshold, or the
+tabu of section 2.1 extended to the lines added and removed in turn).
+
+### 2.6 Reading
+
+1. *The removal works, and it decides.* With a move that removes lines the
+   red side reaches the spurious lines of the threshold (0.06 pooled
+   against 5 per cent) at a completeness of 1 and with the best continuum
+   of the experiment, but only under BIC.
+2. *Decision 1 of 30 November 2026, for the stop of a window: revised on
+   the red side.* SpIC_H, even with the removal, keeps 0.42-0.51 spurious
+   lines on a red window (the ceiling A 0.19-0.20), BIC 0.06-0.09. On a
+   window of thousands of pixels SpIC_H charges a weak line about half
+   what BIC does (its R is the line's own, not the window's), and the lines
+   between the two are noise and telluric residuals. SpIC_H stays the
+   measure for the comparison of hypotheses on the same pixels (the use of
+   7c, where it was measured); for the stop of a red window the measure
+   says BIC (the cost of a line k ln N with N the pixels of the window).
+3. *In the forest the measure says the opposite.* BIC stops the forest
+   early (chi2_nu up to 1.18) and the continuum goes down by 5 per cent at
+   S/N 30 and at R 8900; SpIC_H keeps the continuum of section 1 with
+   fewer spurious lines (1 per cent). A single criterion for the stop of
+   every window is not supported: the lines of a blend are each worth
+   little and all needed. For 7e.1: the stop by the kind of window (BIC
+   outside the forest, SpIC_H in it), or one criterion whose cost of a line
+   depends on what the line explains (the R of SpIC_H counted on the
+   pixels that the line shares with its neighbours, or the evidence of
+   7c.4d-quater for the near-ties); to be decided by Guido.
+4. *b bounded at 60 km/s* removes the broad lines and the degeneracy with
+   the spline, loses no true line, and helps the continuum of the H2O
+   window; it does not reduce the number of spurious lines by itself. To
+   keep in 7e.1 (or a prior on b by population).
+5. *The continuum of the red side* is unchanged or better: under BIC at
+   the statistical floor (-0.009, +0.006, -0.042 sigma), the outliers of
+   section 1 gone. *In the forest* under SpIC_H as in section 1 at S/N 30,
+   one window of three off by 5 per cent at S/N 100 (the prior fixes it);
+   the prior still harms at R 8900 (F187).
+6. *The errors* (F29): under BIC the stop is robust to errors 25 per cent
+   high and, outside the tellurics, to errors 20 per cent low; with the
+   telluric residuals it is not. Point 4 of 1.7 stands.
+7. *The paths that cycle* (10 of 120, on telluric residuals) need a rule
+   of their own in 7e.1.
+
+What this does not say, beyond 1.7: the removal is greedy and local (a
+line and its neighbours, one removal per group per step); A and B were not
+run under BIC, so the ceiling under BIC is not measured; the windows are
+the same nine, three mocks per point.
