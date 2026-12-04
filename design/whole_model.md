@@ -894,14 +894,13 @@ before the first stop, in two moves:
    model is within 1 per cent of the continuum (unabsorbed, not telluric),
    s_1^2. It checks s_0 with the model in place.
 
-*Proposed:* if s_1 differs from 1 by more than its statistical scatter
+*Decided* (Guido, 4 December 2026, at the reading): if s_1 differs from 1 by more than its statistical scatter
 (sqrt(2/N)) plus 5 per cent, the criterion of the stop uses dy * s_1, and
 the result and the log say so (`error_scale`, with s_0 and s_1); the
 data are not changed. The errors of the fitted parameters are already
 scaled by sqrt(chi2_nu) (F29, phase 1-bis, #534). This changes the
-numbers of the stop on a spectrum whose dy is off, so it is a decision of
-Guido (section 7, question 3); the alternative is to measure s and only
-report it. In the forest there is no unabsorbed pixel: it uses the s of
+numbers of the stop on a spectrum whose dy is off; Guido chose it over
+measuring s and only reporting it (section 7.1). In the forest there is no unabsorbed pixel: it uses the s of
 the red side (one per spectrum; a spectrum stitched from arms with their
 own error spectra has one s per arm).
 
@@ -1315,7 +1314,7 @@ Jacobian), not the regions of `abs_mask`.
    standard multiplets of #455: SiII, FeII, ... as soon as two lines are
    there) within 3 sigma of their errors of z, with a cap on those errors
    (section 1.7, point 7: 7363 false pairs in one window of B where the
-   errors were huge; proposed: sigma_v <= 5 km/s, or half the FWHM). For a
+   errors were huge; decided: sigma_v <= 5 km/s, section 7.1). For a
    pair of the same ion the free lines also say more than their positions:
    the two columns converted by f lambda must agree, and the two b must
    agree, within the errors (a test of three numbers, stronger than the R^2
@@ -1417,8 +1416,8 @@ MCP, logged; the state between them is the structure of 7c.3 (the
 `Identification` in the metadata, in the archive), so a chain replays from
 the log, undoes with the history, and an agent can stop halfway and
 resume (decision (a) of 7c.4e). The joint recipe is the chain run with its
-defaults. Names proposed, to be decided by Guido at the reading (decision
-(d); the conventions of the recipe API):
+defaults. Names proposed and accepted by Guido at the reading (decision
+(d) of 7c.4e; section 7.1):
 
 | recipe | step | what it does |
 |---|---|---|
@@ -1500,6 +1499,9 @@ a PR of its own after 7a.1-bis brings realistic continua.
 
 ## 7. For Guido at the reading
 
+The questions as they were put (the answers in 7.1):
+
+
 1. *The two chapters as a whole*: the model of 4.1 (the zero level free
    only in the windows with saturated pixels), the global spline with the
    windows that free its local coefficients (4.3, 5.2), the three layers of
@@ -1520,3 +1522,45 @@ a PR of its own after 7a.1-bis brings realistic continua.
    the columns and of b in place of the R^2.
 6. *The names of the recipes* (5.7).
 7. *The plan of section 6*, to the planning conversation of the block.
+
+### 7.1 Decisions (Guido, 4 December 2026, at the reading)
+
+Put to Guido as a questionnaire of twelve questions; every proposal of the
+document accepted, the first option of each:
+1. *The model* (4.1, 4.3): `LSF @ [C T exp(-tau)] + Z`, the zero level free
+   only in the windows with saturated pixels, one global spline in velocity
+   whose local coefficients the windows free: as written.
+2. *The prior of the forest* (4.3): in the first prototype no prior beyond
+   the global spline; then, only if R 8900 needs it, the mean transmission
+   over the whole forest, and after it the extrapolation from the red side
+   or a PCA.
+3. *DLAs and BALs* (4.5, 4.6): the DLAs components found first, with no
+   knots in their wings; the BALs regions for now, components (tau_BAL as a
+   spline) later.
+4. *The tellurics* (4.7; the approach of 7b.6): the three layers (the
+   column `telluric`, the template per molecule summed over the barycentric
+   shifts of the exposures, the nuisance components that are not Voigt),
+   with the two rules (no doublet with both lines on telluric pixels unless
+   it beats the telluric explanation by more than T; the flag
+   `telluric_overlap`).
+5. *The scale of the errors* (4.2, F29): used by the stop (dy * s_1 when
+   s_1 is off by more than its scatter plus 5 per cent), reported as
+   `error_scale` in the result and the log; the data unchanged.
+6. *The criterion of the stop* (5.3): the Laplace evidence with a Poisson
+   prior on the lines, the density from the incidences of `evidence.py` by
+   zone, to the prototype 7e.2, compared with the fallback (BIC outside the
+   forest, SpIC_H in it), each rule on its own path.
+7. *F182*: the values marked "to verify" verified on the articles before
+   7e.2, in a short session of its own that reaches arXiv.
+8. *The comparison of hypotheses* (5.4): asked again at the checkpoint, if
+   the density criterion is chosen there; until then decision 1 of 30
+   November 2026 holds.
+9. *The cycle rule* (5.2): all three parts (the nuisance components first
+   on telluric pixels, the tabu extended, a gain below T over three steps
+   ends a path), the cap of steps as a guard with `cap_reached`.
+10. *The test of the doublets from the fitted lines* (5.5): the cap on the
+    error of the position sigma_v <= 5 km/s, the columns (by f lambda) and
+    the b of the two lines compared in place of the R^2.
+11. *The names of the recipes* (5.7): as proposed.
+12. *The plan of the block* (section 6): passed as it is to the planning
+    conversation of block 7e.
