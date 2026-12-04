@@ -1564,3 +1564,111 @@ document accepted, the first option of each:
 11. *The names of the recipes* (5.7): as proposed.
 12. *The plan of the block* (section 6): passed as it is to the planning
     conversation of block 7e.
+
+## 8. The priors of the evidence verified on the articles (PR 7e.1-bis, F182)
+
+Decision 7 of 7.1: the values of the populations of
+`astrocook/fitting/evidence.py` marked "to verify" (PR #844 collected them
+in a session without arXiv, as quoted by later papers) checked on the
+articles, before 7e.2, because the incidences of the module are now the
+density of the criterion of the stop (5.3) as well as the priors of the
+near-ties. Read on arXiv (4 December 2026), the sources of the TeX and the
+PDF; the pages are those of the arXiv PDF (the journal pages were not
+reachable), with the section, table or equation. Only the populations were
+checked: the form of the evidence is not in question here.
+
+*No number of the module is changed by this PR* (`CLAUDE.md`: a change of
+the numbers waits for Guido's agreement). Where a value is wrong, the
+correction is proposed below (8.3), to be applied, with its tests, after
+Guido's answer.
+
+### 8.1 What was checked, value by value
+
+| Value in `evidence.py` | Source checked (arXiv, page) | What the article says | Verdict |
+|---|---|---|---|
+| H I: dn/dz = 6.1 (1 + z)^2.47 above log N 13.64, 1.5 < z < 4 (`rate` 6.1 x 4^2.47 = 187 at z 3) | Kim, Carswell, Cristiani, D'Odorico & Giallongo 2002, MNRAS 335, 555 (astro-ph/0205237): abstract p. 1; Sect. 3.1, Table 3, p. 8 | dn/dz = 6.1 (1 + z)^(2.47 +- 0.18) for log N 13.64-17 (Table 3, the row of median log N 14.0); 1.5 < z < 4 | verified |
+| ... against gamma 2.19 of Kim, Cristiani & D'Odorico 2001 | Kim, Cristiani & D'Odorico 2001, A&A 373, 757 (astro-ph/0101005): Sect. 4.2, p. 8 | dn/dz = (9.06 +- 0.40) (1 + z)^(2.19 +- 0.27) for log N 13.64-16, z > 1.5 | not a conflict: the two fits agree at z 3 (187 and 189 per unit z), 6 per cent apart at z 4.07 (336 and 317) and 8 per cent at 4.5; Kim et al. 2002 extends the same data (the upper limit 17, more sightlines). Kept |
+| H I: beta 1.5 | Kim et al. 2002, abstract p. 1 ("beta ~ 1.5 for 1.5 < z < 4"); Kim et al. 2001, Sect. 4.1, Table 3, p. 7-8; Hu, Kim, Cowie, Songaila & Rauch 1995, AJ 110, 1526 (astro-ph/9507047), Sect. 3, p. 5 | Kim 2001: 1.54-1.57 for log N 12.5-16 at z ~ 2, 1.35-1.41 for 12.5-14 (not corrected for incompleteness); Hu 1995: 1.46 (95 per cent 1.37-1.51) for 2e12-3e14, corrected, z ~ 2.8 | verified |
+| H I: b a Gaussian of mean 28 and dispersion 10 km/s (cited through Rauch 1998) | Hu et al. 1995, Sect. 3, p. 5 (the simulations) and p. 7 (the result) | "a Gaussian with mean b = 28 km/s and sigma(b) = 10 km/s truncated below b = 20 km/s at all measured column densities" | verified on the primary source; the cutoff left out on purpose, as the module says |
+| H I: the extrapolation to z 4-5 of the benchmark | Kim et al. 2002, Sect. 3.1 and the caption of Fig. 8, p. 12 | the fit is over 1.5 < z < 4; the stronger lines (log N 14.5-17) evolve faster above z 2.5 (gamma 4.24 +- 0.88 there, against 1.55 +- 1.49 below) | stated: the H I of the forest at z 4-4.6 is an extrapolation of a fit that ends at z 4; the two fits above differ by 6-8 per cent there, the uncertainty of gamma (0.18) makes 15 per cent at z 4.5 |
+| CIV: about 10 components per unit z above log N 12.5 at z 2-3 ("5-10 systems per unit z, about two components each", D'Odorico et al. 2010) | D'Odorico, Calura, Cristiani & Viel 2010, MNRAS 401, 2715 (0910.2126): Sect. 2, p. 2, Table 1 p. 2-3; Songaila 2001, ApJ 561, L153 (astro-ph/0110123): Sect. 3, p. 3 and Table 1, p. 5; Boksenberg & Sargent 2015, ApJS 218, 7 (1410.3784): Sect. 5, p. 10, Tables 2-10, p. 54 on | D'Odorico 2010: 1023 components and 508 systems (log N 12-15) in the UVES sample (the 25 quasars of Table 1 without the note a, a path of Delta z = 18.3, summed from Table 1): 56 components and 28 systems per unit z above log N ~12 (incomplete below 12.6: 0.60 detected at 12.0, 0.82 at 12.3, Table 3 p. 3). Songaila 2001: f(N) normalized to log f = -12.4 at N = 1e13 per unit X (q0 = 0.5): 9.3 systems per unit z above log N 13 at z 2.5, 18-23 above 12.5 (with the slope 1.55-1.8 below 13); her Table 1 counts 15-18 systems per unit z (log N 12-15, incomplete below 13) at 2 < z < 3.5. Boksenberg & Sargent 2015: 1099 components in 201 systems; from their tables (parsed, 986 CIV components between the Ly-a emission and 3000 km/s from z_em of their nine quasars, a path of 8.16): 65 components per unit z above log N 12.5, 26 above 13 (their decomposition is finer: 5.5 components per system against 2.0 of D'Odorico 2010) | **wrong by a factor 2-6**: about 20 systems and 35-65 components per unit z above log N 12.5 at z 2-3.5, against 10. A correction is proposed (8.3) |
+| CIV: no evolution over 1.5 < z < 4 (gamma 0) | Boksenberg & Sargent 2015, Sect. 6.3, p. 11-12; D'Odorico et al. 2010, Sect. 3.2, p. 4 | B&S 2015: "consistent with no evolution in number density" for CIV and SiIV over 1.6 < z < 4.4; D'Odorico 2010: the weak lines (log N 12-13) consistent with no evolution, the strong ones (13-15) fewer at higher z | verified |
+| CIV: beta 1.8 (Songaila 2001; Ellison et al. 2000 find 1.44) | Songaila 2001, Fig. 1 caption and Sect. 3, p. 2-3; Ellison, Songaila, Schaye & Pettini 2000, AJ 120, 1175 (astro-ph/0005448), Sect. 4.1, p. 9; D'Odorico et al. 2010, Sect. 3.1, p. 3-4; Boksenberg & Sargent 2015, Sect. 6.8, p. 14-15 | every slope quoted is of *systems* (the components within 50 km/s summed), except one of B&S 2015: systems 1.8 +- 0.1 above log N 13 (Songaila), 1.44 +- 0.05 above 12.3 in one sightline (Ellison), 1.71-1.8 above 13 and 1.53-1.61 above 12.6 (D'Odorico), 1.68 +- 0.09 (B&S); *components* 2.36 +- 0.10 above the completeness limit (B&S 2015, p. 14). From the tables of B&S 2015, a maximum likelihood fit of the components: 1.78 +- 0.05 over log N 12.5-14 (563 components), 2.18 +- 0.12 over 13-14, 2.34 over 13-15: the slope of the components steepens with N | the value is right for the components of log N 12.5-14 (the weak lines the prior decides on), but not the source: Songaila's 1.8 is of systems above 1e13. Kept, the source corrected |
+| SiIV: a third of the CIV | Boksenberg & Sargent 2015, Tables 2-10; Songaila 2001, Table 1, p. 5 | B&S 2015 (where SiIV is covered): 109 SiIV components above log N 12.5 against 423 CIV, 0.26; 248 against 622 above 12.0, 0.40. Songaila 2001, systems per unit X, SiIV over CIV: 0.43, 0.31, 0.56, 0.57, 0.57 in the bins of 2.0-4.5 | verified: 0.26-0.57 (components and systems), a third in the middle. Kept (as a ratio to the CIV) |
+| SiIV and the other ions: b that of the CIV (`B_METAL`, median 10 km/s) | Boksenberg & Sargent 2015, Sect. 3, p. 6-8 and Tables 2-10 | b(C) is shared by CIV and CII by construction (linked); b(Si) follows from the thermal and turbulent decomposition (447 of the 484 SiIV components have b(Si) derived, in brackets, 37 fitted freely). From the tables: b(Si) / b(C) median 0.83 (quartiles 0.80-0.90); SiIV median b 7.0 km/s; the CII components (b(C)) median 7.4 km/s; the SiII components (b(Si)) median 5.5 km/s | partly: the SiIV and the low ions are narrower than the CIV, by 0.83 (SiIV) to about 0.55 (SiII); a correction is proposed (8.3) |
+| CIV: b a lognormal of median 10 km/s and dispersion 0.4 in ln b (Rauch et al. 1996: fewer than 8 per cent below 6 km/s above log N 12.5) | Rauch, Sargent, Womble & Barlow 1996, ApJ 467, L5 (astro-ph/9606041): abstract p. 2, p. 5; Boksenberg & Sargent 2015, Tables 2-10 | Rauch 1996: mean 9.3 +- 0.7, median 10.6 km/s; 15 per cent below 6 km/s, 8 per cent above log N 12.5; 81 per cent below 16 km/s (three quasars). B&S 2015 (nine quasars), CIV above log N 12.5: median 9.9 km/s, dispersion of ln b 0.53, 14 per cent below 6 km/s, 11 per cent above 20 | the median verified; the dispersion 0.4 matches Rauch (10 per cent below 6), B&S 2015 is broader (0.53). A correction to 0.5 is proposed (8.3) |
+| MgII: about 3 systems per unit z above W 0.02 A at z ~ 1 (Churchill et al. 1999, 1.74 for 0.02-0.3 A; Nestor et al. 2005, about 0.8 above 0.3 A) | Churchill, Rigby, Charlton & Vogt 1999, ApJS 120, 51 (astro-ph/9807131): abstract p. 1, "Redshift Number Density", p. 20; Nestor, Turnshek & Rao 2005, ApJ 628, 637 (astro-ph/0410493): abstract p. 1 | Churchill 1999: dN/dz = 1.74 +- 0.10 for 0.02 <= W < 0.3 A at <z> = 0.9, 2.65 +- 0.15 with the strong ones; Nestor 2005: dN/dz = N* exp(-W/W*), N* = 1.001 (1 + z)^0.226, W* = 0.443 (1 + z)^0.634 A, so 0.76 above 0.3 A at z 1 | verified (2.5-2.65 systems per unit z) |
+| MgII: about 5 components above log N 12 | Churchill, Vogt & Charlton 2003, AJ 125, 98 (astro-ph/0210196): Fig. 3 caption, p. 15 | 7.7 clouds per strong absorber (23 systems, W >= 0.3 A); the weak absorbers are mostly single clouds (Churchill et al. 1999) | of the right order: 0.76 x 7.7 + 1.74 x (1-2) = 8-9 clouds per unit z at all columns, about 5 above log N 12. Kept |
+| MgII: beta and b those of the CIV (1.8, median 10 km/s) | Churchill, Vogt & Charlton 2003: Sect. 4.3, eq. 3, p. 5; Sect. 4.4, p. 6 | the clouds of MgII: f(N) ~ N^-delta, delta = 1.59 +- 0.05 (FeII 1.69, MgI 2.02); median b 5.4 km/s (standard deviation 4.3; FeII 5.1, MgI 7.7), the true distribution likely peaked at 3-4 km/s | **wrong**: beta 1.6 and median b about 5 km/s. A correction is proposed (8.3) |
+| A species at a known system: 0.5 (a choice) | Boksenberg & Sargent 2015, Tables 2-10 (by system) | of the 201 systems, those with a CIV component above log N 12.5 and the ion covered: SiIV detected above log N 12 in 51 of 101 (0.50), CII in 25 of 77 (0.32), SiII in 16 of 37 (0.43), NV in 8 of 23 (0.35) | a choice, now with a measure: 0.3-0.5 for a system found by its CIV. Kept |
+| The free lines of the other metals: the incidence of the SiIV (a placeholder) | none | not looked for: a free line of NV, OVI, CII... has no incidence of its own here | still a placeholder; it matters for the density of the stop (5.3) only through the red side, where the CIV, SiIV and MgII dominate |
+
+How the tables of Boksenberg & Sargent 2015 were read: the text of the
+arXiv PDF (`pdftotext -layout`), each row of Tables 2-10 a component (z,
+b(C), b(Si), the columns of CIV, SiIV, CII, SiII, NV); 1079 of the 1099
+components parsed, all 201 systems; a column "..." (not covered) told apart
+from an upper limit. The path of the incidence from the z_em of the tables
+(the CIV between the Ly-a emission and 3000 km/s from z_em, the gaps of the
+coverage not subtracted, so the incidence is a lower limit). The script is
+not in the repository (it reads a PDF that is not ours); its numbers are
+those above.
+
+### 8.2 A fact of the blindness
+
+The incidence of the CIV is cited from D'Odorico et al. (2010), whose
+UVES sample is the sample of the real spectra of the benchmark (`ROADMAP.md`,
+phase 7, "Data and blindness": the 28 UVES quasars of that paper, 20 of them
+the blind test). A prior taken from the counts of the same spectra on which
+the test measures the agreement with the published CIV is circular (mildly:
+an aggregate, and the cost moves by 1.4 per factor 2 of the density). The
+proposal below takes the incidence from Songaila (2001) and Boksenberg &
+Sargent (2015), which observed other quasars with HIRES and ESI, and keeps
+D'Odorico et al. (2010) as a check only. The overlap is not nil: B1422+231
+is in all three, and Q2237-0607 of Boksenberg & Sargent is in the test
+(Q2237-0608); Songaila's list of 32 quasars was not checked object by object.
+
+### 8.3 The corrections proposed (for Guido)
+
+1. *The incidence of the CIV*: 10 -> 40 components per unit z above log N
+   12.5, no evolution over 1.5 < z < 4.4: about 20 systems (Songaila 2001,
+   its normalization and Table 1) times about 2 components per system (the
+   decomposition with the fewest components, D'Odorico et al. 2010, closer
+   to what the fits of Astrocook do than the 5.5 of Boksenberg & Sargent
+   2015, which give 65). The density of the components, not of the
+   systems, because the marginal density of a component at a given z is
+   that of the components, clustered or not (the prior of one component,
+   the case of the chance coincidences, is exact; a system of several
+   components is still penalized, as the module says). The SiIV stays a
+   third (13). Effect: -2 ln 4 = -2.8 in -2 ln Z per CIV component; the 16.6
+   that the incidence adds to two Ly-a against a CIV doublet in the
+   controlled pairs (7c.4d-quater) becomes about 19.4; the red side of the
+   order of magnitude of 5.3 costs about 18 per weak line instead of 20.
+2. *The b of the CIV*: the dispersion 0.4 -> 0.5 in ln b (14 per cent
+   below 6 km/s in Boksenberg & Sargent 2015, the larger sample; 8 per cent
+   in Rauch et al. 1996). A small effect.
+3. *The b of the other metals*: in place of one `B_METAL` for all, the
+   median scaled by species: SiIV 0.83 of the CIV (8 km/s), the low ions
+   (CII, SiII, OI, AlII, FeII, MgII, MgI) 6 km/s (CII 7.4, SiII 5.5 in
+   Boksenberg & Sargent 2015; MgII 5.4, FeII 5.1 in Churchill et al. 2003),
+   the high ions (NV, OVI) that of the CIV, the dispersion 0.5; the same in
+   `at_system`. This is what separates a CII of b 6 km/s from a Ly-a of the
+   same b (F174) a little more, in the right direction.
+4. *MgII*: beta 1.8 -> 1.6 (Churchill et al. 2003) and b median 6 km/s
+   (point 3); the incidence kept.
+5. *The sources in the module*: Hu et al. 1995 cited directly for the b of
+   the forest; the slope of the CIV cited as that of the components of
+   Boksenberg & Sargent 2015 (log N 12.5-14), Songaila's 1.8 as a slope of
+   systems; the extrapolation of the H I beyond z 4 stated.
+
+Kept as they are: the H I (incidence, slope, b), the evolution of the CIV,
+the slope of the CIV, the SiIV a third, the incidence of MgII, the 0.5 at a
+known system, the placeholder of the other metals.
+
+Where these sources meet those of the mocks (7a.1-bis, which must keep them
+apart or state the overlap): `astrocook/mocks/populations.py` today draws the
+forest from beta 1.5 and an incidence calibrated on the mean transmission
+of Faucher-Giguere et al. (2008), not from Kim et al.; the b of the forest
+a lognormal around 25 km/s, not Hu et al. The sources added here
+(Boksenberg & Sargent 2015, Songaila 2001 Table 1, Churchill et al. 2003)
+are new to the priors; if 7a.1-bis takes its column ratios or its b from
+Boksenberg & Sargent 2015, the overlap is that paper.

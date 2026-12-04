@@ -52,8 +52,12 @@ The populations (:data:`POPULATIONS`) come from the literature, never from
 the generator of the mocks (``astrocook.mocks.populations``): the mocks are
 built from similar literature, so they are an optimistic test of these
 priors; the twins and the development spectra are the real one. The values
-were collected in a session without access to arXiv (PR 7c.4d-quater): the
-numbers marked "to verify" are as quoted by later papers and reviews.
+were collected in a session without access to arXiv (PR 7c.4d-quater) and
+verified on the articles in PR 7e.1-bis (F182; ``design/whole_model.md``
+section 8, the sources with their pages): the H I, the evolution, slope and
+SiIV ratio of the CIV and the incidence of MgII hold; the incidence of the
+CIV (low by a factor 2-6), the b of the other metals and the slope and b of
+MgII do not, and their corrections are proposed there, not applied.
 
 Not part of the evidence: the clustering of the components of a system (a
 second CIV component next to a first is far more likely than the incidence
@@ -132,9 +136,10 @@ class Population:
         return math.log(slope) - slope * (logn - self.logn_ref), -slope, 0.0
 
 
-#: The b of the forest (Hu et al. 1995, AJ 110, 1526: at z ~ 3 a Gaussian of
-#: mean 28 km/s and dispersion 10 km/s above a cutoff of about 20 km/s, as
-#: summarized by Rauch 1998, ARA&A 36, 267). The cutoff is not applied: a
+#: The b of the forest (Hu et al. 1995, AJ 110, 1526, Sect. 3, arXiv
+#: astro-ph/9507047 p. 5 and 7: at z ~ 2.8 a Gaussian of mean 28 km/s and
+#: dispersion 10 km/s truncated below 20 km/s, verified in PR 7e.1-bis; also
+#: in the review of Rauch 1998, ARA&A 36, 267). The cutoff is not applied: a
 #: hard one makes every H I narrower than 20 km/s impossible, which the noise
 #: and the blends of a real fit do not allow (the narrow lines of the forest
 #: are mostly metals, which is what the prior should say, but not with
@@ -142,12 +147,16 @@ class Population:
 #: 1/10 of the density of the peak
 B_FOREST = DopplerPrior("gauss", 28.0, 10.0)
 #: The b of the metal components (Rauch, Sargent, Womble & Barlow 1996,
-#: ApJ 467, L5: CIV components with median total b of about 10 km/s, fewer
-#: than 8% below 6 km/s above log N 12.5; mean thermal b 7.2 km/s). A
-#: lognormal of median 10 km/s and dispersion 0.4 in ln b (10% below 6
-#: km/s). The same for the low ions (narrower in the damped systems: the
-#: prior is broad for them), to verify against Boksenberg & Sargent (2015,
-#: ApJS 218, 7) for the other ions
+#: ApJ 467, L5, arXiv astro-ph/9606041 p. 2 and 5: CIV components with a
+#: median b of 10.6 km/s, fewer than 8% below 6 km/s above log N 12.5; mean
+#: thermal b 7.2 km/s). A lognormal of median 10 km/s and dispersion 0.4 in
+#: ln b (10% below 6 km/s). Verified in PR 7e.1-bis: the CIV of Boksenberg &
+#: Sargent (2015, ApJS 218, 7, Tables 2-10) above log N 12.5 have a median of
+#: 9.9 km/s, but a dispersion of 0.53 (14% below 6 km/s); their SiIV are
+#: narrower (b(Si) 0.83 b(C), median 7 km/s), as are the low ions (CII 7.4,
+#: SiII 5.5 km/s there; MgII 5.4 km/s in Churchill, Vogt & Charlton 2003,
+#: AJ 125, 98). The same prior for every metal here; a dispersion of 0.5
+#: and medians by species are proposed (F182, ``design/whole_model.md`` 8.3)
 B_METAL = DopplerPrior("lognormal", 10.0, 0.4)
 #: The b of a line of unknown species: log-uniform over the bounds of b of
 #: the short fit
@@ -156,26 +165,39 @@ B_ANY = DopplerPrior("loguniform", 1.0, 100.0)
 #: The populations of the species, by the species of
 #: ``hypotheses_sweep.SWEEP_SPECIES`` (``"HI"`` the forest). Sources:
 #:
+#: The pages are those of the arXiv PDF; the detail, value by value, in
+#: ``design/whole_model.md`` section 8 (PR 7e.1-bis, F182).
+#:
 #: - H I: the incidence dn/dz = 6.1 (1 + z)^2.47 for 13.64 < log N < 17 at
 #:   1.5 < z < 4 (Kim, Carswell, Cristiani, D'Odorico & Giallongo 2002,
-#:   MNRAS 335, 555; to verify: as quoted with Kim, Cristiani & D'Odorico
-#:   2001, A&A 373, 757, who give gamma 2.19 for log N 13.64-16); the slope
-#:   of f(N), beta = 1.5 below log N 14 (Kim et al. 2001: 1.4-1.5; Hu et
-#:   al. 1995: 1.46); b :data:`B_FOREST`.
-#: - CIV: about 10 components per unit z above log N 12.5 at z 2-3 (the
-#:   order of the systems of D'Odorico, Calura, Cristiani & Viel 2010,
-#:   MNRAS 401, 2715, 5-10 per unit z, design section 3.4, with about two
-#:   components per system: 1023 components in 508 systems there), no
-#:   evolution over 1.5 < z < 4 at this precision; beta 1.8 (to verify:
-#:   Songaila 2001, ApJ 561, L153; Ellison et al. 2000 find 1.44); b
-#:   :data:`B_METAL`.
-#: - SiIV: a third of the CIV (to verify: the SiIV/CIV of the systems of
-#:   Boksenberg & Sargent 2015), the slope and b of the CIV.
-#: - MgII: about 3 systems per unit z above W 0.02 A at z ~ 1 (the weak
-#:   systems of Churchill, Rigby, Charlton & Vogt 1999, ApJS 120, 51, 1.74
-#:   per unit z for 0.02 < W < 0.3 A, and the strong ones of Nestor,
-#:   Turnshek & Rao 2005, ApJ 628, 637, about 0.8 above 0.3 A), about 5
-#:   components above log N 12; the slope and b of the CIV (to verify).
+#:   MNRAS 335, 555, Table 3, astro-ph/0205237 p. 8; verified: the fit of
+#:   Kim, Cristiani & D'Odorico 2001, A&A 373, 757, 9.06 (1 + z)^2.19 for
+#:   log N 13.64-16, p. 8, agrees within 1% at z 3 and 6% at z 4.07); at
+#:   z > 4 an extrapolation; the slope of f(N), beta = 1.5 (Kim et al. 2002,
+#:   abstract; Kim et al. 2001, Table 3: 1.35-1.57; Hu et al. 1995: 1.46);
+#:   b :data:`B_FOREST`.
+#: - CIV: about 10 components per unit z above log N 12.5 at z 2-3, no
+#:   evolution over 1.5 < z < 4 (verified: Boksenberg & Sargent 2015,
+#:   Sect. 6.3); beta 1.8 (verified for the components of log N 12.5-14:
+#:   1.78 from the tables of Boksenberg & Sargent 2015; the 1.8 of Songaila
+#:   2001, ApJ 561, L153, and the 1.44 of Ellison et al. 2000 are slopes of
+#:   systems); b :data:`B_METAL`. The incidence is low by a factor 2-6:
+#:   about 20 systems and 35-65 components per unit z above log N 12.5
+#:   (Songaila 2001, Table 1 and her normalization; Boksenberg & Sargent
+#:   2015, Tables 2-10; D'Odorico, Calura, Cristiani & Viel 2010, MNRAS 401,
+#:   2715, whose sample is that of the real spectra of the benchmark, a
+#:   check only); 40 is proposed (F182), not applied.
+#: - SiIV: a third of the CIV (verified: 0.26 of the CIV components above
+#:   log N 12.5 in Boksenberg & Sargent 2015, 0.31-0.57 of the systems in
+#:   Songaila 2001, Table 1), the slope and b of the CIV.
+#: - MgII: about 3 systems per unit z above W 0.02 A at z ~ 1 (verified: the
+#:   weak systems of Churchill, Rigby, Charlton & Vogt 1999, ApJS 120, 51,
+#:   1.74 per unit z for 0.02 < W < 0.3 A, and the strong ones of Nestor,
+#:   Turnshek & Rao 2005, ApJ 628, 637, 0.76 above 0.3 A at z 1), about 5
+#:   components above log N 12 (7.7 clouds per strong system, Churchill,
+#:   Vogt & Charlton 2003); the slope and b of the CIV, where the clouds of
+#:   MgII have beta 1.59 and a median b of 5.4 km/s (Churchill et al. 2003,
+#:   eq. 3 and Sect. 4.4): 1.6 and 6 km/s are proposed (F182), not applied.
 #: - The other metals (NV, OVI, AlIII, CII, CIII, SiII, SiIII, OI, AlII,
 #:   FeII, MgI and the ions of the damped systems): no incidence of their
 #:   own here, they enter only at the redshift of a known system (the
@@ -197,7 +219,9 @@ POPULATIONS: Dict[str, Population] = {
 }
 #: The probability that a known system has a species (the sweep): not from
 #: the literature, a choice of equal odds (present or not), the same for
-#: every species; the H I of a metal system is always there (1)
+#: every species; the H I of a metal system is always there (1). For a
+#: system found by its CIV (log N >= 12.5), Boksenberg & Sargent 2015 detect
+#: SiIV in 0.50, CII in 0.32, SiII in 0.43, NV in 0.35 (PR 7e.1-bis)
 P_AT_SYSTEM = 0.5
 #: The slope of the columns of a species at a known system, above
 #: :data:`LOGN_AT_SYSTEM` (that of the CIV)
