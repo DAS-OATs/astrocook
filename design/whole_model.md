@@ -719,6 +719,64 @@ tabu of section 2.1 extended to the lines added and removed in turn).
 7. *The paths that cycle* (10 of 120, on telluric residuals) need a rule
    of their own in 7e.1.
 
+*A physical reading of the difference* (an interpretation of the numbers
+above, not measured by them; written after a discussion with Guido, 4
+December 2026). Outside the forest and in it the two criteria answer two
+different questions, and a fixed cost of a line cannot serve both.
+
+- *What each criterion charges.* BIC charges every line k ln N, N the
+  pixels of the window: the same price for every line, set by how much of
+  the spectrum is looked at. SpIC_H charges a line by its own R_a (its
+  depth over the noise summed over its pixels), whatever else was looked
+  at.
+- *The red side is a problem of detection.* The absorption is rare: the
+  window is mostly continuum and noise, the true lines few and isolated.
+  Finding lines asks "is there a line here?" at each of about 600
+  independent resolution elements, and among 600 trials a few noise peaks
+  of 3-3.5 sigma are expected (the look-elsewhere effect). The ln N of BIC
+  acts as a trial factor; SpIC_H counts no trials, and the lines it keeps
+  beyond BIC are those peaks and the residuals of an imperfect telluric
+  template: a lenient criterion spends lines on the errors of the model,
+  which on real data (the shape of the continuum, the LSF) will be more
+  than in the mocks. The costly error here is the false positive: a
+  spurious line is a false candidate for steps 2-3.
+- *The forest is a problem of description.* At z 4 the absorption is
+  everywhere; that there is absorption is known, the question is how many
+  components describe it. A component of a blend explains little on its
+  own (its neighbours take part of its chi2) and all of them shape the
+  flux. And a weak diffuse absorption (the sum of the weak unresolved
+  lines) is degenerate with a lower continuum: a criterion that refuses
+  the weak lines moves their absorption into the continuum (BIC: -5.5 per
+  cent at S/N 30 and R 8900; at S/N 100 each weak line gains enough chi2
+  to pass). The costly error here is the false negative: a missing line
+  moves the continuum, and with it every later measure.
+- *The number of lines of the forest is not a physical observable.* Even
+  in the mocks, discrete by construction, a third of the true lines is
+  found: blends do not decompose uniquely. In real data the forest is a
+  continuous field of the density of the intergalactic medium, and Voigt
+  lines describe it, they do not count it. In the forest the robust output
+  is the transmitted flux with its continuum; outside it, the list of the
+  lines (the systems).
+- *What both criteria lack is the expected density of the lines.* In an
+  approximation of the evidence, the cost of a line is the Occam factor of
+  its parameters plus the log of the prior improbability of a line in its
+  resolution element, and that prior is physics, dN/dz: a few metal
+  systems per unit z on the red side (a line anywhere is improbable, a high
+  cost, as BIC), hundreds of H I lines per unit z in the forest at z 4 (a
+  line is almost certain, a low cost, as SpIC_H). Read so, BIC and SpIC_H
+  differ by an implicit prior on the density of the lines, and each works
+  where its implicit prior happens to resemble the right one.
+
+For 7e.1 this suggests one criterion rather than two joined by the kind of
+window: the cost of a line with a prior on the density of the lines that
+varies along the spectrum (high in the forest, low outside it, in between
+at its edges, in the Ly-b region and in the proximity zone), the same idea
+as the priors of the evidence of 7c.4d-quater (F182), which would also
+cover the cases that a stop by the kind of window leaves out (the sparse
+forest at low z, the Ly-b region, the DLAs). Not tried in 7e.0-bis; the
+density to be taken from the literature, not from the truth of the mocks
+(which would make the measure optimistic).
+
 What this does not say, beyond 1.7: the removal is greedy and local (a
 line and its neighbours, one removal per group per step); A and B were not
 run under BIC, so the ceiling under BIC is not measured; the windows are
