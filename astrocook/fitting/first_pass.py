@@ -1047,8 +1047,16 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     with np.errstate(divide="ignore", invalid="ignore"):
         flat = clean & (model_flux > (1.0 - S1_DEPTH) * cont)
     n1 = int(flat.sum())
-    r2_flat = ((st.y[flat] - model_flux[flat]) / st.dy[flat]) ** 2
-    s1 = float(np.sqrt(np.median(r2_flat) / CHI2_1_MEDIAN)) if n1 else None
+    r2 = ((st.y - model_flux) / st.dy) ** 2
+    # By core of the red windows, then the median of the cores: one window
+    # that does not fit (the peak of an emission line, where the
+    # unabsorbed pixels of a small spectrum crowd) does not drive it
+    per_core = []
+    for _lo, _hi, (c_lo, c_hi) in red:
+        m = flat & (st.v >= c_lo) & (st.v < c_hi)
+        if m.sum() >= MIN_PIXELS:
+            per_core.append(float(np.median(r2[m]) / CHI2_1_MEDIAN))
+    s1 = float(np.sqrt(np.median(per_core))) if per_core else None
     if error_scale is not None:
         used = float(error_scale)
     elif s1 is not None and abs(s1 - 1.0) > math.sqrt(2.0 / n1) + SCALE_MARGIN:
