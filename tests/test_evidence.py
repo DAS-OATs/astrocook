@@ -57,7 +57,7 @@ def test_laplace_is_exact_for_a_linear_gaussian_model():
     assert ev.criterion == pytest.approx(-2 * ev.ln_z)
 
 
-@pytest.mark.parametrize("prior", [E.B_FOREST, E.B_METAL, E.B_ANY])
+@pytest.mark.parametrize("prior", [E.B_FOREST, E.B_METAL, E.B_SIIV, E.B_LOW, E.B_ANY])
 @pytest.mark.parametrize("b", [3.0, 9.0, 30.0, 70.0])
 def test_the_priors_of_b_their_derivatives(prior, b):
     lp, d1, c = prior.terms(b)
@@ -68,7 +68,7 @@ def test_the_priors_of_b_their_derivatives(prior, b):
     assert c == pytest.approx(max(0.0, -num2), rel=1e-3, abs=1e-6)
 
 
-@pytest.mark.parametrize("prior", [E.B_FOREST, E.B_METAL, E.B_ANY])
+@pytest.mark.parametrize("prior", [E.B_FOREST, E.B_METAL, E.B_SIIV, E.B_LOW, E.B_ANY])
 def test_the_priors_of_b_are_normalized(prior):
     b = np.linspace(1.0, 100.0, 200001)
     dens = np.exp([prior.terms(x)[0] for x in b])
@@ -93,10 +93,47 @@ def test_the_species_of_a_series():
                                       "SiII")] == ["HI", "HI", "CIV", "OI", "CIII", "SiII"]
 
 
+def test_the_populations_verified_on_the_articles():
+    """The values of F182 (PR 7e.1-bis, ``design/whole_model.md`` section 8):
+    the CIV 40 components per unit z above log N 12.5, the SiIV a third,
+    MgII beta 1.6, the b of the metals with a dispersion of 0.5."""
+    civ, siv, mg2 = (E.POPULATIONS[s] for s in ("CIV", "SiIV", "MgII"))
+    assert (civ.rate, civ.logn_ref, civ.beta, civ.gamma) == (40.0, 12.5, 1.8, 0.0)
+    assert siv.rate == pytest.approx(civ.rate / 3.0) and siv.beta == civ.beta
+    assert (mg2.rate, mg2.beta) == (5.0, 1.6)
+    hi = E.POPULATIONS["HI"]
+    assert (hi.rate, hi.gamma, hi.logn_ref, hi.beta) == (6.1 * 4.0 ** 2.47, 2.47, 13.64, 1.5)
+    assert [(p.a, p.s) for p in (E.B_METAL, E.B_SIIV, E.B_LOW)] == [(10.0, 0.5), (8.0, 0.5),
+                                                                     (6.0, 0.5)]
+
+
+def test_the_prior_of_b_by_species():
+    assert E.doppler_prior("CIV") is E.B_METAL
+    assert E.doppler_prior("NV") is E.B_METAL and E.doppler_prior("SiIII") is E.B_METAL
+    assert E.doppler_prior("SiIV") is E.B_SIIV
+    for s in ("CII", "SiII", "OI", "AlII", "FeII", "MgII", "MgI"):
+        assert E.doppler_prior(s) is E.B_LOW
+    assert E.POPULATIONS["CIV"].b is E.B_METAL and E.POPULATIONS["SiIV"].b is E.B_SIIV
+    assert E.POPULATIONS["MgII"].b is E.B_LOW
+
+
+def test_a_free_line_without_a_population():
+    """The incidence and slope of the SiIV (a placeholder), its own b."""
+    p = E.free_line("CII", 2.5)
+    assert p.log_rate == pytest.approx(E.POPULATIONS["SiIV"].log_rate(2.5))
+    assert p.population.beta == E.POPULATIONS["SiIV"].beta
+    assert p.population.b is E.B_LOW and p.population.name == "CII"
+    assert E.free_line("NV", 2.5).population.b is E.B_METAL
+    assert E.free_line("CIV", 2.5).population is E.POPULATIONS["CIV"]
+
+
 def test_a_known_system_is_uniform_over_its_range():
     p = E.at_system("CII", (2.0, 2.001))
     assert p.log_rate == pytest.approx(math.log(E.P_AT_SYSTEM / 0.001))
     assert E.at_system("HI", (2.0, 2.001)).log_rate == pytest.approx(math.log(1000.0))
+    assert p.population.b is E.B_LOW
+    assert E.at_system("SiIV", (2.0, 2.001)).population.b is E.B_SIIV
+    assert E.at_system("HI", (2.0, 2.001)).population.b is E.B_FOREST
 
 
 # --- On a spectrum ----------------------------------------------------------
