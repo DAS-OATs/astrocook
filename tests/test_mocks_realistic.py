@@ -291,7 +291,6 @@ def test_combined_exposures():
     column = spec.get_column(TELLURIC_COLUMN).value
     mean = np.mean([normalized_flux(_truth(lam_min_nm=685.0, lam_max_nm=700.0,
                                            telluric=e))[1] for e in exps], axis=0)
-    np.testing.assert_allclose(column, mean ** 1.03)
     np.testing.assert_allclose(spec.get_column("mock_flux").value, mean)
     assert column.min() < 0.5
     pull = (spec.y.value - spec.get_column("mock_flux").value) / spec.dy.value
@@ -302,6 +301,18 @@ def test_combined_exposures():
     clear = mean > 0.995
     assert np.std(pull[clear]) == pytest.approx(1.0, abs=0.1)
     assert np.std(pull[mean < 0.8]) > 1.5
+    # The column is the transmission of the combination (F189): the flux
+    # (here the tellurics alone) is the column without its residual, within
+    # the noise, also on the telluric lines
+    effective = column ** (1 / 1.03)
+    pull = (spec.y.value - effective) / spec.dy.value
+    assert np.std(pull) == pytest.approx(1.0, abs=0.1)
+    assert np.std(pull[mean < 0.8]) == pytest.approx(1.0, abs=0.2)
+    # Within the transmissions of the exposures
+    t_e = np.array([normalized_flux(_truth(lam_min_nm=685.0, lam_max_nm=700.0,
+                                           telluric=e))[1] for e in exps])
+    assert np.all(effective >= t_e.min(axis=0) - 1e-12)
+    assert np.all(effective <= t_e.max(axis=0) + 1e-12)
     unclipped = generate(_truth(lam_min_nm=685.0, lam_max_nm=700.0, snr=40.0,
                                 telluric_exposures=TelluricExposures(exps, clip_sigma=None)))
     pull = (unclipped.y.value - mean) / unclipped.dy.value

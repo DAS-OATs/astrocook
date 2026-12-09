@@ -19,6 +19,40 @@ from astrocook.core.telluric import telluric_transmission
 
 logger = logging.getLogger(__name__)
 
+#: The telluric transmission below which a pixel is not used for the
+#: estimate of the continuum, but taken as absorbed (F188, Guido, 9 December
+#: 2026): there the flux divided by the transmission amplifies the error of
+#: the transmission. Measured on the mock ``telluric_column`` of the
+#: development set of 7a.1-ter (a column with an error of 3 per cent in
+#: optical depth on purpose), the continuum over the true one in the B band,
+#: the A band and the H2O band at the red end: 0.984, 0.999, 1.018 without a
+#: threshold, 0.985, 0.991, 1.010 with 0.5 (0.960, 0.858, 0.909 before
+#: F188). A first measure, on a column that was not the transmission of the
+#: combined flux (F189), had made the threshold look necessary (1.077 and
+#: 1.116 without it): it is kept for a real column less accurate in the
+#: cores of the deep lines than that of the mocks
+TELLURIC_MIN_TRANSMISSION = 0.5
+
+
+def flux_without_tellurics(data):
+    """The flux and its error of a ``SpectrumData`` divided by the telluric
+    transmission, and the pixels too deep to be used (below
+    TELLURIC_MIN_TRANSMISSION, or not finite); the flux as it is and None
+    without the column ``telluric`` or when the flux is already corrected
+    (``telluric_transmission``). The estimate of the continuum works on
+    these, so that ``cont`` is the intrinsic continuum and
+    ``Spectrum.norm``, ``cont`` times the transmission, counts the
+    tellurics once (F188)."""
+    y, dy = data.y.values, data.dy.values
+    trans = telluric_transmission(data)
+    if trans is None:
+        return y, dy, None
+    trans = np.asarray(trans, dtype=float)
+    deep = ~np.isfinite(trans) | (trans < TELLURIC_MIN_TRANSMISSION)
+    # The deep pixels divided by the threshold: bounded, and absorbed
+    div = np.where(deep, TELLURIC_MIN_TRANSMISSION, trans)
+    return y / div, dy / div, deep
+
 
 class ContinuumMixin(HostBase):
     """Estimate of the continuum: absorbed regions, interpolated or
@@ -46,23 +80,30 @@ class ContinuumMixin(HostBase):
         template : bool
             Use PCA template (Not Implemented).
 
+        With a column ``telluric`` (and the flux not corrected) the flux and
+        its error are divided by the transmission, and the pixels below
+        TELLURIC_MIN_TRANSMISSION are absorbed (F188).
+
         Returns
         -------
         Spectrum
             A new instance with the ``abs_mask`` column added/updated.
         """
+        y, dy, deep = flux_without_tellurics(self._data)
         # Call Pure Function
         mask = find_absorbed_regions(
             x=self._data.x.quantity,
-            y=self._data.y.values,
-            dy=self._data.dy.values,
+            y=y,
+            dy=dy,
             z_em=self._data.z_em,
             smooth_len_lya=smooth_len_lya,
             smooth_len_out=smooth_len_out,
             kappa=kappa,
             template=template
         )
-        
+        if deep is not None:
+            mask = np.asarray(mask, dtype=bool) | deep
+
         # State Update
         new_aux_cols = deepcopy(self._data.aux_cols)
         new_aux_cols['abs_mask'] = DataColumn(
@@ -80,6 +121,10 @@ class ContinuumMixin(HostBase):
         Fit a continuum to the unabsorbed regions.
 
         Orchestrates: Interpolate -> Auto-Fudge -> Smooth -> Renormalize Model.
+        With a column ``telluric`` (and the flux not corrected) the continuum
+        is fitted to the flux divided by the transmission, the pixels below
+        TELLURIC_MIN_TRANSMISSION excluded: ``cont`` is the intrinsic
+        continuum (F188).
 
         Parameters
         ----------
@@ -122,7 +167,12 @@ class ContinuumMixin(HostBase):
         # column or when the flux is already corrected)
         telluric_vals = telluric_transmission(self._data)
 
-        y_fit = self._data.y.values.copy()
+        # The continuum is fitted to the flux divided by the transmission,
+        # the deep pixels of the bands excluded (F188)
+        y_div, _, deep = flux_without_tellurics(self._data)
+        if deep is not None:
+            mask_abs = mask_abs | deep
+        y_fit = np.array(y_div, dtype=float)
         y_interp = None
         
         # --- NEW: Apply QSO Template Normalization ---

@@ -22,6 +22,8 @@ This recipe requires **Emission Redshift ($z_{em}$)** to be defined. If missing,
 
 Astrocook will generate a new continuum curve (black dashed line). If you have a `model` (absorption lines) already defined, it will automatically re-normalize it to match the new continuum.
 
+If the spectrum has a telluric transmission (the column `telluric`, see [The telluric transmission](#getting-started-telluric)) and its flux is not already corrected, the continuum is estimated on the flux divided by the transmission, and the pixels where the transmission is below 0.5 are taken as absorbed, the continuum interpolated across them: `cont` is the continuum of the quasar, and the normalization of the fits, `cont × telluric`, counts the tellurics once.
+
 :::{tip}
 You can use the **Data Inspector** (Right-click on the plot) to examine the exact continuum values (`cont`) and residuals at any pixel. See [The Data Inspector](#data-inspector).
 :::

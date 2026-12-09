@@ -232,9 +232,14 @@ class TelluricExposures:
     mean, without noise).
 
     With ``column`` the spectrum has the column ``telluric`` (phase 7-ter):
-    the weighted mean of the transmissions of the exposures, convolved,
-    raised to the power 1 + ``column_residual`` (a correction that is
-    not perfect: its optical depth off by that fraction).
+    the transmission of the combination, the transmissions of the
+    exposures, convolved, averaged pixel by pixel with the weights and the
+    clipping of the flux (as a fit of the tellurics to the combined
+    spectrum would give it; F189: before, their mean with the nominal
+    weights, which the combination is not on the telluric lines), raised to
+    the power 1 + ``column_residual`` (a correction that is not perfect:
+    its optical depth off by that fraction). The truth map and the column
+    ``mock_flux`` keep the mean with the nominal weights.
     """
     exposures: Tuple[TelluricModel, ...]
     weights: Optional[Tuple[float, ...]] = None
