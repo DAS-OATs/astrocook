@@ -194,6 +194,8 @@ PROXIMITY_FLOOR = 0.3
 SIGMA_Z_EM_KMS = 500.0
 #: The pixels where the model is within this of the continuum give s_1
 S1_DEPTH = 0.01
+#: The median of chi2 with one degree of freedom (s_1 from the median)
+CHI2_1_MEDIAN = 0.454936
 #: s_1 is used when it differs from 1 by more than sqrt(2 / N) + this
 SCALE_MARGIN = 0.05
 
@@ -980,11 +982,14 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       dy: np.ndarray, resol, z_em: float, rule: str = "density",
                       telluric: Optional[np.ndarray] = None,
                       density: Optional[LineDensity] = None,
-                      error_scale: Optional[float] = None) -> FirstPassResult:
+                      error_scale: Optional[float] = None,
+                      polish: bool = True) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
-    (None: s_1 decides, section 4.2). Returns a :class:`FirstPassResult`."""
+    (None: s_1 decides, section 4.2). ``polish`` refits the whole spline
+    with the lines fixed after the red side and after the forest
+    (:func:`_polish`). Returns a :class:`FirstPassResult`."""
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1014,13 +1019,16 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         return out
 
     records = run(red, "red", rule)
-    # s_1 on the red side (section 4.2)
+    model_flux = _polish(st) if polish else _model_flux(st)
+    # s_1 on the red side (section 4.2): robust, from the median of the
+    # squared residuals (a window of the model that does not fit, the peak
+    # of an emission line, would otherwise drive the mean)
     cont = st.spline()
-    model_flux = _model_flux(st)
     with np.errstate(divide="ignore", invalid="ignore"):
         flat = clean & (model_flux > (1.0 - S1_DEPTH) * cont)
     n1 = int(flat.sum())
-    s1 = float(np.sqrt(np.mean(((st.y[flat] - model_flux[flat]) / st.dy[flat]) ** 2))) if n1 else None
+    r2_flat = ((st.y[flat] - model_flux[flat]) / st.dy[flat]) ** 2
+    s1 = float(np.sqrt(np.median(r2_flat) / CHI2_1_MEDIAN)) if n1 else None
     if error_scale is not None:
         used = float(error_scale)
     elif s1 is not None and abs(s1 - 1.0) > math.sqrt(2.0 / n1) + SCALE_MARGIN:
@@ -1032,12 +1040,14 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         # The red side again with the scaled errors, from its own solution
         st.scale = used
         records = run(red, "red", rule)
+        if polish:
+            _polish(st)
         rerun = True
     records += run(blue, "forest", rule)
     # The final model, and the chi2 of each core with it (the chi2 of a
     # window at its own stop holds the lines of its overlap that the next
     # window adds)
-    model_flux = _model_flux(st)
+    model_flux = _polish(st) if polish else _model_flux(st)
     r2 = ((st.y - model_flux) / (st.dy * st.scale)) ** 2
     for rec in records:
         lo, hi = rec["core"]
@@ -1080,6 +1090,37 @@ def _tiling(v: np.ndarray, z_em: float, x0: float):
         blue.append((lo - half, hi + half, (lo, hi)))
         k += 1
     return red, blue
+
+
+def _polish(st: _State) -> np.ndarray:
+    """The whole spline refitted with the lines fixed (a linear least
+    squares: the model is C times F, F = T LSF @ exp(-tau) fixed), with the
+    smoothing of the starting continuum for the intervals without pixels.
+    A window frees the coefficients with their peak inside it, but their
+    support (four knot intervals, 16000 km/s in the forest) reaches the
+    cores of the windows already done, which the window does not see: in the
+    first runs of the prototype the cores of the forest ended with a chi2 /
+    N of 4-20 under the final model while each window had stopped at 0.5
+    (section 9). Returns the model on the pixels."""
+    sp = st.spline
+    model = _model_flux(st)
+    cont = sp()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f = np.where(cont > 0, model / cont, np.nan)
+    good = np.isfinite(f) & np.isfinite(st.y) & np.isfinite(st.dy)
+    w = np.where(good, (f / (st.dy * st.scale)) ** 2, 0.0)
+    a = (sp.basis.T @ sparse.diags(w) @ sp.basis).toarray()
+    diag = np.diag(a)
+    if not np.any(diag > 0):
+        return model
+    d2 = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(sp.n - 2, 1), sp.n))
+    a = a + 1e-4 * float(np.median(diag[diag > 0])) * (d2.T @ d2).toarray()
+    rhs = sp.basis.T @ np.where(good, f * st.y / (st.dy * st.scale) ** 2, 0.0)
+    try:
+        sp.c = np.linalg.solve(a, rhs)
+    except np.linalg.LinAlgError:
+        return model
+    return np.where(np.isfinite(f), sp() * f, np.nan)
 
 
 def _model_flux(st: _State) -> np.ndarray:
