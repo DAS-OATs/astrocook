@@ -26,18 +26,18 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../static/css/custom.css?v=e8a3a7b7" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../static/documentation_options.js?v=3ce10a4d"></script>
     <script src="../static/doctools.js?v=fd6eb6e6"></script>
@@ -45,7 +45,7 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/astrocook.fitting.evidence';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -633,8 +633,12 @@ the profile of the anchor (uniform in z there).</p>
 the generator of the mocks (<code class="docutils literal notranslate"><span class="pre">astrocook.mocks.populations</span></code>): the mocks are
 built from similar literature, so they are an optimistic test of these
 priors; the twins and the development spectra are the real one. The values
-were collected in a session without access to arXiv (PR 7c.4d-quater): the
-numbers marked “to verify” are as quoted by later papers and reviews.</p>
+were collected in a session without access to arXiv (PR 7c.4d-quater) and
+verified on the articles in PR 7e.1-bis (F182; <code class="docutils literal notranslate"><span class="pre">design/whole_model.md</span></code>
+section 8, the sources with their pages): the H I, the evolution, slope and
+SiIV ratio of the CIV and the incidence of MgII hold; the incidence of the
+CIV (low by a factor 2-6), the b of the other metals and the slope and b of
+MgII do not, and their corrections are proposed there, not applied.</p>
 <p>Not part of the evidence: the clustering of the components of a system (a
 second CIV component next to a first is far more likely than the incidence
 says: the evidence penalizes a system of many components), the bounds of the
@@ -753,31 +757,31 @@ density distribution f(N) ~ N^-beta (None: log N uniform over
 <dl class="py data">
 <dt class="sig sig-object py" id="astrocook.fitting.evidence.B_FOREST">
 <span class="sig-prename descclassname"><span class="pre">astrocook.fitting.evidence.</span></span><span class="sig-name descname"><span class="pre">B_FOREST</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">DopplerPrior(kind='gauss',</span> <span class="pre">a=28.0,</span> <span class="pre">s=10.0)</span></span><a class="headerlink" href="#astrocook.fitting.evidence.B_FOREST" title="Link to this definition">#</a></dt>
-<dd><p>at z ~ 3 a Gaussian of
-mean 28 km/s and dispersion 10 km/s above a cutoff of about 20 km/s, as
-summarized by Rauch 1998, ARA&amp;A 36, 267). The cutoff is not applied: a
+<dd><p>The b of the forest (Hu et al. 1995, AJ 110, 1526, Sect. 3, arXiv
+astro-ph/9507047 p. 5 and 7: at z ~ 2.8 a Gaussian of mean 28 km/s and
+dispersion 10 km/s truncated below 20 km/s, verified in PR 7e.1-bis; also
+in the review of Rauch 1998, ARA&amp;A 36, 267). The cutoff is not applied: a
 hard one makes every H I narrower than 20 km/s impossible, which the noise
 and the blends of a real fit do not allow (the narrow lines of the forest
 are mostly metals, which is what the prior should say, but not with
 certainty); the Gaussian continued below it gives a line of 6 km/s about
 1/10 of the density of the peak</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The b of the forest (Hu et al. 1995, AJ 110, 1526</p>
-</dd>
-</dl>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="astrocook.fitting.evidence.B_METAL">
 <span class="sig-prename descclassname"><span class="pre">astrocook.fitting.evidence.</span></span><span class="sig-name descname"><span class="pre">B_METAL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">DopplerPrior(kind='lognormal',</span> <span class="pre">a=10.0,</span> <span class="pre">s=0.4)</span></span><a class="headerlink" href="#astrocook.fitting.evidence.B_METAL" title="Link to this definition">#</a></dt>
 <dd><p>The b of the metal components (Rauch, Sargent, Womble &amp; Barlow 1996,
-ApJ 467, L5: CIV components with median total b of about 10 km/s, fewer
-than 8% below 6 km/s above log N 12.5; mean thermal b 7.2 km/s). A
-lognormal of median 10 km/s and dispersion 0.4 in ln b (10% below 6
-km/s). The same for the low ions (narrower in the damped systems: the
-prior is broad for them), to verify against Boksenberg &amp; Sargent (2015,
-ApJS 218, 7) for the other ions</p>
+ApJ 467, L5, arXiv astro-ph/9606041 p. 2 and 5: CIV components with a
+median b of 10.6 km/s, fewer than 8% below 6 km/s above log N 12.5; mean
+thermal b 7.2 km/s). A lognormal of median 10 km/s and dispersion 0.4 in
+ln b (10% below 6 km/s). Verified in PR 7e.1-bis: the CIV of Boksenberg &amp;
+Sargent (2015, ApJS 218, 7, Tables 2-10) above log N 12.5 have a median of
+9.9 km/s, but a dispersion of 0.53 (14% below 6 km/s); their SiIV are
+narrower (b(Si) 0.83 b(C), median 7 km/s), as are the low ions (CII 7.4,
+SiII 5.5 km/s there; MgII 5.4 km/s in Churchill, Vogt &amp; Charlton 2003,
+AJ 125, 98). The same prior for every metal here; a dispersion of 0.5
+and medians by species are proposed (F182, <code class="docutils literal notranslate"><span class="pre">design/whole_model.md</span></code> 8.3)</p>
 </dd></dl>
 
 <dl class="py data">
@@ -797,27 +801,39 @@ the short fit</p>
 <span class="sig-prename descclassname"><span class="pre">astrocook.fitting.evidence.</span></span><span class="sig-name descname"><span class="pre">POPULATIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#astrocook.fitting.evidence.Population" title="astrocook.fitting.evidence.Population"><span class="pre">Population</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'CIV':</span> <span class="pre">Population(name='CIV',</span> <span class="pre">rate=10.0,</span> <span class="pre">z_ref=2.5,</span> <span class="pre">gamma=0.0,</span> <span class="pre">logn_ref=12.5,</span> <span class="pre">beta=1.8,</span> <span class="pre">b=DopplerPrior(kind='lognormal',</span> <span class="pre">a=10.0,</span> <span class="pre">s=0.4),</span> <span class="pre">source=&quot;D'Odorico</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">2010;</span> <span class="pre">Songaila</span> <span class="pre">2001;</span> <span class="pre">Rauch</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">1996&quot;,</span> <span class="pre">logn_range=(11.0,</span> <span class="pre">15.0)),</span> <span class="pre">'HI':</span> <span class="pre">Population(name='HI',</span> <span class="pre">rate=187.24835609229166,</span> <span class="pre">z_ref=3.0,</span> <span class="pre">gamma=2.47,</span> <span class="pre">logn_ref=13.64,</span> <span class="pre">beta=1.5,</span> <span class="pre">b=DopplerPrior(kind='gauss',</span> <span class="pre">a=28.0,</span> <span class="pre">s=10.0),</span> <span class="pre">source='Kim</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">2002;</span> <span class="pre">Kim</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">2001;</span> <span class="pre">Hu</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">1995',</span> <span class="pre">logn_range=(11.0,</span> <span class="pre">15.0)),</span> <span class="pre">'MgII':</span> <span class="pre">Population(name='MgII',</span> <span class="pre">rate=5.0,</span> <span class="pre">z_ref=1.0,</span> <span class="pre">gamma=0.0,</span> <span class="pre">logn_ref=12.0,</span> <span class="pre">beta=1.8,</span> <span class="pre">b=DopplerPrior(kind='lognormal',</span> <span class="pre">a=10.0,</span> <span class="pre">s=0.4),</span> <span class="pre">source='Churchill</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">1999;</span> <span class="pre">Nestor</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">2005;</span> <span class="pre">Rauch</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">1996',</span> <span class="pre">logn_range=(11.0,</span> <span class="pre">15.0)),</span> <span class="pre">'SiIV':</span> <span class="pre">Population(name='SiIV',</span> <span class="pre">rate=3.0,</span> <span class="pre">z_ref=2.5,</span> <span class="pre">gamma=0.0,</span> <span class="pre">logn_ref=12.5,</span> <span class="pre">beta=1.8,</span> <span class="pre">b=DopplerPrior(kind='lognormal',</span> <span class="pre">a=10.0,</span> <span class="pre">s=0.4),</span> <span class="pre">source='a</span> <span class="pre">third</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">CIV;</span> <span class="pre">Rauch</span> <span class="pre">et</span> <span class="pre">al.</span> <span class="pre">1996',</span> <span class="pre">logn_range=(11.0,</span> <span class="pre">15.0))}</span></span><a class="headerlink" href="#astrocook.fitting.evidence.POPULATIONS" title="Link to this definition">#</a></dt>
 <dd><p>The populations of the species, by the species of
 <code class="docutils literal notranslate"><span class="pre">hypotheses_sweep.SWEEP_SPECIES</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;HI&quot;</span></code> the forest). Sources:</p>
+<p>The pages are those of the arXiv PDF; the detail, value by value, in
+<code class="docutils literal notranslate"><span class="pre">design/whole_model.md</span></code> section 8 (PR 7e.1-bis, F182).</p>
 <ul class="simple">
 <li><p>H I: the incidence dn/dz = 6.1 (1 + z)^2.47 for 13.64 &lt; log N &lt; 17 at
 1.5 &lt; z &lt; 4 (Kim, Carswell, Cristiani, D’Odorico &amp; Giallongo 2002,
-MNRAS 335, 555; to verify: as quoted with Kim, Cristiani &amp; D’Odorico
-2001, A&amp;A 373, 757, who give gamma 2.19 for log N 13.64-16); the slope
-of f(N), beta = 1.5 below log N 14 (Kim et al. 2001: 1.4-1.5; Hu et
-al. 1995: 1.46); b <a class="reference internal" href="#astrocook.fitting.evidence.B_FOREST" title="astrocook.fitting.evidence.B_FOREST"><code class="xref py py-data docutils literal notranslate"><span class="pre">B_FOREST</span></code></a>.</p></li>
-<li><p>CIV: about 10 components per unit z above log N 12.5 at z 2-3 (the
-order of the systems of D’Odorico, Calura, Cristiani &amp; Viel 2010,
-MNRAS 401, 2715, 5-10 per unit z, design section 3.4, with about two
-components per system: 1023 components in 508 systems there), no
-evolution over 1.5 &lt; z &lt; 4 at this precision; beta 1.8 (to verify:
-Songaila 2001, ApJ 561, L153; Ellison et al. 2000 find 1.44); b
-<a class="reference internal" href="#astrocook.fitting.evidence.B_METAL" title="astrocook.fitting.evidence.B_METAL"><code class="xref py py-data docutils literal notranslate"><span class="pre">B_METAL</span></code></a>.</p></li>
-<li><p>SiIV: a third of the CIV (to verify: the SiIV/CIV of the systems of
-Boksenberg &amp; Sargent 2015), the slope and b of the CIV.</p></li>
-<li><p>MgII: about 3 systems per unit z above W 0.02 A at z ~ 1 (the weak
-systems of Churchill, Rigby, Charlton &amp; Vogt 1999, ApJS 120, 51, 1.74
-per unit z for 0.02 &lt; W &lt; 0.3 A, and the strong ones of Nestor,
-Turnshek &amp; Rao 2005, ApJ 628, 637, about 0.8 above 0.3 A), about 5
-components above log N 12; the slope and b of the CIV (to verify).</p></li>
+MNRAS 335, 555, Table 3, astro-ph/0205237 p. 8; verified: the fit of
+Kim, Cristiani &amp; D’Odorico 2001, A&amp;A 373, 757, 9.06 (1 + z)^2.19 for
+log N 13.64-16, p. 8, agrees within 1% at z 3 and 6% at z 4.07); at
+z &gt; 4 an extrapolation; the slope of f(N), beta = 1.5 (Kim et al. 2002,
+abstract; Kim et al. 2001, Table 3: 1.35-1.57; Hu et al. 1995: 1.46);
+b <a class="reference internal" href="#astrocook.fitting.evidence.B_FOREST" title="astrocook.fitting.evidence.B_FOREST"><code class="xref py py-data docutils literal notranslate"><span class="pre">B_FOREST</span></code></a>.</p></li>
+<li><p>CIV: about 10 components per unit z above log N 12.5 at z 2-3, no
+evolution over 1.5 &lt; z &lt; 4 (verified: Boksenberg &amp; Sargent 2015,
+Sect. 6.3); beta 1.8 (verified for the components of log N 12.5-14:
+1.78 from the tables of Boksenberg &amp; Sargent 2015; the 1.8 of Songaila
+2001, ApJ 561, L153, and the 1.44 of Ellison et al. 2000 are slopes of
+systems); b <a class="reference internal" href="#astrocook.fitting.evidence.B_METAL" title="astrocook.fitting.evidence.B_METAL"><code class="xref py py-data docutils literal notranslate"><span class="pre">B_METAL</span></code></a>. The incidence is low by a factor 2-6:
+about 20 systems and 35-65 components per unit z above log N 12.5
+(Songaila 2001, Table 1 and her normalization; Boksenberg &amp; Sargent
+2015, Tables 2-10; D’Odorico, Calura, Cristiani &amp; Viel 2010, MNRAS 401,
+2715, whose sample is that of the real spectra of the benchmark, a
+check only); 40 is proposed (F182), not applied.</p></li>
+<li><p>SiIV: a third of the CIV (verified: 0.26 of the CIV components above
+log N 12.5 in Boksenberg &amp; Sargent 2015, 0.31-0.57 of the systems in
+Songaila 2001, Table 1), the slope and b of the CIV.</p></li>
+<li><p>MgII: about 3 systems per unit z above W 0.02 A at z ~ 1 (verified: the
+weak systems of Churchill, Rigby, Charlton &amp; Vogt 1999, ApJS 120, 51,
+1.74 per unit z for 0.02 &lt; W &lt; 0.3 A, and the strong ones of Nestor,
+Turnshek &amp; Rao 2005, ApJ 628, 637, 0.76 above 0.3 A at z 1), about 5
+components above log N 12 (7.7 clouds per strong system, Churchill,
+Vogt &amp; Charlton 2003); the slope and b of the CIV, where the clouds of
+MgII have beta 1.59 and a median b of 5.4 km/s (Churchill et al. 2003,
+eq. 3 and Sect. 4.4): 1.6 and 6 km/s are proposed (F182), not applied.</p></li>
 <li><p>The other metals (NV, OVI, AlIII, CII, CIII, SiII, SiIII, OI, AlII,
 FeII, MgI and the ions of the damped systems): no incidence of their
 own here, they enter only at the redshift of a known system (the
@@ -835,7 +851,9 @@ their zone, <a class="reference internal" href="#astrocook.fitting.evidence.unid
 <span class="sig-prename descclassname"><span class="pre">astrocook.fitting.evidence.</span></span><span class="sig-name descname"><span class="pre">P_AT_SYSTEM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#astrocook.fitting.evidence.P_AT_SYSTEM" title="Link to this definition">#</a></dt>
 <dd><p>not from
 the literature, a choice of equal odds (present or not), the same for
-every species; the H I of a metal system is always there (1)</p>
+every species; the H I of a metal system is always there (1). For a
+system found by its CIV (log N &gt;= 12.5), Boksenberg &amp; Sargent 2015 detect
+SiIV in 0.50, CII in 0.32, SiII in 0.43, NV in 0.35 (PR 7e.1-bis)</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The probability that a known system has a species (the sweep)</p>
@@ -1153,8 +1171,8 @@ direction 2). <code class="docutils literal notranslate"><span class="pre">cover
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1187,7 +1205,7 @@ direction 2). <code class="docutils literal notranslate"><span class="pre">cover
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
