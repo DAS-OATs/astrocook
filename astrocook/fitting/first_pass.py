@@ -1,0 +1,1131 @@
+"""Step 1 of the holistic flow, the first pass: a prototype (phase 7, PR
+7e.2; ``design/whole_model.md``, sections 4.1-4.3, 5.2, 5.3, 9).
+
+The continuum, the free lines and the telluric residuals are fitted
+together, window by window, until the model explains the spectrum; the
+stop of each window is decided by one of two rules, each on its own path
+(``rule``):
+
+- ``"density"``: the Laplace evidence of the lines with a Poisson prior on
+  their density (section 5.3): the cost of a line is -2 ln of the expected
+  number of lines within its posterior volume, the density from the
+  incidences of the populations of :mod:`astrocook.fitting.evidence` at the
+  position of the line (each species that can be there at its own z, the
+  column converted to that of the Ly-a the free line is fitted as);
+- ``"fallback"``: BIC outside the forest (3 ln N per line, N the pixels of
+  the window) and SpIC_H in it (the cost of a line from its own R_a), the
+  stop by the kind of window measured in 7e.0-bis (section 2).
+
+A prototype, not a recipe: nothing of the package calls it, and no number
+of the existing pipelines changes (the recipe ``absorbers.first_pass`` is
+in the chain of 7e.5, section 5.7). It runs on the arrays of a spectrum
+(:func:`first_pass_arrays`) or on a :class:`~astrocook.core.spectrum.Spectrum`
+(:func:`first_pass`).
+
+*The model* (section 4.1), on the pixels of a window::
+
+    M = C(v) * LSF @ [T exp(-sum_lines tau_line)]
+
+with C one cubic B-spline in velocity over the whole spectrum
+(:class:`GlobalSpline`: knots every 2000 km/s on the red side, 4000 km/s in
+the forest, 1000 km/s within ``EMISSION_HALF_KMS`` of an emission line),
+whose coefficients with their peak inside the window are free and the
+others frozen (the continuum is continuous across the windows by
+construction); T the column ``telluric`` when the spectrum has one (layer 1
+of 4.7; the template model and the nuisance components are 7e.3), fixed;
+each line a Ly-a at its own z (z, log N, b free; the species assigned
+later). The LSF is the exact one of #526 (:class:`PixelLSF`), with the
+resolution of each pixel. Not in it (stated in section 9): the zero level Z
+(with the DLAs, 7e.4), the prior on the shape of the continuum of the
+forest (decision 2: only if R 8900 needs it).
+
+*The windows* (section 5.2): 8000 km/s on the red side, 6000 km/s in the
+forest and below it, with an overlap of 2000 km/s; the red side first,
+from the Ly-a emission redward, then the forest from the Ly-a emission
+blueward; a line belongs to the window whose core (the window less half
+the overlap at each side) holds its centre and is tested there; the lines
+of the overlap are free in both windows, and each window starts from the
+solution of the previous one.
+
+*The moves*, at each step of a window: a fit of everything; every line of
+the core tested for its removal (taken out, its neighbours refitted on the
+pixels they reach, the rest fixed; kept out if the criterion improves; the
+most favourable first, none whose neighbours a kept removal moved); a fit
+again; then lines added at the peaks of absorption of the residuals above
+``ADD_SIGMA`` (one per step on the red side, up to five in the forest) and
+the line that absorbs most at a peak of excess above ``SPLIT_SIGMA`` split
+in two; no line where the model is below ``BLACK`` of the continuum; a line
+whose column falls to its lower bound dropped.
+
+*The cycle rule* (decision 9): (1) a line on a telluric pixel (1 - T >
+``TELLURIC_DEPTH``) costs ``TIE`` more (the nuisance components that would
+take the residual first are 7e.3: this is their stand-in); (2) a position
+(two instrumental FWHM) where a line has been removed is closed to new
+lines for the rest of the path; (3) the path ends when its criterion has
+improved by less than ``TIE`` over the last ``PATIENCE`` steps; the cap of
+``MAX_STEPS`` stays as a guard, reported (``cap_reached``). The window is
+read at the minimum of its criterion along the path.
+
+*The errors* (section 4.2, decision 5): s_0 from the differences of
+adjacent pixels on the red side before step 1 (and at lags 2 and 3, the
+correlation of the pixels), reported; s_1 after the red side from the
+chi2 / N of the pixels where the model is within 1 per cent of the
+continuum. If s_1 differs from 1 by more than sqrt(2 / N) + 0.05, the red
+side is run again and the forest is run with dy * s_1 (``error_scale``);
+the data are not changed.
+"""
+import dataclasses
+import math
+import time
+from typing import Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+from scipy import sparse
+from scipy.interpolate import BSpline
+from scipy.ndimage import maximum_filter1d
+from scipy.optimize import least_squares
+from scipy.special import ndtr
+
+from astrocook.core.atomic_data import ATOM_DATA
+from astrocook.core.line_detection import matched_filter_detection
+from astrocook.fitting import evidence as ev
+from astrocook.fitting.lsf import C_KMS, PixelLSF
+from astrocook.fitting.voigt_fitter import voigt_optical_depth_derivatives
+
+LYA = ATOM_DATA["Ly_a"]
+#: The rest wavelengths (nm) of the Ly-a and Ly-b emission: the zones
+LYA_NM = 121.567
+LYB_NM = 102.572
+#: The rules of the stop
+RULES = ("density", "fallback")
+
+# --- The continuum (section 4.3) -----------------------------------------
+#: The spacing of the knots (km/s) by zone: the forest wants a stiff
+#: continuum (2000 km/s was worse there, section 1.3)
+KNOTS_KMS = {"red": 2000.0, "forest": 4000.0, "lyb": 4000.0}
+#: Denser knots near the emission lines (section 1.2: +0.15 per cent on the
+#: NV emission with 1000 km/s against +0.53 with 2000), within this
+#: distance of the line (km/s, about the FWHM of a broad emission line)
+EMISSION_KNOTS_KMS = 1000.0
+EMISSION_HALF_KMS = 3000.0
+#: The emission lines (rest nm) where the knots are denser
+EMISSION_NM = (121.567, 124.0, 140.0, 154.9, 190.9, 279.8)
+#: The asymmetric clipping of the starting continuum (section 1.1): the
+#: pixels below -CLIP_LOW or above CLIP_HIGH sigma rejected
+CLIP_LOW = 2.0
+CLIP_HIGH = 3.0
+
+# --- The windows (section 5.2) -------------------------------------------
+WINDOW_KMS = {"red": 8000.0, "forest": 6000.0}
+#: The overlap: one interval of the knots of the red side, more than the
+#: reach of a line, +-(3 FWHM + 5 b)
+OVERLAP_KMS = 2000.0
+#: A window with fewer pixels than this (a gap of the arms) is skipped
+MIN_PIXELS = 50
+
+# --- The lines -----------------------------------------------------------
+#: b of a free line at most 60 km/s (7e.0-bis, section 2.6 point 4): a FWHM
+#: of 100 km/s, a twentieth of the knots of the red side, above 99 per cent
+#: of the b of the forest and every b of the metals of the mocks; it removes
+#: the broad lines that do the work of the continuum and loses no true line.
+#: Broader absorption is a component of chapter 1 (a DLA, a BAL, the
+#: continuum)
+B_MAX = 60.0
+B_MIN = 1.0
+LOGN_BOUNDS = (10.0, 19.0)
+#: A line whose column falls to its lower bound is dropped
+LOGN_DROP = 10.05
+#: The redshift of a line free within +-this of its start in a window (km/s)
+Z_HALF_KMS = 50.0
+#: The fine grid of the LSF resolves lines down to this b (km/s)
+FINE_B_MIN = 3.0
+
+# --- The moves (section 5.2) ---------------------------------------------
+SEED_SIGMA = 3.0
+ADD_SIGMA = 2.0
+SPLIT_SIGMA = 4.0
+#: No line where the model is below this fraction of the continuum
+BLACK = 0.05
+#: The halves of a split line not saturated at the start (7e.0: a comb of
+#: narrow black lines otherwise)
+SPLIT_TAU0 = 2.0
+ADD_PER_STEP = {"red": 1, "forest": 5}
+#: The cap of the steps of a path: a guard, reported (``cap_reached``)
+MAX_STEPS = 40
+#: The tie threshold T (decision 1 of 30 November 2026, the near-ties): a
+#: gain of the criterion below T over PATIENCE steps ends a path (the cycle
+#: rule), and a line on a telluric pixel costs T more
+TIE = 2.0
+PATIENCE = 3
+#: A pixel is telluric when 1 - T exceeds this (as ``telluric_overlap``)
+TELLURIC_DEPTH = 0.05
+MAX_NFEV = 200
+LOCAL_NFEV = 60
+FTOL = 1e-5
+
+# --- The criteria (section 5.3) ------------------------------------------
+#: The weight f of SpIC_H
+SPIC_F = 0.5
+#: The other metals as free lines, at the incidence of the placeholder of
+#: :func:`evidence.free_line` (that of the SiIV, not from the literature)
+OTHER_METALS = ("NV_1238", "NV_1242", "SiII_1260", "OI_1302", "CII_1334",
+                "SiII_1526", "FeII_1608", "AlII_1670", "FeII_2382", "FeII_2600",
+                "MgI_2852", "SiIII_1206", "OVI_1031", "OVI_1037", "CIII_977")
+#: The H I lines whose density is summed (the Lyman series down to Ly-e)
+LYMAN = ("Ly_a", "Ly_b", "Ly_g", "Ly_d", "Ly_e")
+#: The lower end of the columns where the slopes of f(N) were measured
+#: (approximately: the H I of Hu et al. 1995 from log N 12.3, the metals of
+#: Boksenberg & Sargent 2015 and Churchill et al. 2003 from about 12; to be
+#: verified on the articles): with ``truncate`` the f(N) of a population is
+#: flat below it, not continued (section 9.2)
+LOGN_MEASURED = {"HI": 12.3, "CIV": 12.0, "SiIV": 12.0, "MgII": 12.0}
+#: The unidentified lines (per unit z of the Ly-a placeholder, log N
+#: uniform over 11-15, b log-uniform): a free parameter of the prototype
+#: (section 5.3), not from the literature
+UNIDENTIFIED_RATE = 10.0
+#: The proximity zone: the H I density lowered towards z_em, linearly from
+#: 1 at PROXIMITY_KMS to PROXIMITY_FLOOR at z_em. A placeholder (the order
+#: of the proximity zones of the mocks, 1000-3000 km/s), not from the
+#: literature
+PROXIMITY_KMS = 3000.0
+PROXIMITY_FLOOR = 0.3
+#: The error of z_em (km/s): the edge of the absorbers at z_em smoothed
+#: by it (the perturbation of the benchmark)
+SIGMA_Z_EM_KMS = 500.0
+#: The pixels where the model is within this of the continuum give s_1
+S1_DEPTH = 0.01
+#: s_1 is used when it differs from 1 by more than sqrt(2 / N) + this
+SCALE_MARGIN = 0.05
+
+
+def _dv(lam1, lam2):
+    return C_KMS * np.log(np.asarray(lam1, dtype=float) / np.asarray(lam2, dtype=float))
+
+
+def zone_of(x_nm: np.ndarray, z_em: float) -> np.ndarray:
+    """The zone of each wavelength (nm): ``"red"`` redward of the Ly-a
+    emission, ``"forest"`` between the Ly-b and the Ly-a emission,
+    ``"lyb"`` blueward of the Ly-b emission."""
+    rest = np.asarray(x_nm, dtype=float) / (1.0 + z_em)
+    return np.where(rest >= LYA_NM, "red", np.where(rest >= LYB_NM, "forest", "lyb"))
+
+
+# --- The density of the lines (section 5.3) -----------------------------
+
+@dataclasses.dataclass(frozen=True)
+class _Source:
+    """A transition that a free line can be, with its population and the
+    shift of log N from the Ly-a column to its own."""
+    transition: str
+    population: ev.Population
+    dlogn: float
+    is_hi: bool
+
+
+def _sources() -> List[_Source]:
+    lya = LYA["f"] * LYA["wave"]
+    out = []
+
+    def add(t, pop, is_hi=False):
+        d = math.log10(lya / (ATOM_DATA[t]["f"] * ATOM_DATA[t]["wave"]))
+        out.append(_Source(t, pop, d, is_hi))
+    for t in LYMAN:
+        add(t, ev.POPULATIONS["HI"], True)
+    for sp in ("CIV", "SiIV", "MgII"):
+        for t in (k for k in ATOM_DATA if k.startswith(sp + "_")):
+            if t in ("CIV_1548", "CIV_1550", "SiIV_1393", "SiIV_1402",
+                     "MgII_2796", "MgII_2803"):
+                add(t, ev.POPULATIONS[sp])
+    for t in OTHER_METALS:
+        add(t, ev.free_line(t.split("_")[0], 2.5).population)
+    return out
+
+
+SOURCES = _sources()
+
+
+class LineDensity:
+    """The expected density of the lines at an observed wavelength, for a
+    free line fitted as a Ly-a of column log N and Doppler parameter b:
+    lambda(v, log N) g(b), lines per km/s per dex per km/s (section 5.3).
+    The sum over the transitions that can be there, each at its own z
+    (between 0 and z_em, the edge at z_em smoothed by the error of z_em),
+    of its incidence times dz/dv = (1 + z) / c times its f(N) at the column
+    of the transition (from the Ly-a column, N_s = N f_Lya lambda_Lya /
+    (f_s lambda_s)) times its b prior; plus the unidentified lines.
+
+    ``other_metals`` False leaves out the metals without a population of
+    their own (:data:`OTHER_METALS`, at the placeholder rate of the SiIV);
+    ``truncate`` keeps the f(N) of each population flat below the columns
+    where it was measured (:data:`LOGN_MEASURED`). Both are the variant
+    ``literature`` of section 9 (the populations of the literature within
+    their range); the defaults are the form of 5.3 as written."""
+
+    def __init__(self, z_em: float, unidentified_rate: float = UNIDENTIFIED_RATE,
+                 proximity_kms: float = PROXIMITY_KMS,
+                 proximity_floor: float = PROXIMITY_FLOOR,
+                 sigma_z_em_kms: float = SIGMA_Z_EM_KMS, other_metals: bool = True,
+                 truncate: bool = False):
+        self.z_em = float(z_em)
+        self.truncate = truncate
+        #: The transitions summed (``other_metals`` False: the H I, CIV,
+        #: SiIV and MgII only, the populations from the literature)
+        self.sources = [s for s in SOURCES if other_metals or s.transition not in OTHER_METALS]
+        self.unidentified = ev.unidentified(unidentified_rate)
+        self.proximity = (float(proximity_kms), float(proximity_floor))
+        self.sigma = float(sigma_z_em_kms)
+
+    def __call__(self, lam_nm: float, logn: float, b: float) -> float:
+        total = 0.0
+        for s in self.sources:
+            z = lam_nm * 10.0 / ATOM_DATA[s.transition]["wave"] - 1.0
+            if z <= 0.0:
+                continue
+            v_em = C_KMS * math.log((1.0 + self.z_em) / (1.0 + z))  # > 0 below z_em
+            edge = float(ndtr(v_em / self.sigma))
+            if edge < 1e-6:
+                continue
+            if s.is_hi:
+                length, floor = self.proximity
+                if length > 0 and v_em < length:
+                    edge *= floor + (1.0 - floor) * max(v_em, 0.0) / length
+            pop = s.population
+            logn_s = logn + s.dlogn
+            if self.truncate:
+                logn_s = max(logn_s, LOGN_MEASURED.get(pop.name, -np.inf))
+            ln_n, _, _ = pop.logn_terms(logn_s)
+            ln_b, _, _ = pop.b.terms(b)
+            total += edge * math.exp(pop.log_rate(z) + ln_n + ln_b) * (1.0 + z) / C_KMS
+        # The unidentified lines, at the z of the Ly-a placeholder
+        z = lam_nm * 10.0 / LYA["wave"] - 1.0
+        u = self.unidentified
+        ln_n, _, _ = u.population.logn_terms(logn)
+        ln_b, _, _ = u.population.b.terms(b)
+        total += math.exp(u.log_rate + ln_n + ln_b) * (1.0 + max(z, 0.0)) / C_KMS
+        return total
+
+
+# --- The global spline (section 4.3) ------------------------------------
+
+class GlobalSpline:
+    """One cubic B-spline in velocity over the whole spectrum, its knots
+    by zone (``KNOTS_KMS``, denser near the emission lines)."""
+
+    def __init__(self, x_nm: np.ndarray, z_em: float):
+        self.x = np.asarray(x_nm, dtype=float)
+        self.v = _dv(self.x, self.x[0])
+        v_end = float(self.v[-1])
+        em_v = [float(_dv(lam * (1 + z_em), self.x[0])) for lam in EMISSION_NM]
+        knots = [0.0]
+        while knots[-1] < v_end:
+            v = knots[-1]
+            lam = self.x[0] * math.exp(v / C_KMS)
+            step = KNOTS_KMS[str(zone_of(np.array([lam]), z_em)[0])]
+            if any(abs(v - e) < EMISSION_HALF_KMS for e in em_v):
+                step = min(step, EMISSION_KNOTS_KMS)
+            knots.append(v + step)
+        knots[-1] = v_end
+        if len(knots) > 2 and knots[-1] - knots[-2] < 0.3 * (knots[-2] - knots[-3]):
+            del knots[-2]
+        self.inner = np.array(knots)
+        self.t = np.concatenate([[0.0] * 3, self.inner, [v_end] * 3])
+        self.basis = BSpline.design_matrix(np.clip(self.v, 0.0, v_end), self.t, 3).tocsc()
+        self.n = self.basis.shape[1]
+        #: The peak of each basis function (km/s)
+        self.peak = np.array([float(np.mean(self.t[j + 1:j + 4])) for j in range(self.n)])
+        self.c = np.zeros(self.n)
+
+    def __call__(self, rows=None) -> np.ndarray:
+        b = self.basis if rows is None else self.basis[rows]
+        return np.asarray(b @ self.c).ravel()
+
+    def start(self, y: np.ndarray, dy: np.ndarray, good: np.ndarray,
+              telluric: Optional[np.ndarray] = None) -> None:
+        """The starting continuum (section 4.3): the spline fitted to the
+        flux (over the telluric transmission, where it is above 1/2) with an
+        asymmetric clipping (below CLIP_LOW and above CLIP_HIGH sigma
+        rejected), with a smoothing of the second differences of the
+        coefficients that holds the intervals without pixels (a gap, a
+        clipped trough)."""
+        if telluric is not None:
+            t = np.clip(telluric, 1e-3, 1.0)
+            good = good & (t > 0.5)
+            y, dy = y / t, dy / t
+        d2 = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(self.n - 2, 1), self.n))
+        keep = good.copy()
+        for _ in range(10):
+            w = np.where(keep, 1.0 / dy ** 2, 0.0)
+            a = (self.basis.T @ sparse.diags(w) @ self.basis).toarray()
+            lam = 1e-2 * float(np.median(np.diag(a)[np.diag(a) > 0])) if np.any(np.diag(a) > 0) else 1.0
+            a = a + lam * (d2.T @ d2).toarray()
+            rhs = self.basis.T @ (w * np.where(keep, y, 0.0))
+            try:
+                self.c = np.linalg.solve(a, rhs)
+            except np.linalg.LinAlgError:
+                self.c = np.full(self.n, float(np.nanmedian(np.where(good, y, np.nan))))
+            r = (y - self(None)) / dy
+            new = good & (r > -CLIP_LOW) & (r < CLIP_HIGH)
+            if np.array_equal(new, keep) or new.sum() < self.n + 5:
+                break
+            keep = new
+
+
+# --- The model of a window ------------------------------------------------
+
+class WindowModel:
+    """The pixels of a window and the model on them: the free lines, the
+    free coefficients of the spline, the fixed part (the other lines, the
+    tellurics, the frozen coefficients)."""
+
+    def __init__(self, sp: "_State", rows: np.ndarray, kind: str, core: Tuple[float, float],
+                 free_cols: np.ndarray, fixed_lines: np.ndarray):
+        self.kind = kind
+        self.rows = rows
+        self.core = core
+        self.x = sp.x[rows]
+        self.y = sp.y[rows]
+        self.dy = sp.dy[rows] * sp.scale
+        self.v = sp.v[rows]
+        resol = sp.resol[rows]
+        self.resol = float(np.median(resol))
+        lsf = PixelLSF(sp.xmin[rows] * 10.0, sp.xmax[rows] * 10.0, r_min=float(np.min(resol)),
+                       r_max=float(np.max(resol)), b_min=FINE_B_MIN, cache=True)
+        self.lmat = lsf.matrix(resol if np.ptp(resol) > 0 else self.resol, key="w")
+        self.lam_fine = lsf.x_fine
+        self.free_cols = free_cols
+        basis = sp.spline.basis[rows]
+        self.basis = basis[:, free_cols].toarray()
+        fixed_c = sp.spline.c.copy()
+        fixed_c[free_cols] = 0.0
+        self.s_fixed = np.asarray(basis @ fixed_c).ravel()
+        tau = np.zeros(len(self.lam_fine))
+        if len(fixed_lines):
+            out = _tau(self.lam_fine, fixed_lines)
+            if out is not None:
+                tau += out[0]
+        self.tau_bg = tau
+        #: The telluric transmission of the pixels (the column, already at
+        #: the resolution of the spectrum: applied after the LSF)
+        self.tell = (np.clip(sp.telluric[rows], 0.0, 1.0) if sp.telluric is not None
+                     else np.ones(len(rows)))
+        self.n_c = len(free_cols)
+
+    @property
+    def n(self) -> int:
+        return len(self.rows)
+
+    def continuum(self, c: np.ndarray) -> np.ndarray:
+        """The continuum times the telluric transmission of the pixels."""
+        return (self.s_fixed + self.basis @ c) * self.tell
+
+    def split(self, p: np.ndarray, n_lines: int):
+        return p[:3 * n_lines].reshape(n_lines, 3), p[3 * n_lines:]
+
+    def evaluate(self, p: np.ndarray, n_lines: int, jac: bool = True):
+        lines, c = self.split(p, n_lines)
+        n_fine = len(self.lam_fine)
+        tau = self.tau_bg.copy()
+        out = _tau(self.lam_fine, lines) if n_lines else None
+        if out is not None:
+            tau += out[0]
+        trans = np.exp(-tau)
+        flux = self.lmat @ trans
+        s = self.continuum(c)
+        model = s * flux
+        if not jac:
+            return model, None
+        cols = []
+        if n_lines:
+            if out is not None:
+                _, idx, line, d_z, d_logn, d_b = out
+                rr = np.tile(idx, 3)
+                cc = np.concatenate([3 * line, 3 * line + 1, 3 * line + 2])
+                g = sparse.csr_matrix((-trans[rr] * np.concatenate([d_z, d_logn, d_b]), (rr, cc)),
+                                      shape=(n_fine, 3 * n_lines))
+                cols.append((self.lmat @ g).toarray() * s[:, None])
+            else:
+                cols.append(np.zeros((self.n, 3 * n_lines)))
+        if self.n_c:
+            cols.append(self.basis * (flux * self.tell)[:, None])
+        return model, (np.hstack(cols) if cols else np.zeros((self.n, 0)))
+
+    def residuals_and_jac(self, p: np.ndarray, n_lines: int):
+        model, jm = self.evaluate(p, n_lines)
+        assert jm is not None
+        return (self.y - model) / self.dy, -jm / self.dy[:, None]
+
+    def line_r(self, p: np.ndarray, n_lines: int) -> np.ndarray:
+        """R_a of the SpIC of each line (as 7e.0-bis): sum over the pixels
+        of (1 - I_a) / sigma of the normalised flux, the line alone."""
+        if not n_lines:
+            return np.zeros(0)
+        lines, c = self.split(p, n_lines)
+        w = self.lmat.T @ (self.continuum(c) / self.dy)
+        out = _tau(self.lam_fine, lines)
+        if out is None:
+            return np.zeros(n_lines)
+        _, idx, line, _, d_logn, _ = out
+        tau_s = d_logn / np.log(10.0)
+        return np.bincount(line, weights=w[idx] * (1.0 - np.exp(-tau_s)), minlength=n_lines)
+
+
+def _tau(lam_fine_ang: np.ndarray, lines) -> Optional[tuple]:
+    arr = np.asarray(lines, dtype=float).reshape(-1, 3)
+    n = len(arr)
+    if not n:
+        return None
+    return voigt_optical_depth_derivatives(
+        lam_fine_ang, np.full(n, LYA["wave"]), np.full(n, LYA["f"]), np.full(n, LYA["gamma"]),
+        arr[:, 0], 10 ** arr[:, 1], arr[:, 2])
+
+
+def _lam_nm(z) -> np.ndarray:
+    return LYA["wave"] / 10.0 * (1.0 + np.asarray(z, dtype=float))
+
+
+def _line_bounds(z: float) -> Tuple[List[float], List[float]]:
+    dz = Z_HALF_KMS / C_KMS * (1.0 + z)
+    return [z - dz, LOGN_BOUNDS[0], B_MIN], [z + dz, LOGN_BOUNDS[1], B_MAX]
+
+
+def _fit(model: WindowModel, p: np.ndarray, lb: Sequence, n_lines: int,
+         c_lo: np.ndarray, c_hi: np.ndarray):
+    lo = np.concatenate([np.ravel([b[0] for b in lb]) if lb else np.zeros(0), c_lo])
+    hi = np.concatenate([np.ravel([b[1] for b in lb]) if lb else np.zeros(0), c_hi])
+    p = np.clip(p, lo, hi)
+    cache: Dict[bytes, tuple] = {}
+
+    def both(q):
+        key = q.tobytes()
+        if key not in cache:
+            cache.clear()
+            cache[key] = model.residuals_and_jac(q, n_lines)
+        return cache[key]
+    if not len(p):
+        r, j = both(p)
+        return p, j
+    res = least_squares(lambda q: both(q)[0], p, jac=lambda q: both(q)[1], bounds=(lo, hi),
+                        x_scale="jac", max_nfev=MAX_NFEV, method="trf", ftol=FTOL)
+    return res.x, res.jac
+
+
+def _peaks(model: WindowModel, flux_norm: np.ndarray, err_norm: np.ndarray, sigma: float):
+    """The peaks of the matched filters (no multiplet) above ``sigma`` in
+    the window, the strongest first (as 7e.0). In the whole window, not only
+    in its core: an absorption of the overlap left without a line would be
+    taken by the continuum and by broad lines (it was, in the first runs of
+    this prototype); the lines of the overlap are tested for their removal
+    in the window whose core holds them."""
+    det = matched_filter_detection(model.x, flux_norm, err_norm, model.resol, multiplets=(),
+                                   line_sigma=sigma)
+    best = det.max_significance
+    best = np.where(np.isfinite(best), best, -np.inf)
+    sig = np.where(np.isfinite(det.significance), det.significance, -np.inf)
+    which = np.argmax(sig, axis=0)
+    dvpix = float(np.median(np.abs(np.diff(model.v)))) if model.n > 1 else 1.0
+    fwhm_pix = max(1, int(round(C_KMS / model.resol / dvpix)))
+    is_peak = (best == maximum_filter1d(best, 2 * fwhm_pix + 1)) & (best > sigma)
+    idx = np.flatnonzero(is_peak)
+    idx = idx[np.argsort(-best[idx])]
+    return [dict(i=int(i), lam=float(model.x[i]), sig=float(best[i]),
+                 b=float(det.b_kms[which[i]]),
+                 depth=float(np.clip(np.nan_to_num(1 - flux_norm[i], nan=0.95), 0.02, 0.95)))
+            for i in idx]
+
+
+def _seed(pk: dict, resol: float) -> List[float]:
+    """z, log N, b of a Ly-a seeded at a peak (as 7e.0): the central optical
+    depth from the depth, the instrumental dilution undone."""
+    b = min(pk["b"], B_MAX)
+    sig_inst = C_KMS / resol / 2.3548
+    sig_tot = math.sqrt(b ** 2 / 2 + sig_inst ** 2)
+    tau0 = -math.log(1 - pk["depth"]) * math.sqrt(2) * sig_tot / b
+    n_col = tau0 * b / (1.4974e-15 * LYA["f"] * LYA["wave"])
+    z = pk["lam"] * 10.0 / LYA["wave"] - 1
+    return [z, float(np.clip(np.log10(n_col), 11.0, 18.0)), float(np.clip(b, 2.0, B_MAX))]
+
+
+def _split(line: Sequence[float], resol: float) -> List[List[float]]:
+    """A line split in two at -+ 0.8 b, half its column each and 0.6 its
+    b, not narrower than the instrumental profile and not saturated at the
+    start (as 7e.0)."""
+    z, logn, b = line
+    dz = 0.8 * b / C_KMS * (1 + z)
+    b_new = max(0.6 * b, C_KMS / resol / 1.665, B_MIN + 1.0)
+    n_max = SPLIT_TAU0 * b_new / (1.4974e-15 * LYA["f"] * LYA["wave"])
+    logn_new = min(logn - 0.3, math.log10(n_max))
+    return [[z - dz, logn_new, b_new], [z + dz, logn_new, b_new]]
+
+
+def _strongest(lines: Sequence, lam_nm: float) -> Optional[int]:
+    if not len(lines):
+        return None
+    out = _tau(np.array([lam_nm * 10.0]), lines)
+    if out is None:
+        return None
+    _, _, line, _, d_logn, _ = out
+    return int(line[np.argmax(d_logn)])
+
+
+# --- The state of the whole spectrum -------------------------------------
+
+@dataclasses.dataclass
+class _State:
+    x: np.ndarray
+    xmin: np.ndarray
+    xmax: np.ndarray
+    y: np.ndarray
+    dy: np.ndarray
+    resol: np.ndarray
+    telluric: Optional[np.ndarray]
+    v: np.ndarray
+    spline: GlobalSpline
+    z_em: float
+    scale: float = 1.0
+    lines: List[List[float]] = dataclasses.field(default_factory=list)
+    origin: List[int] = dataclasses.field(default_factory=list)
+    errors: List[List[float]] = dataclasses.field(default_factory=list)
+
+
+@dataclasses.dataclass
+class FirstPassResult:
+    """The result of the first pass: the continuum and the model on the
+    pixels, the free
+    lines (as Ly-a: z, log N, b and their errors, the window and where each
+    came from: 0 a seed, s the step that added it), the scale of the errors
+    and the record of each window."""
+    rule: str
+    cont: np.ndarray
+    model: np.ndarray
+    lines: np.ndarray
+    errors: np.ndarray
+    origin: np.ndarray
+    error_scale: dict
+    windows: List[dict]
+    seconds: float
+
+    @property
+    def lam_nm(self) -> np.ndarray:
+        """The observed wavelength (nm) of each line."""
+        return _lam_nm(self.lines[:, 0]) if len(self.lines) else np.zeros(0)
+
+    @property
+    def cap_reached(self) -> int:
+        return sum(1 for w in self.windows if w["cap_reached"])
+
+
+class _Path:
+    """The path of one window under one rule."""
+
+    def __init__(self, model: WindowModel, rule: str, density: Optional[LineDensity],
+                 lines: List[List[float]], origin: List[int], c0: np.ndarray):
+        self.m = model
+        self.rule = rule
+        self.density = density
+        self.lines = [list(map(float, ln)) for ln in lines]
+        self.origin = list(origin)
+        self.lb = [_line_bounds(ln[0]) for ln in self.lines]
+        self.c = c0.copy()
+        self.c_lo = np.full(model.n_c, -np.inf)
+        self.c_hi = np.full(model.n_c, np.inf)
+        self.fwhm = C_KMS / model.resol
+
+    def _in_core(self, z: float) -> bool:
+        v = float(_dv(_lam_nm(z), self.m.x[0])) + float(self.m.v[0])
+        return self.m.core[0] <= v < self.m.core[1]
+
+    def fit(self):
+        n = len(self.lines)
+        p = np.concatenate([np.ravel(self.lines) if n else np.zeros(0), self.c])
+        p, jac = _fit(self.m, p, self.lb, n, self.c_lo, self.c_hi)
+        lines, c = self.m.split(p, n)
+        drop = lines[:, 1] <= LOGN_DROP if n else np.zeros(0, bool)
+        if np.any(drop):
+            keep = ~drop
+            self.lines = [list(v) for v in lines[keep]]
+            self.lb = [b for b, k in zip(self.lb, keep, strict=True) if k]
+            self.origin = [o for o, k in zip(self.origin, keep, strict=True) if k]
+            n = len(self.lines)
+            p = np.concatenate([np.ravel(self.lines) if n else np.zeros(0), c])
+            p, jac = _fit(self.m, p, self.lb, n, self.c_lo, self.c_hi)
+            lines, c = self.m.split(p, n)
+        self.lines = [list(v) for v in lines]
+        self.c = c
+        self.p = p
+        self.jac = jac
+        model_flux, _ = self.m.evaluate(p, n, jac=False)
+        self.model_flux = model_flux
+        self.chi2 = float(np.sum(((self.m.y - model_flux) / self.m.dy) ** 2))
+        self.costs, self.errors = self._costs()
+        core = np.array([self._in_core(ln[0]) for ln in self.lines], dtype=bool)
+        self.core = core
+        self.value = self.chi2 + float(np.sum(self.costs))
+
+    def _covariance(self) -> np.ndarray:
+        """The posterior covariance of the free parameters, the positions
+        of the lines in km/s, with the weak curvature of
+        :data:`evidence.WEAK_WIDTHS` on the lines (a degenerate blend has a
+        finite volume)."""
+        n = len(self.lines)
+        j = np.array(self.jac, dtype=float, copy=True)
+        for i, ln in enumerate(self.lines):
+            j[:, 3 * i] *= (1.0 + ln[0]) / C_KMS
+        h = j.T @ j
+        weak = np.zeros(h.shape[0])
+        for i in range(n):
+            weak[3 * i:3 * i + 3] = 1.0 / np.asarray(ev.WEAK_WIDTHS) ** 2
+        h[np.diag_indices_from(h)] += weak + 1e-12
+        try:
+            return np.linalg.inv(h)
+        except np.linalg.LinAlgError:
+            return np.linalg.pinv(h)
+
+    def _costs(self):
+        """The cost of each line in the criterion of the path, and the
+        errors of its z, log N, b."""
+        n = len(self.lines)
+        if not n:
+            return np.zeros(0), []
+        cov = self._covariance()
+        errs = []
+        for i, ln in enumerate(self.lines):
+            d = np.sqrt(np.clip(np.diag(cov)[3 * i:3 * i + 3], 0.0, None))
+            errs.append([float(d[0] * (1.0 + ln[0]) / C_KMS), float(d[1]), float(d[2])])
+        if self.rule == "fallback":
+            if self.m.kind == "red":
+                costs = np.full(n, 3.0 * math.log(self.m.n))
+            else:
+                r = np.maximum(self.m.line_r(self.p, n), 5.0)
+                costs = 2 * SPIC_F * 3 * r / (r - 4) + (1 - SPIC_F) * 3 * np.log(r)
+        else:
+            assert self.density is not None
+            costs = np.empty(n)
+            for i, ln in enumerate(self.lines):
+                block = cov[3 * i:3 * i + 3, 3 * i:3 * i + 3]
+                sign, logdet = np.linalg.slogdet(2 * math.pi * block)
+                lam = self.density(float(_lam_nm(ln[0])), ln[1], ln[2])
+                # mu: the expected number of lines within the posterior volume;
+                # the cost -2 ln(1 - exp(-mu)), -2 ln mu for a small mu (the
+                # form of 5.3), 0 when a line there is certain
+                ln_mu = math.log(max(lam, 1e-300)) + (0.5 * logdet if sign > 0 else -50.0)
+                mu = math.exp(min(ln_mu, 50.0))
+                costs[i] = (-2.0 * ln_mu if mu < 1e-6 else -2.0 * math.log(-math.expm1(-mu)))
+        tell = np.interp(_lam_nm([ln[0] for ln in self.lines]), self.m.x, self.m.tell)
+        costs = costs + TIE * ((1.0 - tell) > TELLURIC_DEPTH)
+        return costs, errs
+
+    def removal(self) -> List[float]:
+        """The removal move (as 7e.0-bis): each line of the core taken out,
+        its neighbours refitted on the pixels they reach, the rest fixed;
+        the removals that improve the criterion kept, the most favourable
+        first, none whose neighbours a kept removal moved. Returns the
+        wavelengths (nm) of the lines removed (the neighbours updated in
+        place)."""
+        m = self.m
+        n = len(self.lines)
+        if not n:
+            return []
+        lines = np.asarray(self.lines)
+        s = m.continuum(self.c)
+        out = _tau(m.lam_fine, lines)
+        if out is None:
+            return []
+        tau_lines, idx, line, _, d_logn, _ = out
+        tau_each = d_logn / np.log(10.0)
+        tau_all = m.tau_bg + tau_lines
+        chi2_pix = ((m.y - self.model_flux) / m.dy) ** 2
+        v_line = _dv(_lam_nm(lines[:, 0]), m.x[0]) + m.v[0]
+        reach = 3 * lines[:, 2] + self.fwhm
+        n_fine = len(m.lam_fine)
+        tests: List[tuple] = []
+        for j in range(n):
+            if not self.core[j]:
+                continue
+            free = [i for i in range(n) if i != j
+                    and abs(v_line[i] - v_line[j]) <= reach[i] + reach[j]]
+            group = [*free, j]
+            lo_v = min(v_line[i] - reach[i] for i in group)
+            hi_v = max(v_line[i] + reach[i] for i in group)
+            rows = np.flatnonzero((m.v >= lo_v) & (m.v <= hi_v))
+            if not rows.size:
+                tests.append((-self.costs[j], j, [], np.zeros((0, 3))))
+                continue
+            lmat = m.lmat[rows]
+            cols = np.unique(lmat.indices)
+            lmat = lmat[:, cols]
+            lam_loc = m.lam_fine[cols]
+            mask = np.isin(line, group)
+            tau_g = np.bincount(idx[mask], weights=tau_each[mask], minlength=n_fine)
+            bg = (tau_all - tau_g)[cols]
+            y, dy, s_loc = m.y[rows], m.dy[rows], s[rows]
+            chi2_cur = float(np.sum(chi2_pix[rows]))
+            if not free:
+                mm = s_loc * (lmat @ np.exp(-bg))
+                tests.append((float(np.sum(((y - mm) / dy) ** 2)) - chi2_cur - self.costs[j],
+                              j, [], np.zeros((0, 3))))
+                continue
+            nf = len(free)
+
+            def resid(q, nf=nf, lam_loc=lam_loc, bg=bg, lmat=lmat, y=y, dy=dy, s_loc=s_loc):
+                o = _tau(lam_loc, q.reshape(nf, 3))
+                tau = bg + (o[0] if o is not None else 0.0)
+                trans = np.exp(-tau)
+                r = (y - s_loc * (lmat @ trans)) / dy
+                if o is None:
+                    return r, np.zeros((len(y), 3 * nf))
+                _, ii, ll, dz_, dn_, db_ = o
+                rr = np.tile(ii, 3)
+                cc = np.concatenate([3 * ll, 3 * ll + 1, 3 * ll + 2])
+                g = sparse.csr_matrix((-trans[rr] * np.concatenate([dz_, dn_, db_]), (rr, cc)),
+                                      shape=(len(lam_loc), 3 * nf))
+                return r, -((lmat @ g).toarray() * s_loc[:, None]) / dy[:, None]
+
+            lo = np.ravel([self.lb[i][0] for i in free])
+            hi = np.ravel([self.lb[i][1] for i in free])
+            q0 = np.clip(lines[free].ravel(), lo, hi)
+            cache: Dict[bytes, tuple] = {}
+
+            def both(q, cache=cache, resid=resid):
+                key = q.tobytes()
+                if key not in cache:
+                    cache.clear()
+                    cache[key] = resid(q)
+                return cache[key]
+            res = least_squares(lambda q, both=both: both(q)[0], q0,
+                                jac=lambda q, both=both: both(q)[1], bounds=(lo, hi),
+                                x_scale="jac", max_nfev=LOCAL_NFEV, method="trf", ftol=FTOL)
+            tests.append((float(np.sum(res.fun ** 2)) - chi2_cur - self.costs[j], j, free,
+                          res.x.reshape(nf, 3)))
+        tests.sort(key=lambda t: t[0])
+        touched: set = set()
+        gone: List[int] = []
+        new_par: Dict[int, List[float]] = {}
+        for d, j, free, q in tests:
+            if d >= 0:
+                break
+            if j in touched or any(i in touched for i in free):
+                continue
+            gone.append(j)
+            touched.update([j, *free])
+            for i, qi in zip(free, q, strict=True):
+                new_par[i] = list(qi)
+        if gone:
+            keep = [i for i in range(n) if i not in set(gone)]
+            self.lines = [new_par.get(i, self.lines[i]) for i in keep]
+            self.lb = [self.lb[i] for i in keep]
+            self.origin = [self.origin[i] for i in keep]
+        return [float(_lam_nm(lines[j, 0])) for j in gone]
+
+    def additions(self, step: int, tabu_nm: List[float]) -> int:
+        """Lines added at the peaks of absorption, lines split at the peaks
+        of excess (as 7e.0), not where a line was removed."""
+        m = self.m
+        s_c = m.continuum(self.c)
+        res_c = (m.y - self.model_flux) / s_c
+        err_c = m.dy / s_c
+        lit = self.model_flux > BLACK * s_c
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            depth = np.where(lit, 1 - m.y / self.model_flux, 0.95)
+        min_sep = 2 * self.fwhm
+
+        def open_(pk):
+            return all(abs(float(_dv(pk["lam"], t))) > min_sep for t in tabu_nm)
+        moves = [("add", dict(pk, depth=float(np.clip(depth[pk["i"]], 0.02, 0.95))))
+                 for pk in _peaks(m, np.where(lit, 1.0 + res_c, np.nan), err_c, ADD_SIGMA)
+                 if open_(pk)]
+        moves += [("split", pk) for pk in _peaks(m, 1.0 - res_c, err_c, SPLIT_SIGMA)]
+        moves.sort(key=lambda mv: -mv[1]["sig"])
+        added: List[float] = []
+        split: set = set()
+        for what, pk in moves:
+            if len(added) >= ADD_PER_STEP["red" if m.kind == "red" else "forest"]:
+                break
+            if not all(abs(float(_dv(pk["lam"], a))) > min_sep for a in added):
+                continue
+            if what == "add":
+                new = [_seed(pk, m.resol)]
+            else:
+                j = _strongest(self.lines, pk["lam"])
+                if j is None or j in split:
+                    continue
+                split.add(j)
+                new = _split(self.lines[j], m.resol)
+                self.lines[j] = new.pop(0)
+                self.lb[j] = _line_bounds(self.lines[j][0])
+                self.origin[j] = step + 1
+            added.append(pk["lam"])
+            for ln in new:
+                self.lines.append(ln)
+                self.lb.append(_line_bounds(ln[0]))
+                self.origin.append(step + 1)
+        return len(added)
+
+    def snapshot(self) -> dict:
+        return dict(lines=[list(v) for v in self.lines], origin=list(self.origin),
+                    errors=[list(e) for e in self.errors], c=self.c.copy(), chi2=self.chi2,
+                    value=self.value, n_lines=len(self.lines),
+                    n_core=int(np.sum(self.core)), costs=[float(c) for c in self.costs])
+
+
+def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[float, float],
+                rule: str, density: Optional[LineDensity]) -> Optional[dict]:
+    """The path of one window; the global state updated with its best
+    model (the minimum of its criterion along the path)."""
+    t0 = time.process_time()
+    rows = np.flatnonzero((st.v >= v_lo) & (st.v < v_hi) & np.isfinite(st.y)
+                          & np.isfinite(st.dy) & (st.dy > 0))
+    if rows.size < MIN_PIXELS:
+        return None
+    sp = st.spline
+    has_data = np.asarray(abs(sp.basis[rows]).sum(axis=0)).ravel() > 0
+    free_cols = np.flatnonzero((sp.peak >= v_lo) & (sp.peak < v_hi) & has_data)
+    # The lines of the window: free those with the centre inside it, fixed
+    # the others within reach of its pixels
+    all_lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
+    v_all = (_dv(_lam_nm(all_lines[:, 0]), st.x[0]) if len(all_lines) else np.zeros(0))
+    inside = (v_all >= v_lo) & (v_all < v_hi)
+    reach = 3 * all_lines[:, 2] + 5 * C_KMS / float(np.median(st.resol[rows])) + 200.0
+    near = (~inside) & (v_all + reach >= v_lo) & (v_all - reach < v_hi)
+    model = WindowModel(st, rows, kind, core, free_cols, all_lines[near])
+    idx_in = np.flatnonzero(inside)
+    path = _Path(model, rule, density, [st.lines[i] for i in idx_in],
+                 [st.origin[i] for i in idx_in], sp.c[free_cols])
+    # Seeds on the flux normalised by the starting model (with the lines
+    # already there)
+    path.fit()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s0 = model.continuum(path.c)
+        ok = path.model_flux > BLACK * s0
+        seeds = [_seed(pk, model.resol) for pk in
+                 _peaks(model, np.where(ok, model.y / path.model_flux, np.nan),
+                        np.where(ok, model.dy / path.model_flux, np.nan), SEED_SIGMA)]
+    for s in seeds:
+        path.lines.append(s)
+        path.lb.append(_line_bounds(s[0]))
+        path.origin.append(0)
+    tabu: List[float] = []
+    history: List[float] = []
+    best: Optional[dict] = None
+    moves = dict(add=0, remove=0)
+    cap = False
+    for step in range(MAX_STEPS + 1):
+        path.fit()
+        gone = path.removal()
+        if gone:
+            tabu.extend(gone)
+            moves["remove"] += len(gone)
+            path.fit()
+        snap = path.snapshot()
+        history.append(path.value)
+        if best is None or path.value < best["value"]:
+            best = snap
+        if len(history) > PATIENCE and history[-PATIENCE - 1] - min(history[-PATIENCE:]) < TIE:
+            break
+        if step == MAX_STEPS:
+            cap = True
+            break
+        n_add = path.additions(step, tabu)
+        moves["add"] += n_add
+        if not n_add:
+            break
+    assert best is not None
+    # Write back: the lines of the window replaced by the best state
+    keep = [i for i in range(len(st.lines)) if not inside[i]]
+    st.lines = [st.lines[i] for i in keep] + best["lines"]
+    st.origin = [st.origin[i] for i in keep] + best["origin"]
+    st.errors = [st.errors[i] for i in keep] + best["errors"]
+    sp.c[free_cols] = best["c"]
+    k = 3 * best["n_lines"] + model.n_c
+    return dict(kind=kind, v_lo=float(v_lo), v_hi=float(v_hi), core=core,
+                lam_lo=float(st.x[rows[0]]), lam_hi=float(st.x[rows[-1]]),
+                n_pix=int(rows.size), n_steps=len(history), cap_reached=cap,
+                n_seeds=len(seeds), n_lines=best["n_lines"], n_core=best["n_core"],
+                chi2=best["chi2"], nu=int(rows.size - k),
+                chi2_nu=best["chi2"] / max(rows.size - k, 1), value=best["value"],
+                path=[float(h) for h in history], moves=moves,
+                seconds=time.process_time() - t0)
+
+
+def error_scale_s0(x: np.ndarray, y: np.ndarray, dy: np.ndarray, cont: np.ndarray,
+                   good: np.ndarray, lags: Sequence[int] = (1, 2, 3)) -> dict:
+    """s_0 (section 4.2): the robust scatter of the differences of pixels
+    ``lag`` apart over their errors, MAD / 0.6745, on the pixels ``good``
+    where the starting continuum ``cont`` sees no absorption (above -3
+    sigma); at lag 1 the scale, at lags 2 and 3 the correlation of the
+    pixels (a rebinned spectrum gives a lag-1 value below the others)."""
+    ok = good & ((y - cont) / dy > -3.0)
+    out: Dict[int, Optional[float]] = {}
+    for lag in lags:
+        pair = ok[:-lag] & ok[lag:] & (np.abs(_dv(x[lag:], x[:-lag])) < 10 * lag * np.median(
+            np.abs(_dv(x[1:], x[:-1]))))
+        d = (y[lag:] - y[:-lag])[pair] / np.hypot(dy[lag:], dy[:-lag])[pair]
+        if d.size < 20:
+            out[lag] = None
+            continue
+        out[lag] = float(np.median(np.abs(d - np.median(d))) / 0.6745)
+    return dict(s0=out.get(1), by_lag=out, n=int(ok.sum()))
+
+
+def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.ndarray,
+                      dy: np.ndarray, resol, z_em: float, rule: str = "density",
+                      telluric: Optional[np.ndarray] = None,
+                      density: Optional[LineDensity] = None,
+                      error_scale: Optional[float] = None) -> FirstPassResult:
+    """The first pass on the arrays of a spectrum (wavelengths in nm,
+    increasing; ``resol`` scalar or per pixel; ``telluric`` the
+    transmission, or None). ``error_scale`` forces the scale of the errors
+    (None: s_1 decides, section 4.2). Returns a :class:`FirstPassResult`."""
+    if rule not in RULES:
+        raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
+    t0 = time.process_time()
+    x = np.asarray(x, dtype=float)
+    resol_arr = np.broadcast_to(np.asarray(resol, dtype=float), x.shape).astype(float)
+    good = np.isfinite(y) & np.isfinite(dy) & (dy > 0)
+    st = _State(x=x, xmin=np.asarray(xmin, float), xmax=np.asarray(xmax, float),
+                y=np.where(good, y, np.nan), dy=np.where(good, dy, np.inf),
+                resol=resol_arr, telluric=None if telluric is None else np.asarray(telluric, float),
+                v=_dv(x, x[0]), spline=GlobalSpline(x, z_em), z_em=float(z_em))
+    st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
+    if density is None and rule == "density":
+        density = LineDensity(z_em)
+    zone = zone_of(x, z_em)
+    clean = good & (zone == "red")
+    if st.telluric is not None:
+        clean &= (1.0 - st.telluric) <= TELLURIC_DEPTH
+    s0 = error_scale_s0(x, np.where(good, y, 0.0), np.where(good, dy, 1.0), st.spline(), clean)
+    red, blue = _tiling(st.v, z_em, x[0])
+
+    def run(windows, kind, rule_):
+        out = []
+        for lo, hi, core in windows:
+            rec = _run_window(st, kind, lo, hi, core, rule_, density)
+            if rec is not None:
+                out.append(rec)
+        return out
+
+    records = run(red, "red", rule)
+    # s_1 on the red side (section 4.2)
+    cont = st.spline()
+    model_flux = _model_flux(st)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        flat = clean & (model_flux > (1.0 - S1_DEPTH) * cont)
+    n1 = int(flat.sum())
+    s1 = float(np.sqrt(np.mean(((st.y[flat] - model_flux[flat]) / st.dy[flat]) ** 2))) if n1 else None
+    if error_scale is not None:
+        used = float(error_scale)
+    elif s1 is not None and abs(s1 - 1.0) > math.sqrt(2.0 / n1) + SCALE_MARGIN:
+        used = s1
+    else:
+        used = 1.0
+    rerun = False
+    if used != 1.0:
+        # The red side again with the scaled errors, from its own solution
+        st.scale = used
+        records = run(red, "red", rule)
+        rerun = True
+    records += run(blue, "forest", rule)
+    # The final model, and the chi2 of each core with it (the chi2 of a
+    # window at its own stop holds the lines of its overlap that the next
+    # window adds)
+    model_flux = _model_flux(st)
+    r2 = ((st.y - model_flux) / (st.dy * st.scale)) ** 2
+    for rec in records:
+        lo, hi = rec["core"]
+        core = (st.v >= lo) & (st.v < hi) & np.isfinite(r2)
+        rec["n_pix_core"] = int(core.sum())
+        rec["chi2_n_core"] = float(np.mean(r2[core])) if core.any() else None
+    lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
+    order = np.argsort(lines[:, 0]) if len(lines) else np.zeros(0, int)
+    return FirstPassResult(
+        rule=rule, cont=st.spline(), model=model_flux, lines=lines[order],
+        errors=np.asarray(st.errors, dtype=float).reshape(-1, 3)[order],
+        origin=np.asarray(st.origin, dtype=int)[order],
+        error_scale=dict(s0=s0["s0"], s0_by_lag=s0["by_lag"], n0=s0["n"], s1=s1, n1=n1,
+                         used=used, red_rerun=rerun),
+        windows=records, seconds=time.process_time() - t0)
+
+
+def _tiling(v: np.ndarray, z_em: float, x0: float):
+    """The windows (lo, hi, core) in km/s from the first pixel: the cores
+    tile the spectrum from the Ly-a emission, WINDOW_KMS - OVERLAP_KMS
+    wide, redward on the red side and blueward in the forest (the
+    outermost core open), each window its core with half the overlap on
+    each side."""
+    v_lya = float(_dv(LYA_NM * (1 + z_em), x0))
+    v_end = float(v[-1])
+    half = OVERLAP_KMS / 2
+    red, blue = [], []
+    step = WINDOW_KMS["red"] - OVERLAP_KMS
+    k = max(0, int(math.floor(-v_lya / step))) if v_lya < 0 else 0
+    while v_lya + k * step <= v_end:
+        lo = v_lya + k * step
+        hi = lo + step if lo + step <= v_end else np.inf
+        red.append((lo - half, hi + half, (lo, hi)))
+        k += 1
+    step = WINDOW_KMS["forest"] - OVERLAP_KMS
+    k = max(0, int(math.floor((v_lya - v_end) / step))) if v_lya > v_end else 0
+    while v_lya - k * step > 0.0:
+        hi = v_lya - k * step
+        lo = hi - step if hi - step > 0.0 else -np.inf
+        blue.append((lo - half, hi + half, (lo, hi)))
+        k += 1
+    return red, blue
+
+
+def _model_flux(st: _State) -> np.ndarray:
+    """The model on all the pixels (by blocks of the size of a red
+    window), with the lines and the continuum of the state."""
+    out = np.full(len(st.x), np.nan)
+    lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
+    v_lines = _dv(_lam_nm(lines[:, 0]), st.x[0]) if len(lines) else np.zeros(0)
+    cont = st.spline()
+    step = WINDOW_KMS["red"]
+    lo = 0.0
+    while lo <= st.v[-1]:
+        rows = np.flatnonzero((st.v >= lo) & (st.v < lo + step) & np.isfinite(st.y))
+        lo += step
+        if not rows.size:
+            continue
+        resol = st.resol[rows]
+        lsf = PixelLSF(st.xmin[rows] * 10.0, st.xmax[rows] * 10.0, r_min=float(np.min(resol)),
+                       r_max=float(np.max(resol)), b_min=FINE_B_MIN, cache=True)
+        sel = (v_lines > st.v[rows[0]] - 1000.0) & (v_lines < st.v[rows[-1]] + 1000.0)
+        tau = np.zeros(len(lsf.x_fine))
+        o = _tau(lsf.x_fine, lines[sel])
+        if o is not None:
+            tau += o[0]
+        flux = lsf.apply(np.exp(-tau), resol if np.ptp(resol) > 0 else float(resol[0]))
+        if st.telluric is not None:
+            flux = flux * np.clip(st.telluric[rows], 0.0, 1.0)
+        out[rows] = cont[rows] * flux
+    return out
+
+
+def literature_density(z_em: float) -> LineDensity:
+    """The density of the variant ``literature`` (section 9): the H I, CIV,
+    SiIV and MgII only, their f(N) not continued below the measured
+    columns."""
+    return LineDensity(z_em, other_metals=False, truncate=True)
+
+
+def first_pass(spec, rule: str = "density", **kwargs) -> FirstPassResult:
+    """The first pass on a :class:`~astrocook.core.spectrum.Spectrum`: its
+    ``x``, ``xmin``, ``xmax``, ``y``, ``dy``, the column ``resol`` (or the
+    keyword ``resol``), the column ``telluric`` when there is one, and its
+    ``z_em`` (see :func:`first_pass_arrays`)."""
+    data = spec._data
+    resol = kwargs.pop("resol", None)
+    if resol is None:
+        col = data.aux_cols.get("resol")
+        if col is None:
+            raise ValueError("first_pass: the spectrum has no column 'resol'")
+        resol = np.asarray(col.values, dtype=float)
+    tell = data.aux_cols.get("telluric")
+    return first_pass_arrays(
+        spec.x.to("nm").value, spec.xmin.to("nm").value, spec.xmax.to("nm").value,
+        spec.y.value, spec.dy.value, resol, float(spec._data.z_em), rule=rule,
+        telluric=None if tell is None else np.asarray(tell.values, dtype=float), **kwargs)
+
+
+__all__ = ["FirstPassResult", "GlobalSpline", "LineDensity", "RULES", "error_scale_s0",
+           "first_pass", "first_pass_arrays", "literature_density", "zone_of"]
