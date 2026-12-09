@@ -375,12 +375,34 @@ def main():
     # The longest first (the whole spectra), so the pool ends together
     pts.sort(key=lambda p: p["set"] != "dev")
     t0 = time.time()
-    jobs = [(p, args.cache if p["set"] == "windows" else rb.CACHE_DIR) for p in pts]
-    if args.workers > 1:
-        with Pool(args.workers) as pool:
-            recs = list(pool.imap_unordered(_run, jobs, chunksize=1))
-    else:
-        recs = [_run(j) for j in jobs]
+    # Each record is appended to a partial file as it arrives: a run cut
+    # short (a restart of the container) is resumed from it
+    partial = Path(args.output + ".partial.jsonl")
+    done = []
+    if partial.exists():
+        done = [json.loads(line) for line in partial.read_text().splitlines() if line.strip()]
+    key_names = ("set", "name", "snr", "resol", "seed", "kind", "rule", "escale")
+
+    def key(p):
+        return tuple(p.get(k) for k in key_names)
+    seen = {key(r) for r in done if "error" not in r}
+    done = [r for r in done if "error" not in r]
+    jobs = [(p, args.cache if p["set"] == "windows" else rb.CACHE_DIR) for p in pts
+            if key(p) not in seen]
+    recs = list(done)
+    with partial.open("a") as fh:
+        if args.workers > 1:
+            with Pool(args.workers) as pool:
+                for rec in pool.imap_unordered(_run, jobs, chunksize=1):
+                    fh.write(json.dumps(rec, default=float) + "\n")
+                    fh.flush()
+                    recs.append(rec)
+        else:
+            for job in jobs:
+                rec = _run(job)
+                fh.write(json.dumps(rec, default=float) + "\n")
+                fh.flush()
+                recs.append(rec)
     out = dict(records=recs, seconds=time.time() - t0,
                constants=dict(knots=fp.KNOTS_KMS, windows=fp.WINDOW_KMS,
                               overlap=fp.OVERLAP_KMS, b_max=fp.B_MAX, tie=fp.TIE,

@@ -624,6 +624,10 @@ class _Path:
         self.density = density
         self.lines = [list(map(float, ln)) for ln in lines]
         self.origin = list(origin)
+        #: The lines born on this path (seeds, added, split): tested for
+        #: their removal wherever they are, also in the overlap with a
+        #: window already done, whose own path cannot test them any more
+        self.new = [False] * len(self.lines)
         self.lb = [_line_bounds(ln[0]) for ln in self.lines]
         self.c = c0.copy()
         self.c_lo = np.full(model.n_c, -np.inf)
@@ -645,6 +649,7 @@ class _Path:
             self.lines = [list(v) for v in lines[keep]]
             self.lb = [b for b, k in zip(self.lb, keep, strict=True) if k]
             self.origin = [o for o, k in zip(self.origin, keep, strict=True) if k]
+            self.new = [o for o, k in zip(self.new, keep, strict=True) if k]
             n = len(self.lines)
             p = np.concatenate([np.ravel(self.lines) if n else np.zeros(0), c])
             p, jac = _fit(self.m, p, self.lb, n, self.c_lo, self.c_hi)
@@ -715,7 +720,8 @@ class _Path:
         return costs, errs
 
     def removal(self) -> List[float]:
-        """The removal move (as 7e.0-bis): each line of the core taken out,
+        """The removal move (as 7e.0-bis): each line of the core, and each
+        line born on this path, taken out,
         its neighbours refitted on the pixels they reach, the rest fixed;
         the removals that improve the criterion kept, the most favourable
         first, none whose neighbours a kept removal moved. Returns the
@@ -739,7 +745,7 @@ class _Path:
         n_fine = len(m.lam_fine)
         tests: List[tuple] = []
         for j in range(n):
-            if not self.core[j]:
+            if not (self.core[j] or self.new[j]):
                 continue
             free = [i for i in range(n) if i != j
                     and abs(v_line[i] - v_line[j]) <= reach[i] + reach[j]]
@@ -814,6 +820,7 @@ class _Path:
             self.lines = [new_par.get(i, self.lines[i]) for i in keep]
             self.lb = [self.lb[i] for i in keep]
             self.origin = [self.origin[i] for i in keep]
+            self.new = [self.new[i] for i in keep]
         return [float(_lam_nm(lines[j, 0])) for j in gone]
 
     def additions(self, step: int, tabu_nm: List[float]) -> int:
@@ -853,11 +860,13 @@ class _Path:
                 self.lines[j] = new.pop(0)
                 self.lb[j] = _line_bounds(self.lines[j][0])
                 self.origin[j] = step + 1
+                self.new[j] = True
             added.append(pk["lam"])
             for ln in new:
                 self.lines.append(ln)
                 self.lb.append(_line_bounds(ln[0]))
                 self.origin.append(step + 1)
+                self.new.append(True)
         return len(added)
 
     def snapshot(self) -> dict:
@@ -903,6 +912,7 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
         path.lines.append(s)
         path.lb.append(_line_bounds(s[0]))
         path.origin.append(0)
+        path.new.append(True)
     tabu: List[float] = []
     history: List[float] = []
     best: Optional[dict] = None
