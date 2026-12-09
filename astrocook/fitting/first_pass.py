@@ -1064,6 +1064,11 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
             _polish(st)
         rerun = True
     records += run(blue, "forest", rule)
+    if settle and red:
+        # The red windows next to the Ly-a emission share the coefficients
+        # of its peak with the forest: settled again once the forest is done
+        for lo, hi, core in red[:2]:
+            _run_window(st, "red", lo, hi, core, rule, density, settle=True)
     # The final model, and the chi2 of each core with it (the chi2 of a
     # window at its own stop holds the lines of its overlap that the next
     # window adds)
