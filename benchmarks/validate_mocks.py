@@ -17,9 +17,20 @@ against the truth:
 Not a test (not collected by pytest): run it by hand, before and after a
 change, and compare the summaries. Usage::
 
-    python benchmarks/validate_mocks.py [--grid full|robustness|reduced|tiny]
-        [--workers N] [--json out.json] [--compare] [--compare-baseline]
-        [--save-reference]
+    python benchmarks/validate_mocks.py [--grid dev|realistic|full|robustness|
+        reduced|tiny] [--workers N] [--json out.json] [--compare]
+        [--compare-baseline] [--save-reference] [--cases ...] [--no-cache]
+
+*The benchmark of phase 7* (PR 7a.1-ter, Guido, 9 December 2026): the grid
+``realistic`` (134 realistic mocks of PR 7a.1-bis) at the milestones of the
+phase and for the ``--compare`` of a PR that must not change the numbers,
+against ``results/validate_mocks_realistic_reference.json``; the
+development set ``dev`` (16 mocks, the default, a few minutes on 4 cores
+with the mocks cached) for the question of a PR. Their cases, their cache
+and their metrics are in ``realistic_benchmark.py``. The grids ``full`` and
+``robustness`` below are frozen with their reference: not run during the
+development, once more at the closing of phase 7 (7.Z) for the continuity;
+``--save-reference`` refuses them.
 
 The full grid (135 mocks: S/N 10, 30, 100; R 8900, 45000, 140000; z_em
 2.5, 3.5, 4.5; 5 seeds) was agreed with Guido at the start of phase 4,
@@ -95,6 +106,9 @@ from astrocook.mocks.truthmap import (  # noqa: E402
     CATEGORIES, component_category, truth_map,
 )
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import realistic_benchmark as rb  # noqa: E402
+
 GRIDS = {
     "full": dict(snr=(10.0, 30.0, 100.0), resol=(8900.0, 45000.0, 140000.0),
                  z_em=(2.5, 3.5, 4.5), seeds=tuple(range(5))),
@@ -106,6 +120,16 @@ GRIDS = {
                        cases=("dla", "subdla", "bal", "emission", "telluric",
                               "proximity", "combined")),
 }
+#: The grids of the realistic mocks (phase 7, PR 7a.1-ter): a list of
+#: cases each (``realistic_benchmark``), not a product of axes. ``realistic``
+#: is the benchmark of phase 7 since that PR; ``full`` and ``robustness``
+#: are frozen with their reference (Guido, 9 December 2026)
+REALISTIC_GRIDS = {"dev": rb.DEV_SET, "realistic": rb.realistic_points()}
+#: The grids frozen with their reference (REFERENCE): run once more at the
+#: closing of phase 7 (7.Z), their reference not regenerated
+FROZEN_GRIDS = ("full", "robustness")
+#: The cache of the realistic mocks (``--cache-dir``; None: no cache)
+CACHE = {"dir": rb.CACHE_DIR}
 #: The cases of the grid robustness (phase 7, PR 7a.1)
 ROBUSTNESS_CASES = GRIDS["robustness"]["cases"]
 #: Sigma of the perturbation of the z_em given to the recipes in the grid
@@ -878,28 +902,42 @@ def system_column(system, fitted):
     return out
 
 
-def fit_metrics(truth, systems, systs):
-    """Components of doublets_auto against the true metal components.
-
-    True and fitted components of the same series are matched one to one,
-    closest first, within MATCH_KMS.
-    """
-    fitted = [c for c in (systs.components if systs else []) if c.series in METALS]
-    true = [c for s in systems for c in s["components"]]
-    n_in_system = [len(s["components"]) for s in systems for _ in s["components"]]
+def match_components(fitted, true):
+    """Pairs (i, j) of fitted and true components of the same series,
+    matched one to one, closest first, within MATCH_KMS."""
     pairs = sorted(((_dv(f.z, t.z), i, j) for i, f in enumerate(fitted)
                     for j, t in enumerate(true) if f.series == t.series),
                    key=lambda p: p[0])
-    used_f, used_t, matches = set(), set(), []
-    classes = ["spurious"] * len(fitted)
+    used_f, used_t, out = set(), set(), []
     for dv, i, j in pairs:
         if dv > MATCH_KMS:
             break
         if i not in used_f and j not in used_t:
             used_f.add(i)
             used_t.add(j)
-            matches.append((fitted[i], true[j], j))
-            classes[i] = _truth_class(fitted[i], true[j])
+            out.append((i, j))
+    return out
+
+
+def fit_components(systs):
+    """The fitted components of the metal species of the benchmark."""
+    return [c for c in (systs.components if systs else []) if c.series in METALS]
+
+
+def fit_metrics(truth, systems, systs):
+    """Components of doublets_auto against the true metal components.
+
+    True and fitted components of the same series are matched one to one,
+    closest first, within MATCH_KMS (:func:`match_components`).
+    """
+    fitted = fit_components(systs)
+    true = [c for s in systems for c in s["components"]]
+    n_in_system = [len(s["components"]) for s in systems for _ in s["components"]]
+    matches = []
+    classes = ["spurious"] * len(fitted)
+    for i, j in match_components(fitted, true):
+        matches.append((fitted[i], true[j], j))
+        classes[i] = _truth_class(fitted[i], true[j])
     pulls = {"z": [], "logN": [], "b": []}
     diffs = {"z": [], "logN": [], "b": []}
     by_category = {k: {"z": [], "logN": [], "b": []} for k in PULL_CATEGORIES}
@@ -1294,6 +1332,50 @@ def run_point(point):
         fit=fit_metrics(truth, systems, fit.systs), phase7=phase7)
 
 
+def run_realistic_point(case):
+    """Mock, chain and metrics of one case of the grids ``dev`` and
+    ``realistic`` (a record): the metrics of :func:`run_point` on the
+    systems of the mock split by species, and those of 7a.1-ter
+    (``realistic``). The record has ``case`` (the kind) and ``name``."""
+    snr, resol, z_em, seed = case["snr"], case["resol"], case["z_em"], case["seed"]
+    logging.disable(logging.WARNING)
+    t0 = time.time()
+    mock, added = rb.build_mock(case)
+    truth = mock.truth
+    systems = rb.species_systems(mock)
+    z_used, dv = z_em_perturbed(snr, resol, z_em, seed)
+    spec, tmap = rb.spectrum_and_map(truth, CACHE["dir"])
+    spec = spec.with_properties(z_em=z_used)
+    t_mock = time.time() - t0
+    cont, ident, fit, times = run_chain(spec)
+    t0 = time.time()
+    regions = continuum_regions(truth, tmap)
+    candidates = candidate_list(ident.spec)
+    phase7 = dict(
+        continuum=region_continuum_metrics(truth, cont.spec, regions),
+        forest_truth=forest_truth(truth, tmap), dz_em_est_kms=None,
+        telluric_false=telluric_false(truth, tmap, candidates),
+        pixels=pixel_metrics(truth, tmap, ident.spec, candidates))
+    phase7["calibration"] = hypothesis_calibration(truth, ident.spec)
+    phase7["sweep"] = sweep_metrics(truth, systems, ident.spec)
+    fitted = fit_components(fit.systs)
+    true = [c for s in systems for c in s["components"]]
+    detectable = [bool(is_detectable(s, truth)[0]) for s in systems]
+    realistic = rb.realistic_metrics(mock, added, tmap, cont.spec, fitted, true,
+                                     match_components(fitted, true), MATCH_KMS, systems,
+                                     detectable, fit)
+    times["metrics"] = time.time() - t0
+    damped = [s for s in mock.systems if s["kind"] == "damped"]
+    return dict(
+        snr=snr, resol=resol, z_em=z_em, seed=seed, case=case["kind"], name=case["name"],
+        strong=(f"{len(damped)} damped" if damped else None),
+        associated=added["associated"], z_em_used=z_used, dz_em_kms=dv,
+        n_pixels=len(cont.spec.x), times=dict(mock=t_mock, **times),
+        continuum=continuum_metrics(truth, cont.spec),
+        identification=identification_metrics(truth, systems, ident.spec),
+        fit=fit_metrics(truth, systems, fit.systs), phase7=phase7, realistic=realistic)
+
+
 # --- Summary ------------------------------------------------------------
 
 def _stats(values):
@@ -1374,6 +1456,9 @@ def summarize(records, key=None):
         species: completeness_by_significance(records, species) for species in METALS}
     if all("phase7" in r for r in records):
         out["phase7"] = summarize_phase7(records)
+    if all("realistic" in r for r in records):
+        out["realistic"] = rb.summarize_realistic(records, _stats)
+        out["column_by_flag"] = rb.column_by_flag(records, _stats)
     out["seconds"] = {k: float(np.sum([r["times"][k] for r in records]))
                       for k in records[0]["times"]}
     return out
@@ -1464,7 +1549,10 @@ def completeness_by_significance(records, species=None):
 
 def grid_points(grid, cases=None):
     """The points of ``grid``; of the grid robustness only the ``cases``
-    given (all with None)."""
+    given (all with None); of the realistic grids (REALISTIC_GRIDS) the
+    cases of the kinds given."""
+    if grid in REALISTIC_GRIDS:
+        return [p for p in REALISTIC_GRIDS[grid] if cases is None or p["kind"] in cases]
     g = GRIDS[grid]
     points = [(snr, resol, z_em, seed) for snr in g["snr"] for resol in g["resol"]
               for z_em in g["z_em"] for seed in g["seeds"]]
@@ -1474,18 +1562,30 @@ def grid_points(grid, cases=None):
     return points
 
 
+def _init_worker(chain, cache_dir):
+    set_chain(chain)
+    CACHE["dir"] = cache_dir
+
+
+def _run_any(point):
+    return run_realistic_point(point) if isinstance(point, dict) else run_point(point)
+
+
 def run(grid="full", workers=1, cases=None):
     points = grid_points(grid, cases)
     if workers > 1:
-        with Pool(workers, initializer=set_chain, initargs=(dict(CHAIN),)) as pool:
-            records = pool.map(run_point, points, chunksize=1)
+        with Pool(workers, initializer=_init_worker,
+                  initargs=(dict(CHAIN), CACHE["dir"])) as pool:
+            records = pool.map(_run_any, points, chunksize=1)
     else:
-        records = [run_point(p) for p in points]
+        records = [_run_any(p) for p in points]
     summary = dict(all=summarize(records), by_snr=summarize(records, "snr"),
                    by_resol=summarize(records, "resol"),
                    by_z_em=summarize(records, "z_em"))
-    if "cases" in GRIDS[grid]:
+    if grid in REALISTIC_GRIDS or "cases" in GRIDS[grid]:
         summary["by_case"] = summarize(records, "case")
+    if grid == "dev":
+        summary["by_name"] = summarize(records, "name")
     return dict(grid=grid, match_kms=MATCH_KMS, records=records, summary=summary)
 
 
@@ -1566,6 +1666,11 @@ def compare(summary, baseline):
 #: full, each under its name; the reference of ``--compare`` for both grids
 #: (the baseline of 2.2.0 above is history)
 REFERENCE = ROOT / "benchmarks" / "results" / "validate_mocks_robustness_baseline.json"
+#: The reference of the grid realistic (PR 7a.1-ter), the benchmark of phase
+#: 7 since then: ``--compare`` of the grids dev and realistic (dev against
+#: its own entry), ``--save-reference`` writes it. The reference of the
+#: frozen grids above is not regenerated any more
+REALISTIC_REFERENCE = ROOT / "benchmarks" / "results" / "validate_mocks_realistic_reference.json"
 
 
 def pixel_fractions(pixels):
@@ -1608,6 +1713,62 @@ def compare_phase7(summary, reference):
         old = before.get(key)
         mark = "" if old == value else "  *"
         print(f"{key:32s}{fmt(old):>12s}{fmt(value):>12s}{mark}")
+
+
+def compare_realistic(summary, reference):
+    """Print the numbers of 7a.1-ter of a run next to the reference."""
+    now = rb.key_numbers_realistic(summary)
+    before = rb.key_numbers_realistic(reference)
+    fmt = (lambda v: "-" if v is None else
+           (f"{v:.3f}" if isinstance(v, float) else str(v)))
+    print(f"{'':32s}{'reference':>12s}{'now':>12s}")
+    for key, value in now.items():
+        old = before.get(key)
+        mark = "" if old == value else "  *"
+        print(f"{key:32s}{fmt(old):>12s}{fmt(value):>12s}{mark}")
+
+
+def print_realistic(summary):
+    """Print the key numbers of the metrics of 7a.1-ter."""
+    r = summary.get("realistic")
+    if not r:
+        return
+    print(f"isolated components: {r['n_isolated']}; their pulls: " + ", ".join(
+        f"{par} median {p['median']:.2f} sigma {p['sigma']:.2f} (n {p['n']})"
+        for par, p in r["isolated_pulls"].items() if p))
+    for name, d in r["decomposition"].items():
+        if name != "by_kind" and d:
+            print(f"decomposition ({name}, {d['n_systems']} systems): fitted/true median "
+                  f"{d['median_ratio']:.2f}, mean {d['mean_ratio']:.2f}; with merges "
+                  f"{d['frac_merge']:.2f}, with splits {d['frac_split']:.2f}; missed "
+                  f"{d['n_missed']}")
+    for k, d in r["decomposition"]["by_kind"].items():
+        if d:
+            print(f"  {k} ({d['n_systems']}): fitted/true median {d['median_ratio']:.2f}, "
+                  f"merges {d['frac_merge']:.2f}, splits {d['frac_split']:.2f}")
+    for k, c in summary.get("column_by_flag", {}).items():
+        if c["pull"]:
+            print(f"system column, {k} ({c['pull']['n']}): diff median "
+                  f"{c['diff']['median']:+.3f}, pull median {c['pull']['median']:+.2f} "
+                  f"sigma {c['pull']['sigma']:.2f}")
+    t = r["telluric_overlap"]
+    if t:
+        print(f"telluric_overlap against the truth: tp {t['tp']} fp {t['fp']} fn {t['fn']} "
+              f"tn {t['tn']}")
+    sat = r["saturation"]
+    fmt = (lambda v: "-" if v is None else f"{v:.3f}")
+    print(f"saturated: true {fmt(sat['frac_true'])} of the true, flagged "
+          f"{fmt(sat['frac_flagged'])} of the fitted; on the matched pairs true "
+          f"{fmt(sat['frac_true_matched'])}, flagged {fmt(sat['frac_flagged_matched'])} "
+          f"{sat['matched']}")
+    print("forest transmission (z: true, forest alone, estimated, Becker et al. 2013): "
+          + ", ".join(
+        f"{z}: {v['t_true']:.3f} {v['t_forest']:.3f} {v['t_est']:.3f} {v['t_ref']:.3f}"
+        for z, v in r["transmission"].items()))
+    s1 = r["step1"]
+    print(f"step 1: forest continuum bias {fmt(s1['forest_bias'])}, scatter "
+          f"{fmt(s1['forest_scatter'])}; chi2_nu {fmt(s1['chi2_nu'])}; error_scale "
+          f"{s1['error_scale']}")
 
 
 def print_calibration(cal):
@@ -1653,20 +1814,27 @@ def print_phase7(summary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--grid", choices=sorted(GRIDS), default="full")
+    parser.add_argument("--grid", choices=sorted([*GRIDS, *REALISTIC_GRIDS]),
+                        default="dev",
+                        help="dev (16 mocks, a PR) and realistic (the benchmark of phase "
+                             "7, PR 7a.1-ter); full and robustness frozen")
+    parser.add_argument("--cache-dir", default=str(rb.CACHE_DIR),
+                        help="the cache of the realistic mocks and their truth maps")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="the realistic mocks made again, not cached")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--json", help="write the records and the summary here")
     parser.add_argument("--save-baseline", action="store_true",
                         help="write the summary of a full run as the baseline")
     parser.add_argument("--compare", action="store_true",
-                        help="compare the summary of a full or robustness run, and "
-                             "its metrics of phase 7, with the reference")
+                        help="compare the summary of a run, its metrics of phase 7 and "
+                             "of 7a.1-ter, with the reference of its grid")
     parser.add_argument("--compare-baseline", action="store_true",
                         help="compare the summary of a full run with the baseline "
                              "of 2.2.0 (history, PR 7c.1)")
     parser.add_argument("--save-reference", action="store_true",
-                        help="write the summary of a full or robustness run in the "
-                             "reference of phase 7")
+                        help="write the summary of a realistic or dev run in its "
+                             "reference (full and robustness are frozen)")
     parser.add_argument("--method", choices=("doublets", "hypotheses"), default=None,
                         help="the method of identify_lines and doublets_auto (PR 7c.4c)")
     parser.add_argument("--multiplets", default=None,
@@ -1689,9 +1857,10 @@ def main():
                         default=None,
                         help="the regions not split at their gaps (method hypotheses, "
                              "as PR 7c.4c)")
-    parser.add_argument("--cases", nargs="*", default=None, choices=ROBUSTNESS_CASES,
-                        help="only these cases of the grid robustness (a measure on part of "
-                             "it: not for --save-reference)")
+    parser.add_argument("--cases", nargs="*", default=None,
+                        choices=sorted({*ROBUSTNESS_CASES, *rb.CASES, "base"}),
+                        help="only these cases of the grid robustness or of the realistic "
+                             "grids (a measure on part of it: not for --save-reference)")
     parser.add_argument("--evidence", choices=["record", "decide"], default=None,
                         help="the Laplace evidence of the hypotheses (PR 7c.4d-quater, "
                              "method hypotheses): recorded next to the criteria, or deciding")
@@ -1702,6 +1871,12 @@ def main():
     args = parser.parse_args()
     if args.cases is not None and args.save_reference:
         parser.error("--save-reference needs the whole grid (no --cases)")
+    if args.save_reference and args.grid not in REALISTIC_GRIDS:
+        parser.error("the reference of the grids full and robustness is frozen (PR 7a.1-ter): "
+                     "--save-reference is for dev and realistic")
+    if args.save_baseline:
+        parser.error("the baseline of 2.2.0 is history (PR 7c.1): not written again")
+    CACHE["dir"] = None if args.no_cache else Path(args.cache_dir)
     set_chain(dict(method=args.method, multiplets=args.multiplets, max_added=args.max_added,
                    sweep=args.sweep, evidence=args.evidence,
                    split_gaps=args.split_gaps,
@@ -1713,6 +1888,7 @@ def main():
     result["seconds"] = time.time() - t0
     print_summary(result)
     print_phase7(result["summary"]["all"])
+    print_realistic(result["summary"]["all"])
     print(f"{result['seconds']:.0f} s")
     if args.json:
         with open(args.json, "w") as f:
@@ -1720,22 +1896,23 @@ def main():
     if args.compare_baseline and args.grid == "full":
         with open(BASELINE) as f:
             compare(result["summary"]["all"], json.load(f)["summary"]["all"])
-    reference = json.loads(REFERENCE.read_text()) if REFERENCE.exists() else {}
+    ref_path = REALISTIC_REFERENCE if args.grid in REALISTIC_GRIDS else REFERENCE
+    reference = json.loads(ref_path.read_text()) if ref_path.exists() else {}
     if args.compare and args.grid in reference:
-        compare(result["summary"]["all"], reference[args.grid]["summary"]["all"])
-        compare_phase7(result["summary"]["all"], reference[args.grid]["summary"]["all"])
-    if args.save_reference and args.grid in ("full", "robustness"):
+        ref_all = reference[args.grid]["summary"]["all"]
+        compare(result["summary"]["all"], ref_all)
+        compare_phase7(result["summary"]["all"], ref_all)
+        if args.grid in REALISTIC_GRIDS:
+            compare_realistic(result["summary"]["all"], ref_all)
+    elif args.compare:
+        print(f"no reference of the grid {args.grid} in {ref_path.name}")
+    if args.save_reference:
         from astrocook import __version__
+        # The summaries by mock of the grid dev stay in --json, not here
+        summary = {k: v for k, v in result["summary"].items() if k != "by_name"}
         reference[args.grid] = dict(astrocook_version=__version__, match_kms=MATCH_KMS,
-                                    summary=result["summary"])
-        REFERENCE.write_text(json.dumps(reference, indent=1))
-    if args.save_baseline and args.grid == "full":
-        from astrocook import __version__
-        BASELINE.parent.mkdir(exist_ok=True)
-        with open(BASELINE, "w") as f:
-            json.dump(dict(astrocook_version=__version__, grid=args.grid,
-                           match_kms=MATCH_KMS, summary=result["summary"]),
-                      f, indent=1)
+                                    chain=dict(CHAIN), summary=summary)
+        ref_path.write_text(json.dumps(reference, indent=1))
 
 
 if __name__ == "__main__":

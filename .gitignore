@@ -68,3 +68,4 @@ astrocook.egg-info/
 
 # Spectra for the screenshots of the tutorials (docs/screenshots/README.md)
 docs/screenshots/data/
+benchmarks/.cache/
