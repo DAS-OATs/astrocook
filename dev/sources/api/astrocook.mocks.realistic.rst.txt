@@ -1,0 +1,7 @@
+astrocook.mocks.realistic module
+================================
+
+.. automodule:: astrocook.mocks.realistic
+   :members:
+   :show-inheritance:
+   :undoc-members:

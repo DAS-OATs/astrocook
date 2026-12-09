@@ -633,6 +633,140 @@
 
 
 
+<div class="viewcode-block" id="ContinuumShape">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ContinuumShape</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A broken power law and a smooth perturbation of the continuum</span>
+<span class="sd">    (phase 7, PR 7a.1-bis).</span>
+
+<span class="sd">    Blueward of ``break_rest_nm`` (quasar frame) the power law of</span>
+<span class="sd">    :class:`MockTruth` (``cont_slope``) continues with the slope</span>
+<span class="sd">    ``slope_blue`` (F_lambda ~ lambda^slope), joined continuously at the</span>
+<span class="sd">    break; ``None`` keeps one power law. The whole continuum (the emission</span>
+<span class="sd">    lines included) is multiplied by 1 + p(lambda), with p a cubic spline</span>
+<span class="sd">    through values drawn from a Gaussian of dispersion</span>
+<span class="sd">    ``perturbation_rms`` at knots every ``perturbation_scale_kms``, from the</span>
+<span class="sd">    seed of the mock (reproducible, not stored): a shape the emission</span>
+<span class="sd">    model must follow, for the prior on the continuum of the forest</span>
+<span class="sd">    (``design/whole_model.md``, 4.3). Parametric, not the shape of a real</span>
+<span class="sd">    continuum (those wait for 7a.4).</span>
+<span class="sd">    """</span>
+    <span class="n">break_rest_nm</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">slope_blue</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">perturbation_rms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">perturbation_scale_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5000.0</span></div>
+
+
+
+<div class="viewcode-block" id="NoiseModel">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NoiseModel</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Realistic errors of a mock (phase 7, PR 7a.1-bis), each an option,</span>
+<span class="sd">    off at its default.</span>
+
+<span class="sd">    - ``blaze_depth``, ``order_width_kms``: the S/N falls by the fraction</span>
+<span class="sd">      ``blaze_depth`` at the edges of echelle orders ``order_width_kms``</span>
+<span class="sd">      wide (uniform in velocity), as sin^2 of the phase in the order (the</span>
+<span class="sd">      blaze, with what the merging of the orders leaves of it);</span>
+<span class="sd">    - ``blue_fall_nm``, ``blue_fall_width_nm``: the S/N multiplied by</span>
+<span class="sd">      (1 + tanh((lambda - blue_fall_nm) / blue_fall_width_nm)) / 2, the</span>
+<span class="sd">      fall of the efficiency of the blue arm (at least 2 per cent of the</span>
+<span class="sd">      nominal S/N);</span>
+<span class="sd">    - ``arm_gaps_nm``: ranges (nm) with no pixels, the gaps between the</span>
+<span class="sd">      arms or the CCDs (the pixels are removed from the spectrum and from</span>
+<span class="sd">      the truth map);</span>
+<span class="sd">    - ``rebin_pixel``: the noise is drawn on native pixels of this size</span>
+<span class="sd">      (in pixels of the mock), shifted by ``rebin_phase`` pixels, and</span>
+<span class="sd">      rebinned onto the pixels of the mock by their overlap: the noise of</span>
+<span class="sd">      adjacent pixels is correlated, its variance per pixel unchanged;</span>
+<span class="sd">    - ``error_scale``: the error column ``dy`` is the true sigma times</span>
+<span class="sd">      this (F29; the noise itself is drawn with the true sigma).</span>
+<span class="sd">    """</span>
+    <span class="n">blaze_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">order_width_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3500.0</span>
+    <span class="n">blue_fall_nm</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">blue_fall_width_nm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span>
+    <span class="n">arm_gaps_nm</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">rebin_pixel</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">rebin_phase</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.37</span>
+    <span class="n">error_scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span></div>
+
+
+
+<div class="viewcode-block" id="GivenPixels">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GivenPixels</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A pixel grid given as arrays (phase 7, PR 7a.1-bis), the base of the</span>
+<span class="sd">    semi-twins and the twins (7a.3): the edges of each pixel (nm,</span>
+<span class="sd">    increasing, contiguous or not), and optionally the true error</span>
+<span class="sd">    (``sigma``, used in place of ``cont / snr``) and the continuum</span>
+<span class="sd">    (``cont``, used in place of the power law, its shape and emission</span>
+<span class="sd">    lines), one value per pixel. The model is computed on sub-pixels of</span>
+<span class="sd">    ``dv_kms / oversample`` uniform in velocity over the whole range, and</span>
+<span class="sd">    averaged over each pixel."""</span>
+    <span class="n">xmin_nm</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">xmax_nm</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">sigma</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">cont</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="GivenPixels.from_arrays">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.from_arrays">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_arrays</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">xmin_nm</span><span class="p">,</span> <span class="n">xmax_nm</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cont</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"GivenPixels"</span><span class="p">:</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">tup</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">a</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">tup</span><span class="p">(</span><span class="n">xmin_nm</span><span class="p">),</span> <span class="n">tup</span><span class="p">(</span><span class="n">xmax_nm</span><span class="p">),</span> <span class="n">tup</span><span class="p">(</span><span class="n">sigma</span><span class="p">),</span> <span class="n">tup</span><span class="p">(</span><span class="n">cont</span><span class="p">))</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TelluricExposures">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TelluricExposures</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The tellurics of a combined spectrum (phase 7, PR 7a.1-bis; block</span>
+<span class="sd">    7e, "Tellurics in a combined spectrum").</span>
+
+<span class="sd">    Each exposure has its own telluric absorption (a</span>
+<span class="sd">    :class:`TelluricModel`: depth by airmass and PWV, and the shift of the</span>
+<span class="sd">    barycentric correction, in the frame of the spectrum), its own noise,</span>
+<span class="sd">    with the variance of the combined spectrum times sum(w) / w_e, and</span>
+<span class="sd">    its weight ``w_e`` (``weights``, ``None``: equal). The exposures are</span>
+<span class="sd">    combined pixel by pixel by their weighted mean after a clipping of</span>
+<span class="sd">    those more than ``clip_sigma`` of their sigma from the median of the</span>
+<span class="sd">    exposures (``None``: no clipping; with two exposures or one, none: the</span>
+<span class="sd">    median of two is their mean); the error is that of the mean of the</span>
+<span class="sd">    exposures kept. On the telluric lines the clipping rejects the</span>
+<span class="sd">    exposures whose lines differ from the median, so the combined flux is</span>
+<span class="sd">    not the mean of the exposures there (the column ``mock_flux`` is that</span>
+<span class="sd">    mean, without noise).</span>
+
+<span class="sd">    With ``column`` the spectrum has the column ``telluric`` (phase 7-ter):</span>
+<span class="sd">    the weighted mean of the transmissions of the exposures, convolved,</span>
+<span class="sd">    raised to the power 1 + ``column_residual`` (a correction that is</span>
+<span class="sd">    not perfect: its optical depth off by that fraction).</span>
+<span class="sd">    """</span>
+    <span class="n">exposures</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">TelluricModel</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">weights</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">clip_sigma</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">3.0</span>
+    <span class="n">column</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">column_residual</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.03</span>
+
+<div class="viewcode-block" id="TelluricExposures.normalized_weights">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.normalized_weights">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">normalized_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="ow">or</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">exposures</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">exposures</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"weights must have one value per exposure"</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">w</span><span class="p">)</span></div>
+</div>
+
+
+
 <div class="viewcode-block" id="MockTruth">
 <a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth">[docs]</a>
 <span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -675,6 +809,16 @@
 <span class="sd">    ``resol``, which is still written in the ``resol`` column (the R a</span>
 <span class="sd">    Gaussian fit would assume); the spectrum carries the table. Its kernel</span>
 <span class="sd">    must be resolved by the sub-pixels (``oversample``).</span>
+
+<span class="sd">    Added in PR 7a.1-bis (the realistic mocks), all off by default:</span>
+<span class="sd">    ``continuum_shape`` (:class:`ContinuumShape`), ``noise_model``</span>
+<span class="sd">    (:class:`NoiseModel`), ``pixels`` (:class:`GivenPixels`, a given pixel</span>
+<span class="sd">    grid, error and continuum), ``telluric_exposures``</span>
+<span class="sd">    (:class:`TelluricExposures`, in place of ``telluric``) and</span>
+<span class="sd">    ``tau_floor``: when set, each line is computed only where its optical</span>
+<span class="sd">    depth (core or damping wings) is above this value, for the mocks with</span>
+<span class="sd">    thousands of lines and the whole Lyman series (the transmission is</span>
+<span class="sd">    exact to about ``tau_floor`` per line).</span>
 <span class="sd">    """</span>
     <span class="n">components</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">]</span>
     <span class="n">lam_min_nm</span><span class="p">:</span> <span class="nb">float</span>
@@ -697,6 +841,11 @@
     <span class="n">telluric</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TelluricModel</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">proximity_kms</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">lsf</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MockLSF</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">continuum_shape</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ContinuumShape</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">noise_model</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NoiseModel</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">pixels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">GivenPixels</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">telluric_exposures</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TelluricExposures</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">tau_floor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="MockTruth.to_dict">
 <a class="viewcode-back" href="../../../api/astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.to_dict">[docs]</a>
@@ -717,6 +866,20 @@
             <span class="n">data</span><span class="p">[</span><span class="s2">"telluric"</span><span class="p">]</span> <span class="o">=</span> <span class="n">TelluricModel</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">[</span><span class="s2">"telluric"</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lsf"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">data</span><span class="p">[</span><span class="s2">"lsf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">MockLSF</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lsf"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"continuum_shape"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"continuum_shape"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ContinuumShape</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">[</span><span class="s2">"continuum_shape"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"noise_model"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">nm</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"noise_model"</span><span class="p">])</span>
+            <span class="n">nm</span><span class="p">[</span><span class="s2">"arm_gaps_nm"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">nm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"arm_gaps_nm"</span><span class="p">,</span> <span class="p">()))</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"noise_model"</span><span class="p">]</span> <span class="o">=</span> <span class="n">NoiseModel</span><span class="p">(</span><span class="o">**</span><span class="n">nm</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pixels"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"pixels"</span><span class="p">]</span> <span class="o">=</span> <span class="n">GivenPixels</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">[</span><span class="s2">"pixels"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"telluric_exposures"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">te</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"telluric_exposures"</span><span class="p">])</span>
+            <span class="n">te</span><span class="p">[</span><span class="s2">"exposures"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">TelluricModel</span><span class="p">(</span><span class="o">**</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">te</span><span class="p">[</span><span class="s2">"exposures"</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">te</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"weights"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">te</span><span class="p">[</span><span class="s2">"weights"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">te</span><span class="p">[</span><span class="s2">"weights"</span><span class="p">])</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"telluric_exposures"</span><span class="p">]</span> <span class="o">=</span> <span class="n">TelluricExposures</span><span class="p">(</span><span class="o">**</span><span class="n">te</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span></div>
 
 

@@ -509,9 +509,12 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html">astrocook.mocks.systems module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html">astrocook.mocks.truth module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truthmap.html">astrocook.mocks.truthmap module</a></li>
@@ -585,15 +588,45 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.make_grid"><code class="docutils literal notranslate"><span class="pre">make_grid()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.pixel_grid"><code class="docutils literal notranslate"><span class="pre">pixel_grid()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.subpixel_grid"><code class="docutils literal notranslate"><span class="pre">subpixel_grid()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.components_optical_depth"><code class="docutils literal notranslate"><span class="pre">components_optical_depth()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.bal_tau"><code class="docutils literal notranslate"><span class="pre">bal_tau()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.pixel_transmission"><code class="docutils literal notranslate"><span class="pre">pixel_transmission()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.exposure_fluxes"><code class="docutils literal notranslate"><span class="pre">exposure_fluxes()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.telluric_exposures_transmission"><code class="docutils literal notranslate"><span class="pre">telluric_exposures_transmission()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.normalized_flux"><code class="docutils literal notranslate"><span class="pre">normalized_flux()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.continuum"><code class="docutils literal notranslate"><span class="pre">continuum()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.snr_factor"><code class="docutils literal notranslate"><span class="pre">snr_factor()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.noise_sigma"><code class="docutils literal notranslate"><span class="pre">noise_sigma()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.rebinned_noise"><code class="docutils literal notranslate"><span class="pre">rebinned_noise()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.unit_noise"><code class="docutils literal notranslate"><span class="pre">unit_noise()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.observed_pixels"><code class="docutils literal notranslate"><span class="pre">observed_pixels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.spike_indices"><code class="docutils literal notranslate"><span class="pre">spike_indices()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html#astrocook.mocks.generate.generate"><code class="docutils literal notranslate"><span class="pre">generate()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.LOGN_L"><code class="docutils literal notranslate"><span class="pre">LOGN_L</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.LOGN_U"><code class="docutils literal notranslate"><span class="pre">LOGN_U</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.LOGN_C"><code class="docutils literal notranslate"><span class="pre">LOGN_C</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.B_SIGMA_HR"><code class="docutils literal notranslate"><span class="pre">B_SIGMA_HR</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent"><code class="docutils literal notranslate"><span class="pre">IGMComponent</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.name"><code class="docutils literal notranslate"><span class="pre">IGMComponent.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.amplitude"><code class="docutils literal notranslate"><span class="pre">IGMComponent.amplitude</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.beta"><code class="docutils literal notranslate"><span class="pre">IGMComponent.beta</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.z_breaks"><code class="docutils literal notranslate"><span class="pre">IGMComponent.z_breaks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.gammas"><code class="docutils literal notranslate"><span class="pre">IGMComponent.gammas</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.dndz"><code class="docutils literal notranslate"><span class="pre">IGMComponent.dndz()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.IGMComponent.__init__"><code class="docutils literal notranslate"><span class="pre">IGMComponent.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.INOUE_LAF"><code class="docutils literal notranslate"><span class="pre">INOUE_LAF</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.column_fraction"><code class="docutils literal notranslate"><span class="pre">column_fraction()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.expected_absorbers"><code class="docutils literal notranslate"><span class="pre">expected_absorbers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.hui_rutledge_b"><code class="docutils literal notranslate"><span class="pre">hui_rutledge_b()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.inoue_absorbers"><code class="docutils literal notranslate"><span class="pre">inoue_absorbers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html#astrocook.mocks.igm.mean_transmission_becker13"><code class="docutils literal notranslate"><span class="pre">mean_transmission_becker13()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a><ul>
@@ -619,6 +652,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.SIGMA_LYMAN_LIMIT"><code class="docutils literal notranslate"><span class="pre">SIGMA_LYMAN_LIMIT</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.transitions"><code class="docutils literal notranslate"><span class="pre">transitions()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.optical_depth"><code class="docutils literal notranslate"><span class="pre">optical_depth()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.add_optical_depth_local"><code class="docutils literal notranslate"><span class="pre">add_optical_depth_local()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.is_hydrogen"><code class="docutils literal notranslate"><span class="pre">is_hydrogen()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.lyman_limit_optical_depth"><code class="docutils literal notranslate"><span class="pre">lyman_limit_optical_depth()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html#astrocook.mocks.physics.convolve_velocity"><code class="docutils literal notranslate"><span class="pre">convolve_velocity()</span></code></a></li>
@@ -636,6 +670,63 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html#astrocook.mocks.populations.metal_systems"><code class="docutils literal notranslate"><span class="pre">metal_systems()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html#astrocook.mocks.populations.strong_hi_systems"><code class="docutils literal notranslate"><span class="pre">strong_hi_systems()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html#astrocook.mocks.populations.associated_absorbers"><code class="docutils literal notranslate"><span class="pre">associated_absorbers()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.PIXELS_PER_FWHM"><code class="docutils literal notranslate"><span class="pre">PIXELS_PER_FWHM</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.Z_CIV_MIN"><code class="docutils literal notranslate"><span class="pre">Z_CIV_MIN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.RealisticMock"><code class="docutils literal notranslate"><span class="pre">RealisticMock</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.RealisticMock.truth"><code class="docutils literal notranslate"><span class="pre">RealisticMock.truth</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.RealisticMock.systems"><code class="docutils literal notranslate"><span class="pre">RealisticMock.systems</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.realistic.html#id0"><code class="docutils literal notranslate"><span class="pre">RealisticMock.truth</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.realistic.html#id1"><code class="docutils literal notranslate"><span class="pre">RealisticMock.systems</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.RealisticMock.saturated_fractions"><code class="docutils literal notranslate"><span class="pre">RealisticMock.saturated_fractions()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.RealisticMock.__init__"><code class="docutils literal notranslate"><span class="pre">RealisticMock.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html#astrocook.mocks.realistic.realistic_truth"><code class="docutils literal notranslate"><span class="pre">realistic_truth()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.mocks.systems.html">astrocook.mocks.systems module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.ION_SERIES"><code class="docutils literal notranslate"><span class="pre">ION_SERIES</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.ATOMIC_MASS"><code class="docutils literal notranslate"><span class="pre">ATOMIC_MASS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.THERMAL_FRACTION"><code class="docutils literal notranslate"><span class="pre">THERMAL_FRACTION</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.SOLAR"><code class="docutils literal notranslate"><span class="pre">SOLAR</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.DEPLETION"><code class="docutils literal notranslate"><span class="pre">DEPLETION</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.DAMPED_IONS"><code class="docutils literal notranslate"><span class="pre">DAMPED_IONS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.element"><code class="docutils literal notranslate"><span class="pre">element()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.thermal_b"><code class="docutils literal notranslate"><span class="pre">thermal_b()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation"><code class="docutils literal notranslate"><span class="pre">CIVPopulation</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.dndz_125"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.dndz_125</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.logn_range"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.logn_range</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.betas"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.betas</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.logn_break"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.logn_break</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.mean_components"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.mean_components</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.max_components"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.max_components</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.gap_kms"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.gap_kms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.b_median"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.b_median</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.b_sigma_ln"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.b_sigma_ln</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.high"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.high</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.low_rate"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.low_rate</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.cii_civ"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.cii_civ</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.siii_cii"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.siii_cii</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.low_b_factor"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.low_b_factor</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.low_ions"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.low_ions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.fraction_above"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.fraction_above()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.mean_n"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.mean_n()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.systems_per_unit_z"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.systems_per_unit_z()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.__init__"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.DEFAULT_CIV"><code class="docutils literal notranslate"><span class="pre">DEFAULT_CIV</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.civ_system"><code class="docutils literal notranslate"><span class="pre">civ_system()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.civ_systems"><code class="docutils literal notranslate"><span class="pre">civ_systems()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.crowded_system"><code class="docutils literal notranslate"><span class="pre">crowded_system()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.mgii_systems"><code class="docutils literal notranslate"><span class="pre">mgii_systems()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.dla_metallicity_mean"><code class="docutils literal notranslate"><span class="pre">dla_metallicity_mean()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.damped_metals"><code class="docutils literal notranslate"><span class="pre">damped_metals()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.tau0_weak_line"><code class="docutils literal notranslate"><span class="pre">tau0_weak_line()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html#astrocook.mocks.systems.saturated_fraction"><code class="docutils literal notranslate"><span class="pre">saturated_fraction()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a><ul>
@@ -684,6 +775,45 @@
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricModel.__init__"><code class="docutils literal notranslate"><span class="pre">TelluricModel.__init__()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape"><code class="docutils literal notranslate"><span class="pre">ContinuumShape</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape.break_rest_nm"><code class="docutils literal notranslate"><span class="pre">ContinuumShape.break_rest_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape.slope_blue"><code class="docutils literal notranslate"><span class="pre">ContinuumShape.slope_blue</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape.perturbation_rms"><code class="docutils literal notranslate"><span class="pre">ContinuumShape.perturbation_rms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape.perturbation_scale_kms"><code class="docutils literal notranslate"><span class="pre">ContinuumShape.perturbation_scale_kms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.ContinuumShape.__init__"><code class="docutils literal notranslate"><span class="pre">ContinuumShape.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel"><code class="docutils literal notranslate"><span class="pre">NoiseModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.blaze_depth"><code class="docutils literal notranslate"><span class="pre">NoiseModel.blaze_depth</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.order_width_kms"><code class="docutils literal notranslate"><span class="pre">NoiseModel.order_width_kms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.blue_fall_nm"><code class="docutils literal notranslate"><span class="pre">NoiseModel.blue_fall_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.blue_fall_width_nm"><code class="docutils literal notranslate"><span class="pre">NoiseModel.blue_fall_width_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.arm_gaps_nm"><code class="docutils literal notranslate"><span class="pre">NoiseModel.arm_gaps_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.rebin_pixel"><code class="docutils literal notranslate"><span class="pre">NoiseModel.rebin_pixel</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.rebin_phase"><code class="docutils literal notranslate"><span class="pre">NoiseModel.rebin_phase</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.error_scale"><code class="docutils literal notranslate"><span class="pre">NoiseModel.error_scale</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.NoiseModel.__init__"><code class="docutils literal notranslate"><span class="pre">NoiseModel.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels"><code class="docutils literal notranslate"><span class="pre">GivenPixels</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.xmin_nm"><code class="docutils literal notranslate"><span class="pre">GivenPixels.xmin_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.xmax_nm"><code class="docutils literal notranslate"><span class="pre">GivenPixels.xmax_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.sigma"><code class="docutils literal notranslate"><span class="pre">GivenPixels.sigma</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.cont"><code class="docutils literal notranslate"><span class="pre">GivenPixels.cont</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.from_arrays"><code class="docutils literal notranslate"><span class="pre">GivenPixels.from_arrays()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.GivenPixels.__init__"><code class="docutils literal notranslate"><span class="pre">GivenPixels.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures"><code class="docutils literal notranslate"><span class="pre">TelluricExposures</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.exposures"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.exposures</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.weights"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.weights</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.clip_sigma"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.clip_sigma</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.column"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.column</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.column_residual"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.column_residual</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.normalized_weights"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.normalized_weights()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.TelluricExposures.__init__"><code class="docutils literal notranslate"><span class="pre">TelluricExposures.__init__()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth"><code class="docutils literal notranslate"><span class="pre">MockTruth</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.components"><code class="docutils literal notranslate"><span class="pre">MockTruth.components</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.lam_min_nm"><code class="docutils literal notranslate"><span class="pre">MockTruth.lam_min_nm</span></code></a></li>
@@ -706,6 +836,11 @@
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.telluric"><code class="docutils literal notranslate"><span class="pre">MockTruth.telluric</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.proximity_kms"><code class="docutils literal notranslate"><span class="pre">MockTruth.proximity_kms</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.lsf"><code class="docutils literal notranslate"><span class="pre">MockTruth.lsf</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.continuum_shape"><code class="docutils literal notranslate"><span class="pre">MockTruth.continuum_shape</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.noise_model"><code class="docutils literal notranslate"><span class="pre">MockTruth.noise_model</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.pixels"><code class="docutils literal notranslate"><span class="pre">MockTruth.pixels</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.telluric_exposures"><code class="docutils literal notranslate"><span class="pre">MockTruth.telluric_exposures</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.tau_floor"><code class="docutils literal notranslate"><span class="pre">MockTruth.tau_floor</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.to_dict"><code class="docutils literal notranslate"><span class="pre">MockTruth.to_dict()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.from_dict"><code class="docutils literal notranslate"><span class="pre">MockTruth.from_dict()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth.to_json"><code class="docutils literal notranslate"><span class="pre">MockTruth.to_json()</span></code></a></li>
@@ -760,6 +895,15 @@ asymmetries (<code class="xref py py-data docutils literal notranslate"><span cl
 of the forest and associated absorbers (<code class="xref py py-func docutils literal notranslate"><span class="pre">lya_forest()</span></code>,
 <code class="xref py py-func docutils literal notranslate"><span class="pre">associated_absorbers()</span></code>), and the truth map, what absorbs each pixel
 (<code class="xref py py-func docutils literal notranslate"><span class="pre">truth_map()</span></code>).</p>
+<p>The realistic mocks (PR 7a.1-bis), each part an option off by default:
+the forest, Lyman-limit systems and DLAs of Inoue et al. 2014
+(<a class="reference internal" href="astrocook.mocks.igm.html#module-astrocook.mocks.igm" title="astrocook.mocks.igm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">astrocook.mocks.igm</span></code></a>), metal systems of several species with one
+kinematics, crowded saturated systems and the metals of the damped
+systems (<a class="reference internal" href="astrocook.mocks.systems.html#module-astrocook.mocks.systems" title="astrocook.mocks.systems"><code class="xref py py-mod docutils literal notranslate"><span class="pre">astrocook.mocks.systems</span></code></a>), a broken power-law continuum
+with a smooth perturbation (<code class="xref py py-class docutils literal notranslate"><span class="pre">ContinuumShape</span></code>), realistic errors
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">NoiseModel</span></code>), a given pixel grid, error and continuum
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">GivenPixels</span></code>), the tellurics of a combined spectrum
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">TelluricExposures</span></code>), and the builder <code class="xref py py-func docutils literal notranslate"><span class="pre">realistic_truth()</span></code>.</p>
 </section>
 </section>
 

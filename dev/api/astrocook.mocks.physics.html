@@ -509,9 +509,12 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html">astrocook.mocks.systems module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html">astrocook.mocks.truth module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truthmap.html">astrocook.mocks.truthmap module</a></li>
@@ -621,6 +624,19 @@ H(a, u) = Re[w(u + i a)].</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.physics.add_optical_depth_local">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.physics.</span></span><span class="sig-name descname"><span class="pre">add_optical_depth_local</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tau</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam_ang</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">series</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logN</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">btur</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/physics.html#add_optical_depth_local"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.physics.add_optical_depth_local" title="Link to this definition">#</a></dt>
+<dd><p>Add to <code class="docutils literal notranslate"><span class="pre">tau</span></code> the optical depth of one component (as
+<a class="reference internal" href="#astrocook.mocks.physics.optical_depth" title="astrocook.mocks.physics.optical_depth"><code class="xref py py-func docutils literal notranslate"><span class="pre">optical_depth()</span></code></a>), each line computed only where it is above
+<code class="docutils literal notranslate"><span class="pre">floor</span></code>: within the larger of the Gaussian core, <a href="#id1"><span class="problematic" id="id2">|u|</span></a> &lt;=
+sqrt(ln(tau_0 / floor)), and of the damping wings, tau_0 a / (sqrt(pi)
+u^2) &gt;= floor, with tau_0 the optical depth at the centre of the
+Gaussian (an upper bound of the Voigt one). <code class="docutils literal notranslate"><span class="pre">lam_ang</span></code> must be
+increasing. Lines whose tau_0 is below <code class="docutils literal notranslate"><span class="pre">floor</span></code> are skipped: the
+transmission is exact to about <code class="docutils literal notranslate"><span class="pre">floor</span></code> per line.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.physics.is_hydrogen">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.physics.</span></span><span class="sig-name descname"><span class="pre">is_hydrogen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">series</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/physics.html#is_hydrogen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.physics.is_hydrogen" title="Link to this definition">#</a></dt>
 <dd><p>True if the series has H I Lyman lines.</p>
@@ -724,6 +740,7 @@ f lambda to that of CIV 1548 (times the ratio of the columns).</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.SIGMA_LYMAN_LIMIT"><code class="docutils literal notranslate"><span class="pre">SIGMA_LYMAN_LIMIT</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.transitions"><code class="docutils literal notranslate"><span class="pre">transitions()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.optical_depth"><code class="docutils literal notranslate"><span class="pre">optical_depth()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.add_optical_depth_local"><code class="docutils literal notranslate"><span class="pre">add_optical_depth_local()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.is_hydrogen"><code class="docutils literal notranslate"><span class="pre">is_hydrogen()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.lyman_limit_optical_depth"><code class="docutils literal notranslate"><span class="pre">lyman_limit_optical_depth()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.physics.convolve_velocity"><code class="docutils literal notranslate"><span class="pre">convolve_velocity()</span></code></a></li>

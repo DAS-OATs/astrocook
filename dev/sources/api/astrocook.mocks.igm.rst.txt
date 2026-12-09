@@ -1,0 +1,7 @@
+astrocook.mocks.igm module
+==========================
+
+.. automodule:: astrocook.mocks.igm
+   :members:
+   :show-inheritance:
+   :undoc-members:

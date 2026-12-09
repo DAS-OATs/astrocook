@@ -54,7 +54,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astrocook.mocks.lsf module" href="astrocook.mocks.lsf.html" />
+    <link rel="next" title="astrocook.mocks.igm module" href="astrocook.mocks.igm.html" />
     <link rel="prev" title="astrocook.mocks package" href="astrocook.mocks.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -509,9 +509,12 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html">astrocook.mocks.systems module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html">astrocook.mocks.truth module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truthmap.html">astrocook.mocks.truthmap module</a></li>
@@ -598,17 +601,28 @@
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.pixel_grid">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">pixel_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#pixel_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.pixel_grid" title="Link to this definition">#</a></dt>
+<dd><p>Pixel centres and edges (nm) of <code class="docutils literal notranslate"><span class="pre">truth</span></code>: those of
+<a class="reference internal" href="#astrocook.mocks.generate.make_grid" title="astrocook.mocks.generate.make_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_grid()</span></code></a>, or of the given pixels (<code class="docutils literal notranslate"><span class="pre">truth.pixels</span></code>), before
+the gaps of <code class="docutils literal notranslate"><span class="pre">truth.noise_model</span></code> are removed.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.generate.subpixel_grid">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">subpixel_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#subpixel_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.subpixel_grid" title="Link to this definition">#</a></dt>
 <dd><p>Pixel centres and the <code class="docutils literal notranslate"><span class="pre">oversample</span></code> sub-pixels per pixel (nm) on
-which the model of <code class="docutils literal notranslate"><span class="pre">truth</span></code> is computed.</p>
+which the model of <code class="docutils literal notranslate"><span class="pre">truth</span></code> is computed (with given pixels, a grid
+uniform in velocity over their range, see
+<code class="xref py py-class docutils literal notranslate"><span class="pre">GivenPixels</span></code>).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.generate.components_optical_depth">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">components_optical_depth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#components_optical_depth"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.components_optical_depth" title="Link to this definition">#</a></dt>
 <dd><p>Optical depth of <code class="docutils literal notranslate"><span class="pre">components</span></code> (with their Lyman limit, if
-<code class="docutils literal notranslate"><span class="pre">truth.lyman_limit</span></code>) at the wavelengths <code class="docutils literal notranslate"><span class="pre">sub_nm</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">truth.lyman_limit</span></code>) at the wavelengths <code class="docutils literal notranslate"><span class="pre">sub_nm</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">truth.tau_floor</span></code> each line only where it is above that value.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -626,13 +640,30 @@ of <code class="docutils literal notranslate"><span class="pre">truth.resol</spa
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.exposure_fluxes">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">exposure_fluxes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#exposure_fluxes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.exposure_fluxes" title="Link to this definition">#</a></dt>
+<dd><p>Noiseless normalised flux of each exposure of
+<code class="docutils literal notranslate"><span class="pre">truth.telluric_exposures</span></code> (each with its own tellurics).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.telluric_exposures_transmission">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">telluric_exposures_transmission</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#telluric_exposures_transmission"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.telluric_exposures_transmission" title="Link to this definition">#</a></dt>
+<dd><p>The weighted mean of the telluric transmissions of the exposures,
+convolved and averaged over the pixels (before the gaps).</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.generate.normalized_flux">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">normalized_flux</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#normalized_flux"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.normalized_flux" title="Link to this definition">#</a></dt>
 <dd><p>Noiseless normalised flux, convolved and averaged over each pixel.</p>
 <p>The model is computed on <code class="docutils literal notranslate"><span class="pre">oversample</span></code> sub-pixels per pixel, convolved
 with the instrumental profile on that grid, then averaged over the
 sub-pixels of each pixel. The absorbers, the BAL troughs and the
-tellurics (in the observed frame) all come before the convolution.</p>
+tellurics (in the observed frame) all come before the convolution.
+With <code class="docutils literal notranslate"><span class="pre">telluric_exposures</span></code>, the weighted mean of the exposures. The
+pixels are all those of the grid (the gaps of <code class="docutils literal notranslate"><span class="pre">noise_model</span></code> are
+removed by <a class="reference internal" href="#astrocook.mocks.generate.generate" title="astrocook.mocks.generate.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a>, see <a class="reference internal" href="#astrocook.mocks.generate.observed_pixels" title="astrocook.mocks.generate.observed_pixels"><code class="xref py py-func docutils literal notranslate"><span class="pre">observed_pixels()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>x_nm, flux</strong></p>
@@ -647,14 +678,50 @@ tellurics (in the observed frame) all come before the convolution.</p>
 <dt class="sig sig-object py" id="astrocook.mocks.generate.continuum">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">continuum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#continuum"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.continuum" title="Link to this definition">#</a></dt>
 <dd><p>Power law plus the Gaussian emission lines of <code class="docutils literal notranslate"><span class="pre">truth</span></code> (each with
-its shift from the systemic z_em and its asymmetry).</p>
+its shift from the systemic z_em and its asymmetry); with
+<code class="docutils literal notranslate"><span class="pre">continuum_shape</span></code> the power law broken and the whole perturbed; with
+a continuum of the given pixels, that one (<code class="docutils literal notranslate"><span class="pre">x_nm</span></code> must then be the
+pixels of the grid).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.snr_factor">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">snr_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#snr_factor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.snr_factor" title="Link to this definition">#</a></dt>
+<dd><p>The S/N relative to the nominal one at each pixel: the blaze of the
+orders and the fall of the blue arm of <code class="docutils literal notranslate"><span class="pre">truth.noise_model</span></code> (1
+without them).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.generate.noise_sigma">
-<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">noise_sigma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cont</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">true_flux</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#noise_sigma"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.noise_sigma" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">noise_sigma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cont</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">true_flux</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#noise_sigma"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.noise_sigma" title="Link to this definition">#</a></dt>
 <dd><p>Error per pixel of <code class="docutils literal notranslate"><span class="pre">truth</span></code> (see <code class="xref py py-class docutils literal notranslate"><span class="pre">MockTruth</span></code>, <code class="docutils literal notranslate"><span class="pre">snr</span></code> and
-<code class="docutils literal notranslate"><span class="pre">noise_floor</span></code>), from the continuum and the noiseless flux.</p>
+<code class="docutils literal notranslate"><span class="pre">noise_floor</span></code>), from the continuum and the noiseless flux; the true
+sigma of the given pixels, if any; divided by <a class="reference internal" href="#astrocook.mocks.generate.snr_factor" title="astrocook.mocks.generate.snr_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">snr_factor()</span></code></a> at
+<code class="docutils literal notranslate"><span class="pre">x_nm</span></code> when a noise model is set.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.rebinned_noise">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">rebinned_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">native</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phase</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#rebinned_noise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.rebinned_noise" title="Link to this definition">#</a></dt>
+<dd><p>Unit-variance noise on <code class="docutils literal notranslate"><span class="pre">n</span></code> pixels, correlated as by a rebinning
+from native pixels of size <code class="docutils literal notranslate"><span class="pre">native</span></code> (in pixels), shifted by
+<code class="docutils literal notranslate"><span class="pre">phase</span></code> pixels: each pixel the overlap-weighted sum of the white
+noise of the native pixels it covers, divided by the norm of its
+weights.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.unit_noise">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">unit_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#unit_noise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.unit_noise" title="Link to this definition">#</a></dt>
+<dd><p>Unit-variance noise of <code class="docutils literal notranslate"><span class="pre">n</span></code> pixels: white, or correlated by the
+rebinning of <code class="docutils literal notranslate"><span class="pre">truth.noise_model</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.observed_pixels">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">observed_pixels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#observed_pixels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.observed_pixels" title="Link to this definition">#</a></dt>
+<dd><p>True for the pixels outside the gaps of <code class="docutils literal notranslate"><span class="pre">truth.noise_model</span></code>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -675,6 +742,11 @@ mock with a tabulated LSF (<code class="docutils literal notranslate"><span clas
 <p>With <code class="docutils literal notranslate"><span class="pre">truth_columns=False</span></code> the two columns are left out, as for an
 observed spectrum: the recipes would otherwise use the true continuum
 (in the MCP pilot an agent fitted on it). The flux is the same.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">telluric_exposures</span></code> the flux is the combination of the
+exposures, and with its <code class="docutils literal notranslate"><span class="pre">column</span></code> the spectrum has the column
+<code class="docutils literal notranslate"><span class="pre">telluric</span></code> (not a truth column: a pipeline would give it). With
+<code class="docutils literal notranslate"><span class="pre">noise_model</span></code> the error column is the true sigma times its
+<code class="docutils literal notranslate"><span class="pre">error_scale</span></code>, and the pixels in its gaps are left out.</p>
 </dd></dl>
 
 </section>
@@ -699,11 +771,11 @@ observed spectrum: the recipes would otherwise use the true continuum
       </div>
     </a>
     <a class="right-next"
-       href="astrocook.mocks.lsf.html"
+       href="astrocook.mocks.igm.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">astrocook.mocks.lsf module</p>
+        <p class="prev-next-title">astrocook.mocks.igm module</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -727,13 +799,20 @@ observed spectrum: the recipes would otherwise use the true continuum
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.make_grid"><code class="docutils literal notranslate"><span class="pre">make_grid()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.pixel_grid"><code class="docutils literal notranslate"><span class="pre">pixel_grid()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.subpixel_grid"><code class="docutils literal notranslate"><span class="pre">subpixel_grid()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.components_optical_depth"><code class="docutils literal notranslate"><span class="pre">components_optical_depth()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.bal_tau"><code class="docutils literal notranslate"><span class="pre">bal_tau()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.pixel_transmission"><code class="docutils literal notranslate"><span class="pre">pixel_transmission()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.exposure_fluxes"><code class="docutils literal notranslate"><span class="pre">exposure_fluxes()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.telluric_exposures_transmission"><code class="docutils literal notranslate"><span class="pre">telluric_exposures_transmission()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.normalized_flux"><code class="docutils literal notranslate"><span class="pre">normalized_flux()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.continuum"><code class="docutils literal notranslate"><span class="pre">continuum()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.snr_factor"><code class="docutils literal notranslate"><span class="pre">snr_factor()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.noise_sigma"><code class="docutils literal notranslate"><span class="pre">noise_sigma()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.rebinned_noise"><code class="docutils literal notranslate"><span class="pre">rebinned_noise()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.unit_noise"><code class="docutils literal notranslate"><span class="pre">unit_noise()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.observed_pixels"><code class="docutils literal notranslate"><span class="pre">observed_pixels()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.spike_indices"><code class="docutils literal notranslate"><span class="pre">spike_indices()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.generate"><code class="docutils literal notranslate"><span class="pre">generate()</span></code></a></li>
 </ul>

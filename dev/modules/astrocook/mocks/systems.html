@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>astrocook.mocks.systems &#8212; Astrocook dev documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../static/css/custom.css?v=e8a3a7b7" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="../../../static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modules/astrocook/mocks/systems';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  
+    
+    <script src="../../../static/searchtools.js"></script>
+    <script src="../../../static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../static/icon_3d_HR.png" class="logo__image only-light" alt=""/>
+    <img src="../../../static/icon_3d_HR.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Astrocook</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../science.html">
+    Science
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../science.html">
+    Science
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">astrocook.mocks.systems</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for astrocook.mocks.systems</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Metal systems of several species with one kinematics (phase 7, PR</span>
+<span class="sd">7a.1-bis).</span>
+
+<span class="sd">Each system is a list of :class:`~astrocook.mocks.MockComponent`: the</span>
+<span class="sd">species of a phase share the velocities of its components. The pages are</span>
+<span class="sd">those of the arXiv PDF; the choices that no source fixes are marked as</span>
+<span class="sd">such. The values are declared against the sources of</span>
+<span class="sd">:mod:`astrocook.fitting.evidence` in ``ROADMAP.md`` (PR 7a.1-bis).</span>
+
+<span class="sd">*CIV systems* (:func:`civ_systems`), from the tables of Boksenberg &amp;</span>
+<span class="sd">Sargent (2015, ApJS 218, 7, arXiv:1410.3784, Tables 2-10, pp. 54-85; 1079</span>
+<span class="sd">components in 201 systems of nine quasars, read in PR 7a.1-bis, the same</span>
+<span class="sd">reading as PR 7e.1-bis): the components of the high phase (CIV, SiIV, NV)</span>
+<span class="sd">and, in a part of them, of the low phase (CII, SiII, MgII, AlII, FeII), at</span>
+<span class="sd">the same velocities (B&amp;S link b of CIV and CII, p. 5).</span>
+
+<span class="sd">- The columns of CIV from a broken power law: beta 1.78 +- 0.05 below</span>
+<span class="sd">  log N 13.5 and 2.34 +- 0.09 above (maximum likelihood on the tables,</span>
+<span class="sd">  over log N 12.5-14 and 13-15: the slope of the components steepens with</span>
+<span class="sd">  N; the break at 13.5 a choice between the two ranges), from log N 12.</span>
+<span class="sd">- The incidence: 65.5 CIV components per unit z above log N 12.5 (533 on a</span>
+<span class="sd">  path of 8.14, between the Ly-a emission and 3000 km/s from z_em), no</span>
+<span class="sd">  evolution over 1.6 &lt; z &lt; 4.4 (B&amp;S, Sect. 6.3, p. 11-12).</span>
+<span class="sd">- The components per system: a geometric distribution of mean 5.37 (B&amp;S:</span>
+<span class="sd">  median 4, quartiles 2 and 6, 32 of 201 single; the geometric gives 4, 2</span>
+<span class="sd">  and 7, 19 per cent single), at most 32; their velocities separated by</span>
+<span class="sd">  gaps drawn from an exponential of mean 24 km/s (a choice, giving about</span>
+<span class="sd">  the spans of B&amp;S: median 68 km/s, 90th percentile 235, see the tests).</span>
+<span class="sd">- b of CIV: a lognormal of median 9.9 km/s and dispersion 0.53 in ln b</span>
+<span class="sd">  (the components above log N 12.5). The b of the other ions from that of</span>
+<span class="sd">  C with the same thermal fraction in every component: b_X^2 = b_C^2 (1 -</span>
+<span class="sd">  f + f 12 / A_X), f = 0.515, the value that gives the b(Si) / b(C) = 0.84</span>
+<span class="sd">  of the tables (median, quartiles 0.80-0.91; mostly linked by B&amp;S through</span>
+<span class="sd">  a temperature, p. 5). The low phase is narrower: b_C times 0.75 (CII</span>
+<span class="sd">  7.4 against CIV 9.9 km/s in the tables).</span>
+<span class="sd">- The high ions in ratio to CIV, each a Gaussian in log N (median, half</span>
+<span class="sd">  the 16-84 range), present with the rate at which B&amp;S detect them where</span>
+<span class="sd">  covered, for log N(CIV) &gt;= 12.5: SiIV -0.71 +- 0.48 (0.78), NV -0.73 +-</span>
+<span class="sd">  0.35 (0.34). The detection rates are lower bounds of the presence, and</span>
+<span class="sd">  the ratios of the detections biased high where the ion is weak.</span>
+<span class="sd">- The low phase in a component with the rate of CII, 0.45: CII - CIV</span>
+<span class="sd">  -0.09 +- 0.89, SiII - CII -0.85 +- 0.22 (B&amp;S); MgII, AlII from SiII by</span>
+<span class="sd">  the solar ratios of Asplund et al. (2009, ARA&amp;A 47, 481,</span>
+<span class="sd">  arXiv:0909.0948, Table 1 p. 42: Mg/Si +0.09, Al/Si -1.06), FeII from</span>
+<span class="sd">  MgII by the fit of Churchill, Vogt &amp; Charlton (2003, AJ 125, 98,</span>
+<span class="sd">  arXiv:astro-ph/0210196, Sect. 4.2 p. 5), log N(FeII) = 0.73 log N(MgII)</span>
+<span class="sd">  + 3.0, with a scatter of 0.4 dex (theirs is "greater than 1 dex" in the</span>
+<span class="sd">  ratio). No ionization correction (a choice); OI only in the damped</span>
+<span class="sd">  systems.</span>
+
+<span class="sd">*Crowded saturated systems* (:func:`crowded_system`, F176, F49): 8-12</span>
+<span class="sd">components of CIV in 300 km/s, log N 13.6-14.6, kept on purpose; the</span>
+<span class="sd">tables of B&amp;S give few of them (0.6 per cent of their CIV components have</span>
+<span class="sd">tau_0 &gt; 3 in CIV 1550, in 4 of 201 systems).</span>
+
+<span class="sd">*MgII systems* below z 1.5 (:func:`mgii_systems`): the weak ones (W &lt; 0.3</span>
+<span class="sd">A) 1.74 per unit z (Churchill, Rigby, Charlton &amp; Vogt 1999, ApJS 120, 51,</span>
+<span class="sd">p. 20), mostly single clouds; the strong ones N* = 1.001 (1 + z)^0.226 per</span>
+<span class="sd">unit z (Nestor, Turnshek &amp; Rao 2005, ApJ 628, 637, abstract), with 7.7</span>
+<span class="sd">clouds on average (Churchill et al. 2003, Sect. 4.1 p. 4); the clouds</span>
+<span class="sd">f(N) ~ N^-1.59 (Sect. 4.3 p. 5), b median 5.4 km/s (Sect. 4.4 p. 6;</span>
+<span class="sd">dispersion 0.6 in ln b, a choice from their standard deviation 4.3), FeII</span>
+<span class="sd">as above, MgI by log N(MgI) - log N(MgII) = -0.73 log N(MgII) + 7.6 (p. 5,</span>
+<span class="sd">scatter 0.5 dex, a choice). The ranges of the columns (11.5-13 for the</span>
+<span class="sd">weak clouds, 12-15 for the strong systems) and the gaps between the clouds</span>
+<span class="sd">(exponential, mean 15 km/s) are choices.</span>
+
+<span class="sd">*Damped systems* (:func:`damped_metals`): the low ions of a DLA or a</span>
+<span class="sd">sub-DLA from its N(H I):</span>
+
+<span class="sd">- the metallicity of each system from a Gaussian of dispersion 0.5 dex</span>
+<span class="sd">  ("The dispersion in [M/H] is ~0.5 dex", Rafelski, Wolfe, Prochaska,</span>
+<span class="sd">  Neeleman &amp; Mendez 2012, ApJ 755, 89, arXiv:1205.5047, p. 13) around a</span>
+<span class="sd">  mean of -0.22 z - 0.65 - ln(10) 0.5^2 / 2: their fit of the cosmic mean</span>
+<span class="sd">  weighted by N(H I) (p. 14), lowered by 0.29 dex so that the weighted</span>
+<span class="sd">  mean of a lognormal of that dispersion is the fit (derived here); at</span>
+<span class="sd">  least -3, the floor of the sample (p. 13). The same for the sub-DLAs (no</span>
+<span class="sd">  measurement there; Ledoux et al. 2006 find the two populations</span>
+<span class="sd">  indistinguishable in metallicity);</span>
+<span class="sd">- the depletion of De Cia et al. (2016, A&amp;A 596, A97, arXiv:1608.08621,</span>
+<span class="sd">  Table 3 p. 9), delta_X = A2 + B2 [Zn/Fe], with [Zn/Fe] from their</span>
+<span class="sd">  relation [Zn/Fe] = 0.73 [Zn/H] + 1.26 (scatter 0.3 dex, Fig. 6 p. 7),</span>
+<span class="sd">  solved for [Zn/H] = [M/H] + delta_Zn, at least 0; C and N as O and Al as</span>
+<span class="sd">  Fe (not in the table: a choice, C and N volatile, Al refractory);</span>
+<span class="sd">- the column of each ion, N(X) = N(H I) 10^([M/H] + delta_X) (X/H)_sun</span>
+<span class="sd">  (Asplund et al. 2009, photospheric), all in the first ion (O in OI), no</span>
+<span class="sd">  ionization correction (a choice; it matters for the sub-DLAs);</span>
+<span class="sd">- the kinematics: the width Delta v90 from the metallicity, log Delta v90 =</span>
+<span class="sd">  ([M/H] + 4.33) / 1.55 (Ledoux, Petitjean, Fynbo, Moller &amp; Srianand 2006,</span>
+<span class="sd">  A&amp;A 457, 71, arXiv:astro-ph/0606185, eq. 1 p. 4), with a scatter of 0.15</span>
+<span class="sd">  dex (not given there: a choice), within 15-700 km/s (their range is</span>
+<span class="sd">  17-720); the number of components Delta v90 / 12 km/s, between 2 and 20</span>
+<span class="sd">  (a choice; "about five" at least in Prochaska &amp; Wolfe 1997), their</span>
+<span class="sd">  velocities uniform over 1.1 Delta v90, their share of the column a</span>
+<span class="sd">  lognormal of 0.4 dex (a choice); b a lognormal of median 6.1 km/s and</span>
+<span class="sd">  dispersion 0.4 (sigma_int = 4.3 km/s of Prochaska &amp; Wolfe 1997, ApJ 487,</span>
+<span class="sd">  73, arXiv:astro-ph/9704169, p. 13, as b = sqrt(2) sigma), the same for</span>
+<span class="sd">  every ion.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.atomic_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ATOM_DATA</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.physics</span><span class="w"> </span><span class="kn">import</span> <span class="n">C_KMS</span><span class="p">,</span> <span class="n">LYMAN_SERIES</span><span class="p">,</span> <span class="n">transitions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.populations</span><span class="w"> </span><span class="kn">import</span> <span class="n">_power_law</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.truth</span><span class="w"> </span><span class="kn">import</span> <span class="n">MockComponent</span>
+
+<span class="c1">#: The series of each ion: all its transitions in the atomic data table</span>
+<span class="c1">#: (excited levels excluded), so that its lines in the forest are there</span>
+<span class="n">ION_SERIES</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">ion</span><span class="p">:</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ATOM_DATA</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                  <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">ion</span> <span class="ow">and</span> <span class="n">v</span><span class="p">[</span><span class="s2">"f"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">ion</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CIV"</span><span class="p">,</span> <span class="s2">"SiIV"</span><span class="p">,</span> <span class="s2">"NV"</span><span class="p">,</span> <span class="s2">"CII"</span><span class="p">,</span> <span class="s2">"SiII"</span><span class="p">,</span> <span class="s2">"OI"</span><span class="p">,</span> <span class="s2">"AlII"</span><span class="p">,</span> <span class="s2">"FeII"</span><span class="p">,</span>
+                <span class="s2">"MgII"</span><span class="p">,</span> <span class="s2">"MgI"</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="c1">#: Atomic masses of the elements of :data:`ION_SERIES`</span>
+<span class="n">ATOMIC_MASS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"C"</span><span class="p">:</span> <span class="mf">12.011</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">:</span> <span class="mf">14.007</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">:</span> <span class="mf">15.999</span><span class="p">,</span> <span class="s2">"Mg"</span><span class="p">:</span> <span class="mf">24.305</span><span class="p">,</span>
+               <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">26.982</span><span class="p">,</span> <span class="s2">"Si"</span><span class="p">:</span> <span class="mf">28.086</span><span class="p">,</span> <span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">55.845</span><span class="p">}</span>
+<span class="c1">#: The thermal fraction of b^2 in every component (module, CIV systems)</span>
+<span class="n">THERMAL_FRACTION</span> <span class="o">=</span> <span class="mf">0.515</span>
+<span class="c1">#: Solar photospheric abundances, 12 + log(X/H) (Asplund et al. 2009, Table 1)</span>
+<span class="n">SOLAR</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"C"</span><span class="p">:</span> <span class="mf">8.43</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">:</span> <span class="mf">7.83</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">:</span> <span class="mf">8.69</span><span class="p">,</span> <span class="s2">"Mg"</span><span class="p">:</span> <span class="mf">7.60</span><span class="p">,</span> <span class="s2">"Al"</span><span class="p">:</span> <span class="mf">6.45</span><span class="p">,</span>
+         <span class="s2">"Si"</span><span class="p">:</span> <span class="mf">7.51</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">:</span> <span class="mf">7.12</span><span class="p">,</span> <span class="s2">"Fe"</span><span class="p">:</span> <span class="mf">7.50</span><span class="p">,</span> <span class="s2">"Zn"</span><span class="p">:</span> <span class="mf">4.56</span><span class="p">}</span>
+<span class="c1">#: Depletion delta_X = A2 + B2 [Zn/Fe] (De Cia et al. 2016, Table 3); C, N</span>
+<span class="c1">#: as O and Al as Fe (a choice)</span>
+<span class="n">DEPLETION</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Zn"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.00</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.27</span><span class="p">),</span> <span class="s2">"O"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.02</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.15</span><span class="p">),</span> <span class="s2">"S"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.04</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.28</span><span class="p">),</span>
+             <span class="s2">"Si"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.63</span><span class="p">),</span> <span class="s2">"Mg"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.61</span><span class="p">),</span> <span class="s2">"Fe"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.26</span><span class="p">)}</span>
+<span class="n">DEPLETION</span><span class="p">[</span><span class="s2">"C"</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEPLETION</span><span class="p">[</span><span class="s2">"N"</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEPLETION</span><span class="p">[</span><span class="s2">"O"</span><span class="p">]</span>
+<span class="n">DEPLETION</span><span class="p">[</span><span class="s2">"Al"</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEPLETION</span><span class="p">[</span><span class="s2">"Fe"</span><span class="p">]</span>
+<span class="c1">#: The low ions of the damped systems</span>
+<span class="n">DAMPED_IONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"CII"</span><span class="p">,</span> <span class="s2">"OI"</span><span class="p">,</span> <span class="s2">"SiII"</span><span class="p">,</span> <span class="s2">"MgII"</span><span class="p">,</span> <span class="s2">"AlII"</span><span class="p">,</span> <span class="s2">"FeII"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="element">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.element">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">element</span><span class="p">(</span><span class="n">ion</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``'SiIV'`` -&gt; ``'Si'``."""</span>
+    <span class="k">return</span> <span class="n">ion</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ion</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">ion</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">islower</span><span class="p">()</span> <span class="k">else</span> <span class="n">ion</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="thermal_b">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.thermal_b">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">thermal_b</span><span class="p">(</span><span class="n">b_c</span><span class="p">,</span> <span class="n">ion</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The b of ``ion`` in a component where C has ``b_c`` (km/s), with</span>
+<span class="sd">    :data:`THERMAL_FRACTION`."""</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">THERMAL_FRACTION</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">b_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">f</span> <span class="o">+</span> <span class="n">f</span> <span class="o">*</span> <span class="n">ATOMIC_MASS</span><span class="p">[</span><span class="s2">"C"</span><span class="p">]</span>
+                                     <span class="o">/</span> <span class="n">ATOMIC_MASS</span><span class="p">[</span><span class="n">element</span><span class="p">(</span><span class="n">ion</span><span class="p">)])</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dz</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dv_kms</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">dv_kms</span> <span class="o">/</span> <span class="n">C_KMS</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lognormal</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">sigma_ln</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">median</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">sigma_ln</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_broken_power_law_logn</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">logn_min</span><span class="p">,</span> <span class="n">logn_max</span><span class="p">,</span> <span class="n">betas</span><span class="p">,</span> <span class="n">logn_break</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""log N from a power law in N with slope ``betas[0]`` below</span>
+<span class="sd">    ``logn_break`` and ``betas[1]`` above, continuous at the break."""</span>
+    <span class="n">n0</span><span class="p">,</span> <span class="n">n1</span><span class="p">,</span> <span class="n">nb</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="n">logn_min</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="n">logn_max</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="n">logn_break</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">integral</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">beta</span><span class="p">):</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">beta</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">b</span><span class="o">**</span><span class="n">e</span> <span class="o">-</span> <span class="n">a</span><span class="o">**</span><span class="n">e</span><span class="p">)</span> <span class="o">/</span> <span class="n">e</span>
+    <span class="n">w_lo</span> <span class="o">=</span> <span class="n">integral</span><span class="p">(</span><span class="n">n0</span><span class="p">,</span> <span class="n">nb</span><span class="p">,</span> <span class="n">betas</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">w_hi</span> <span class="o">=</span> <span class="n">integral</span><span class="p">(</span><span class="n">nb</span><span class="p">,</span> <span class="n">n1</span><span class="p">,</span> <span class="n">betas</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">nb</span> <span class="o">**</span> <span class="p">(</span><span class="n">betas</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">betas</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">w_lo</span> <span class="o">/</span> <span class="p">(</span><span class="n">w_lo</span> <span class="o">+</span> <span class="n">w_hi</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">_power_law</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">n0</span><span class="p">,</span> <span class="n">nb</span><span class="p">,</span> <span class="n">betas</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+                   <span class="n">_power_law</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">nb</span><span class="p">,</span> <span class="n">n1</span><span class="p">,</span> <span class="n">betas</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="CIVPopulation">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CIVPopulation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The parameters of :func:`civ_systems` (the module, Boksenberg &amp;</span>
+<span class="sd">    Sargent 2015)."""</span>
+    <span class="n">dndz_125</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">65.5</span>
+    <span class="n">logn_range</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">)</span>
+    <span class="n">betas</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.78</span><span class="p">,</span> <span class="mf">2.34</span><span class="p">)</span>
+    <span class="n">logn_break</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">13.5</span>
+    <span class="n">mean_components</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.37</span>
+    <span class="n">max_components</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span>
+    <span class="n">gap_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">24.0</span>
+    <span class="n">b_median</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">9.9</span>
+    <span class="n">b_sigma_ln</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.53</span>
+    <span class="n">high</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"SiIV"</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.71</span><span class="p">,</span> <span class="mf">0.48</span><span class="p">,</span> <span class="mf">0.78</span><span class="p">),</span> <span class="p">(</span><span class="s2">"NV"</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.73</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.34</span><span class="p">))</span>
+    <span class="n">low_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.45</span>
+    <span class="n">cii_civ</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.89</span><span class="p">)</span>
+    <span class="n">siii_cii</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.22</span><span class="p">)</span>
+    <span class="n">low_b_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.75</span>
+    <span class="n">low_ions</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"CII"</span><span class="p">,</span> <span class="s2">"SiII"</span><span class="p">,</span> <span class="s2">"MgII"</span><span class="p">,</span> <span class="s2">"AlII"</span><span class="p">,</span> <span class="s2">"FeII"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="CIVPopulation.fraction_above">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.fraction_above">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fraction_above</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">logn</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The fraction of the CIV components above ``logn``."""</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="n">_broken_power_law_logn</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mi">200000</span><span class="p">,</span>
+                                       <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">logn_range</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">logn_break</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">draws</span> <span class="o">&gt;=</span> <span class="n">logn</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="CIVPopulation.mean_n">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.mean_n">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mean_n</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The mean number of components per system (the geometric</span>
+<span class="sd">        truncated at ``max_components``)."""</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean_components</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_components</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="CIVPopulation.systems_per_unit_z">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.CIVPopulation.systems_per_unit_z">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">systems_per_unit_z</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The systems per unit z that give ``dndz_125`` components above</span>
+<span class="sd">        log N 12.5."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dndz_125</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mean_n</span><span class="p">()</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">fraction_above</span><span class="p">(</span><span class="mf">12.5</span><span class="p">))</span></div>
+</div>
+
+
+
+<span class="c1">#: The default population of :func:`civ_systems` (frozen, so shared safely</span>
+<span class="c1">#: as a default argument)</span>
+<span class="n">DEFAULT_CIV</span> <span class="o">=</span> <span class="n">CIVPopulation</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_n_components</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">max_n</span><span class="p">):</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">geometric</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">mean</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="n">max_n</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">n</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_velocities</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">gap_kms</span><span class="p">):</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">gap_kms</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))])</span>
+    <span class="k">return</span> <span class="n">v</span> <span class="o">-</span> <span class="n">v</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_low_phase</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">pop</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">logn_civ</span><span class="p">,</span> <span class="n">b_c</span><span class="p">,</span> <span class="n">at_v_z</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The low ions of one component (or nothing)."""</span>
+    <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">pop</span><span class="o">.</span><span class="n">low_rate</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">cii</span> <span class="o">=</span> <span class="n">logn_civ</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="o">*</span><span class="n">pop</span><span class="o">.</span><span class="n">cii_civ</span><span class="p">)</span>
+    <span class="n">siii</span> <span class="o">=</span> <span class="n">cii</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="o">*</span><span class="n">pop</span><span class="o">.</span><span class="n">siii_cii</span><span class="p">)</span>
+    <span class="n">mgii</span> <span class="o">=</span> <span class="n">siii</span> <span class="o">+</span> <span class="n">SOLAR</span><span class="p">[</span><span class="s2">"Mg"</span><span class="p">]</span> <span class="o">-</span> <span class="n">SOLAR</span><span class="p">[</span><span class="s2">"Si"</span><span class="p">]</span>
+    <span class="n">cols</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CII"</span><span class="p">:</span> <span class="n">cii</span><span class="p">,</span> <span class="s2">"SiII"</span><span class="p">:</span> <span class="n">siii</span><span class="p">,</span> <span class="s2">"MgII"</span><span class="p">:</span> <span class="n">mgii</span><span class="p">,</span>
+            <span class="s2">"AlII"</span><span class="p">:</span> <span class="n">siii</span> <span class="o">+</span> <span class="n">SOLAR</span><span class="p">[</span><span class="s2">"Al"</span><span class="p">]</span> <span class="o">-</span> <span class="n">SOLAR</span><span class="p">[</span><span class="s2">"Si"</span><span class="p">],</span>
+            <span class="s2">"FeII"</span><span class="p">:</span> <span class="mf">0.73</span> <span class="o">*</span> <span class="n">mgii</span> <span class="o">+</span> <span class="mf">3.0</span> <span class="o">+</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()}</span>
+    <span class="n">b_low</span> <span class="o">=</span> <span class="n">pop</span><span class="o">.</span><span class="n">low_b_factor</span> <span class="o">*</span> <span class="n">b_c</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">MockComponent</span><span class="p">(</span><span class="n">ION_SERIES</span><span class="p">[</span><span class="n">ion</span><span class="p">],</span> <span class="n">at_v_z</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">cols</span><span class="p">[</span><span class="n">ion</span><span class="p">]),</span>
+                          <span class="nb">float</span><span class="p">(</span><span class="n">thermal_b</span><span class="p">(</span><span class="n">b_low</span><span class="p">,</span> <span class="n">ion</span><span class="p">)))</span>
+            <span class="k">for</span> <span class="n">ion</span> <span class="ow">in</span> <span class="n">pop</span><span class="o">.</span><span class="n">low_ions</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="civ_system">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.civ_system">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">civ_system</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span> <span class="n">z</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+               <span class="n">pop</span><span class="p">:</span> <span class="n">CIVPopulation</span> <span class="o">=</span> <span class="n">DEFAULT_CIV</span><span class="p">,</span>
+               <span class="n">n_components</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+               <span class="n">logn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+               <span class="n">velocities</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+               <span class="n">hi</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span>
+               <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""One CIV system at ``z`` (the module): its components, their high</span>
+<span class="sd">    ions and, in some, their low ions, at the same velocities. The number</span>
+<span class="sd">    of components, their columns of CIV and their velocities (km/s, from</span>
+<span class="sd">    ``z``) can be given. With ``hi`` = (logN range, b range) the system has</span>
+<span class="sd">    one H I component at ``z`` (all the Lyman lines), uniform in both."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="p">(</span><span class="n">_n_components</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">mean_components</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">max_components</span><span class="p">)</span>
+         <span class="k">if</span> <span class="n">n_components</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_components</span><span class="p">))</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">_velocities</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">gap_kms</span><span class="p">)</span> <span class="k">if</span> <span class="n">velocities</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">velocities</span><span class="p">)</span>
+    <span class="n">lc</span> <span class="o">=</span> <span class="p">(</span><span class="n">_broken_power_law_logn</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="o">*</span><span class="n">pop</span><span class="o">.</span><span class="n">logn_range</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">betas</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">logn_break</span><span class="p">)</span>
+          <span class="k">if</span> <span class="n">logn</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">logn</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+    <span class="n">b_c</span> <span class="o">=</span> <span class="n">_lognormal</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">b_median</span><span class="p">,</span> <span class="n">pop</span><span class="o">.</span><span class="n">b_sigma_ln</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">comps</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">zi</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">_dz</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">])))</span>
+        <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="s2">"CIV"</span><span class="p">,</span> <span class="n">zi</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">lc</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b_c</span><span class="p">[</span><span class="n">i</span><span class="p">])))</span>
+        <span class="k">for</span> <span class="n">ion</span><span class="p">,</span> <span class="n">ratio</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">rate</span> <span class="ow">in</span> <span class="n">pop</span><span class="o">.</span><span class="n">high</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">rate</span><span class="p">:</span>
+                <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="n">ion</span><span class="p">,</span> <span class="n">zi</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">lc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">ratio</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)),</span>
+                                           <span class="nb">float</span><span class="p">(</span><span class="n">thermal_b</span><span class="p">(</span><span class="n">b_c</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">ion</span><span class="p">))))</span>
+        <span class="n">comps</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_low_phase</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">pop</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">lc</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">b_c</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">zi</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">hi</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="n">LYMAN_SERIES</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">*</span><span class="n">hi</span><span class="p">[</span><span class="mi">0</span><span class="p">])),</span>
+                                   <span class="nb">float</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">*</span><span class="n">hi</span><span class="p">[</span><span class="mi">1</span><span class="p">]))))</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">z</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="civ_systems">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.civ_systems">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">civ_systems</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span> <span class="n">z_min</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">z_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                <span class="n">pop</span><span class="p">:</span> <span class="n">CIVPopulation</span> <span class="o">=</span> <span class="n">DEFAULT_CIV</span><span class="p">,</span>
+                <span class="n">hi</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Random CIV systems between ``z_min`` and ``z_max``, uniform in z</span>
+<span class="sd">    (no evolution), a Poisson number around</span>
+<span class="sd">    :meth:`CIVPopulation.systems_per_unit_z` times the path: a list of</span>
+<span class="sd">    systems, each that of :func:`civ_system`."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">pop</span><span class="o">.</span><span class="n">systems_per_unit_z</span><span class="p">()</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">z_max</span> <span class="o">-</span> <span class="n">z_min</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">z_min</span><span class="p">,</span> <span class="n">z_max</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">civ_system</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">zi</span><span class="p">),</span> <span class="n">pop</span><span class="p">,</span> <span class="n">hi</span><span class="o">=</span><span class="n">hi</span><span class="p">)</span> <span class="k">for</span> <span class="n">zi</span> <span class="ow">in</span> <span class="n">z</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="crowded_system">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.crowded_system">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">crowded_system</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span> <span class="n">z</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                   <span class="n">n_range</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">span_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">300.0</span><span class="p">,</span>
+                   <span class="n">logn_range</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">13.6</span><span class="p">,</span> <span class="mf">14.6</span><span class="p">),</span>
+                   <span class="n">pop</span><span class="p">:</span> <span class="n">CIVPopulation</span> <span class="o">=</span> <span class="n">DEFAULT_CIV</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""A crowded saturated CIV system (F176, F49): ``n_range`` components</span>
+<span class="sd">    with velocities uniform over ``span_kms`` and log N(CIV) uniform in</span>
+<span class="sd">    ``logn_range``, with their other ions as in :func:`civ_system`."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">n_range</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">n_range</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">span_kms</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">span_kms</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">civ_system</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">pop</span><span class="p">,</span> <span class="n">n_components</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">velocities</span><span class="o">=</span><span class="n">v</span><span class="p">,</span>
+                      <span class="n">logn</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">*</span><span class="n">logn_range</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="mgii_systems">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.mgii_systems">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">mgii_systems</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span> <span class="n">z_min</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">z_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                 <span class="n">weak_dndz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.74</span><span class="p">,</span> <span class="n">strong_clouds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">7.7</span><span class="p">,</span>
+                 <span class="n">weak_logn</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">11.5</span><span class="p">,</span> <span class="mf">13.0</span><span class="p">),</span>
+                 <span class="n">strong_logn</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">),</span>
+                 <span class="n">beta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.59</span><span class="p">,</span> <span class="n">b_median</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.4</span><span class="p">,</span>
+                 <span class="n">b_sigma_ln</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">gap_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">15.0</span>
+                 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Random MgII systems between ``z_min`` and ``z_max`` (the module):</span>
+<span class="sd">    weak ones, one cloud (two in 30 per cent, a choice), and strong ones</span>
+<span class="sd">    with a Poisson number of clouds around ``strong_clouds`` (at least 2);</span>
+<span class="sd">    each cloud with MgII, FeII and MgI."""</span>
+    <span class="n">systems</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">n_weak</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">weak_dndz</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">z_max</span> <span class="o">-</span> <span class="n">z_min</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+    <span class="n">zz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">z_min</span><span class="p">,</span> <span class="n">z_max</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span>
+    <span class="n">dndz</span> <span class="o">=</span> <span class="mf">1.001</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">zz</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.226</span>
+    <span class="n">n_strong</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">dndz</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">+</span> <span class="n">dndz</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">zz</span><span class="p">))))</span>
+    <span class="n">kinds</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"weak"</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">z_min</span><span class="p">,</span> <span class="n">z_max</span><span class="p">,</span> <span class="n">n_weak</span><span class="p">)]</span>
+    <span class="n">kinds</span> <span class="o">+=</span> <span class="p">[(</span><span class="s2">"strong"</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">z_min</span><span class="p">,</span> <span class="n">z_max</span><span class="p">,</span> <span class="n">n_strong</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">z</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">kinds</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">k</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"weak"</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">)</span>
+            <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">weak_logn</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">strong_clouds</span><span class="p">)))</span>
+            <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">strong_logn</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">_velocities</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">gap_kms</span><span class="p">)</span>
+        <span class="n">logn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">_power_law</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="n">lo</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="n">hi</span><span class="p">,</span> <span class="n">beta</span><span class="p">))</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">_lognormal</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">b_median</span><span class="p">,</span> <span class="n">b_sigma_ln</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">comps</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="n">zi</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">_dz</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">])))</span>
+            <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="s2">"MgII"</span><span class="p">,</span> <span class="n">zi</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">logn</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])))</span>
+            <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="n">ION_SERIES</span><span class="p">[</span><span class="s2">"FeII"</span><span class="p">],</span> <span class="n">zi</span><span class="p">,</span>
+                                       <span class="nb">float</span><span class="p">(</span><span class="mf">0.73</span> <span class="o">*</span> <span class="n">logn</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mf">3.0</span> <span class="o">+</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()),</span>
+                                       <span class="nb">float</span><span class="p">(</span><span class="n">thermal_b</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/</span> <span class="n">thermal_b</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"MgII"</span><span class="p">),</span> <span class="s2">"FeII"</span><span class="p">))))</span>
+            <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="n">ION_SERIES</span><span class="p">[</span><span class="s2">"MgI"</span><span class="p">],</span> <span class="n">zi</span><span class="p">,</span>
+                                       <span class="nb">float</span><span class="p">(</span><span class="n">logn</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.73</span> <span class="o">*</span> <span class="n">logn</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mf">7.6</span>
+                                             <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])))</span>
+        <span class="n">systems</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">z</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">systems</span></div>
+
+
+
+<div class="viewcode-block" id="dla_metallicity_mean">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.dla_metallicity_mean">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dla_metallicity_mean</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">sigma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The mean of the metallicity of single damped systems at ``z`` (the</span>
+<span class="sd">    module: Rafelski et al. 2012, lowered by ln(10) sigma^2 / 2)."""</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mf">0.22</span> <span class="o">*</span> <span class="n">z</span> <span class="o">-</span> <span class="mf">0.65</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">sigma</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mf">2.0</span></div>
+
+
+
+<div class="viewcode-block" id="damped_metals">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.damped_metals">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">damped_metals</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span> <span class="n">z</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">logn_hi</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                  <span class="n">metallicity</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sigma_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+                  <span class="n">ions</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DAMPED_IONS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">],</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The low ions of a damped system at ``z`` with ``logn_hi`` (the</span>
+<span class="sd">    module). Returns the components and the drawn parameters</span>
+<span class="sd">    (``metallicity``, ``zn_fe``, ``dv90_kms``, ``n_components``)."""</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">dla_metallicity_mean</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">sigma_m</span><span class="p">),</span> <span class="n">sigma_m</span><span class="p">),</span> <span class="o">-</span><span class="mf">3.0</span><span class="p">)</span>
+         <span class="k">if</span> <span class="n">metallicity</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">metallicity</span><span class="p">))</span>
+    <span class="n">a2</span><span class="p">,</span> <span class="n">b2</span> <span class="o">=</span> <span class="n">DEPLETION</span><span class="p">[</span><span class="s2">"Zn"</span><span class="p">]</span>
+    <span class="n">zn_fe</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="mf">0.73</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="n">a2</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.26</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.73</span> <span class="o">*</span> <span class="n">b2</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">dv90</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">10</span> <span class="o">**</span> <span class="p">((</span><span class="n">m</span> <span class="o">+</span> <span class="mf">4.33</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1.55</span> <span class="o">+</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()),</span> <span class="mf">15.0</span><span class="p">,</span> <span class="mf">700.0</span><span class="p">))</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">dv90</span> <span class="o">/</span> <span class="mf">12.0</span><span class="p">),</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">0.55</span> <span class="o">*</span> <span class="n">dv90</span><span class="p">,</span> <span class="mf">0.55</span> <span class="o">*</span> <span class="n">dv90</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">**</span> <span class="p">(</span><span class="mf">0.4</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="n">share</span> <span class="o">/</span> <span class="n">share</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">_lognormal</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="mf">6.1</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">comps</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">ion</span> <span class="ow">in</span> <span class="n">ions</span><span class="p">:</span>
+        <span class="n">el</span> <span class="o">=</span> <span class="n">element</span><span class="p">(</span><span class="n">ion</span><span class="p">)</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">DEPLETION</span><span class="p">[</span><span class="n">el</span><span class="p">]</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">logn_hi</span> <span class="o">+</span> <span class="n">m</span> <span class="o">+</span> <span class="n">a</span> <span class="o">+</span> <span class="n">bb</span> <span class="o">*</span> <span class="n">zn_fe</span> <span class="o">+</span> <span class="n">SOLAR</span><span class="p">[</span><span class="n">el</span><span class="p">]</span> <span class="o">-</span> <span class="mf">12.0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="n">comps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MockComponent</span><span class="p">(</span><span class="n">ION_SERIES</span><span class="p">[</span><span class="n">ion</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">_dz</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]))),</span>
+                                       <span class="nb">float</span><span class="p">(</span><span class="n">total</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">share</span><span class="p">[</span><span class="n">i</span><span class="p">])),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">])))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">z</span><span class="p">),</span>
+            <span class="nb">dict</span><span class="p">(</span><span class="n">metallicity</span><span class="o">=</span><span class="n">m</span><span class="p">,</span> <span class="n">zn_fe</span><span class="o">=</span><span class="n">zn_fe</span><span class="p">,</span> <span class="n">dv90_kms</span><span class="o">=</span><span class="n">dv90</span><span class="p">,</span> <span class="n">n_components</span><span class="o">=</span><span class="n">n</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="tau0_weak_line">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.tau0_weak_line">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">tau0_weak_line</span><span class="p">(</span><span class="n">comp</span><span class="p">:</span> <span class="n">MockComponent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The central optical depth (of the Gaussian core) of the weaker of the</span>
+<span class="sd">    two strongest lines of ``comp`` (its only line if one): tau_0 =</span>
+<span class="sd">    1.497e-15 N f lambda / b, lambda in Angstrom, b in km/s."""</span>
+    <span class="n">fl</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">ATOM_DATA</span><span class="p">[</span><span class="n">t</span><span class="p">][</span><span class="s2">"f"</span><span class="p">]</span> <span class="o">*</span> <span class="n">ATOM_DATA</span><span class="p">[</span><span class="n">t</span><span class="p">][</span><span class="s2">"wave"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">transitions</span><span class="p">(</span><span class="n">comp</span><span class="o">.</span><span class="n">series</span><span class="p">)),</span>
+                <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">weak</span> <span class="o">=</span> <span class="n">fl</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fl</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">fl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">comp</span><span class="o">.</span><span class="n">b</span><span class="p">,</span> <span class="n">comp</span><span class="o">.</span><span class="n">btur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">1.497e-15</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="n">comp</span><span class="o">.</span><span class="n">logN</span> <span class="o">*</span> <span class="n">weak</span> <span class="o">/</span> <span class="n">b</span></div>
+
+
+
+<div class="viewcode-block" id="saturated_fraction">
+<a class="viewcode-back" href="../../../api/astrocook.mocks.systems.html#astrocook.mocks.systems.saturated_fraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">saturated_fraction</span><span class="p">(</span><span class="n">components</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">MockComponent</span><span class="p">],</span> <span class="n">tau_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
+                       <span class="n">series</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                       <span class="n">logn_min</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The fraction of ``components`` (of ``series``, above ``logn_min``, if</span>
+<span class="sd">    given) with :func:`tau0_weak_line` above ``tau_min``: the fraction of</span>
+<span class="sd">    true components the flag ``saturated`` should find (block 7d). In the</span>
+<span class="sd">    tables of Boksenberg &amp; Sargent (2015), 0.6 per cent of the CIV</span>
+<span class="sd">    components have tau_0 &gt; 3 in CIV 1550, 1.1 per cent of those above log</span>
+<span class="sd">    N 12.5 (PR 7a.1-bis)."""</span>
+    <span class="n">sel</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">components</span>
+           <span class="k">if</span> <span class="p">(</span><span class="n">series</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">c</span><span class="o">.</span><span class="n">series</span> <span class="o">==</span> <span class="n">series</span><span class="p">)</span>
+           <span class="ow">and</span> <span class="p">(</span><span class="n">logn_min</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">c</span><span class="o">.</span><span class="n">logN</span> <span class="o">&gt;=</span> <span class="n">logn_min</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">sel</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">tau0_weak_line</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tau_min</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">sel</span><span class="p">]))</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ATOMIC_MASS"</span><span class="p">,</span> <span class="s2">"CIVPopulation"</span><span class="p">,</span> <span class="s2">"DAMPED_IONS"</span><span class="p">,</span> <span class="s2">"DEFAULT_CIV"</span><span class="p">,</span> <span class="s2">"DEPLETION"</span><span class="p">,</span>
+           <span class="s2">"ION_SERIES"</span><span class="p">,</span> <span class="s2">"SOLAR"</span><span class="p">,</span> <span class="s2">"civ_system"</span><span class="p">,</span> <span class="s2">"civ_systems"</span><span class="p">,</span> <span class="s2">"crowded_system"</span><span class="p">,</span>
+           <span class="s2">"damped_metals"</span><span class="p">,</span> <span class="s2">"dla_metallicity_mean"</span><span class="p">,</span> <span class="s2">"mgii_systems"</span><span class="p">,</span>
+           <span class="s2">"saturated_fraction"</span><span class="p">,</span> <span class="s2">"tau0_weak_line"</span><span class="p">,</span> <span class="s2">"thermal_b"</span><span class="p">]</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017-2026, INAF – Istituto Nazionale di Astrofisica.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

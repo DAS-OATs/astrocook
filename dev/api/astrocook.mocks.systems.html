@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>astrocook.mocks.systems module &#8212; Astrocook dev documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../static/css/custom.css?v=e8a3a7b7" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="../static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/astrocook.mocks.systems';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="astrocook.mocks.telluric module" href="astrocook.mocks.telluric.html" />
+    <link rel="prev" title="astrocook.mocks.realistic module" href="astrocook.mocks.realistic.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  
+    
+    <script src="../static/searchtools.js"></script>
+    <script src="../static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../static/icon_3d_HR.png" class="logo__image only-light" alt=""/>
+    <img src="../static/icon_3d_HR.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Astrocook</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../science.html">
+    Science
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../science.html">
+    Science
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Data structures and operations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.core.html">astrocook.core package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.column_names.html">astrocook.core.column_names module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.debug_hooks.html">astrocook.core.debug_hooks module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.identification.html">astrocook.core.identification module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html">astrocook.core.line_detection module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.resolution.html">astrocook.core.resolution module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.session.html">astrocook.core.session module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.session_manager.html">astrocook.core.session_manager module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.spectrum.html">astrocook.core.spectrum module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.structures.html">astrocook.core.structures module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.system_list.html">astrocook.core.system_list module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.telluric.html">astrocook.core.telluric module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.templates.html">astrocook.core.templates module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html">astrocook.core.units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html">astrocook.core.upper_limits module</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">High-level analysis recipes available in the menus</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.recipes.html">astrocook.recipes package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.absorbers.html">astrocook.recipes.absorbers module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.continuum.html">astrocook.recipes.continuum module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.edit.html">astrocook.recipes.edit module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.errors.html">astrocook.recipes.errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.file.html">astrocook.recipes.file module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.flux.html">astrocook.recipes.flux module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.messages.html">astrocook.recipes.messages module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.params.html">astrocook.recipes.params module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.prerequisites.html">astrocook.recipes.prerequisites module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.progress.html">astrocook.recipes.progress module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.registry.html">astrocook.recipes.registry module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.result.html">astrocook.recipes.result module</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Modeling and fitting logic</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.fitting.html">astrocook.fitting package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.bayesian_fitter.html">astrocook.fitting.bayesian_fitter module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.component_flags.html">astrocook.fitting.component_flags module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evaluation_window.html">astrocook.fitting.evaluation_window module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evidence.html">astrocook.fitting.evidence module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.fit_record.html">astrocook.fitting.fit_record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses.html">astrocook.fitting.hypotheses module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.lsf.html">astrocook.fitting.lsf module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html">astrocook.fitting.model_evaluation module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_fitter.html">astrocook.fitting.voigt_fitter module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_model.html">astrocook.fitting.voigt_model module</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Synthetic spectra with known parameters, for testing</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">astrocook.mocks.systems module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html">astrocook.mocks.truth module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truthmap.html">astrocook.mocks.truthmap module</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../reference.html" class="nav-link">API Reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="astrocook.mocks.html" class="nav-link">astrocook.mocks package</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">astrocook.mocks.systems module</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-astrocook.mocks.systems">
+<span id="astrocook-mocks-systems-module"></span><h1>astrocook.mocks.systems module<a class="headerlink" href="#module-astrocook.mocks.systems" title="Link to this heading">#</a></h1>
+<p>Metal systems of several species with one kinematics (phase 7, PR
+7a.1-bis).</p>
+<p>Each system is a list of <code class="xref py py-class docutils literal notranslate"><span class="pre">MockComponent</span></code>: the
+species of a phase share the velocities of its components. The pages are
+those of the arXiv PDF; the choices that no source fixes are marked as
+such. The values are declared against the sources of
+<a class="reference internal" href="astrocook.fitting.evidence.html#module-astrocook.fitting.evidence" title="astrocook.fitting.evidence"><code class="xref py py-mod docutils literal notranslate"><span class="pre">astrocook.fitting.evidence</span></code></a> in <code class="docutils literal notranslate"><span class="pre">ROADMAP.md</span></code> (PR 7a.1-bis).</p>
+<p><em>CIV systems</em> (<a class="reference internal" href="#astrocook.mocks.systems.civ_systems" title="astrocook.mocks.systems.civ_systems"><code class="xref py py-func docutils literal notranslate"><span class="pre">civ_systems()</span></code></a>), from the tables of Boksenberg &amp;
+Sargent (2015, ApJS 218, 7, arXiv:1410.3784, Tables 2-10, pp. 54-85; 1079
+components in 201 systems of nine quasars, read in PR 7a.1-bis, the same
+reading as PR 7e.1-bis): the components of the high phase (CIV, SiIV, NV)
+and, in a part of them, of the low phase (CII, SiII, MgII, AlII, FeII), at
+the same velocities (B&amp;S link b of CIV and CII, p. 5).</p>
+<ul class="simple">
+<li><p>The columns of CIV from a broken power law: beta 1.78 +- 0.05 below
+log N 13.5 and 2.34 +- 0.09 above (maximum likelihood on the tables,
+over log N 12.5-14 and 13-15: the slope of the components steepens with
+N; the break at 13.5 a choice between the two ranges), from log N 12.</p></li>
+<li><p>The incidence: 65.5 CIV components per unit z above log N 12.5 (533 on a
+path of 8.14, between the Ly-a emission and 3000 km/s from z_em), no
+evolution over 1.6 &lt; z &lt; 4.4 (B&amp;S, Sect. 6.3, p. 11-12).</p></li>
+<li><p>The components per system: a geometric distribution of mean 5.37 (B&amp;S:
+median 4, quartiles 2 and 6, 32 of 201 single; the geometric gives 4, 2
+and 7, 19 per cent single), at most 32; their velocities separated by
+gaps drawn from an exponential of mean 24 km/s (a choice, giving about
+the spans of B&amp;S: median 68 km/s, 90th percentile 235, see the tests).</p></li>
+<li><p>b of CIV: a lognormal of median 9.9 km/s and dispersion 0.53 in ln b
+(the components above log N 12.5). The b of the other ions from that of
+C with the same thermal fraction in every component: b_X^2 = b_C^2 (1 -
+f + f 12 / A_X), f = 0.515, the value that gives the b(Si) / b(C) = 0.84
+of the tables (median, quartiles 0.80-0.91; mostly linked by B&amp;S through
+a temperature, p. 5). The low phase is narrower: b_C times 0.75 (CII
+7.4 against CIV 9.9 km/s in the tables).</p></li>
+<li><p>The high ions in ratio to CIV, each a Gaussian in log N (median, half
+the 16-84 range), present with the rate at which B&amp;S detect them where
+covered, for log N(CIV) &gt;= 12.5: SiIV -0.71 +- 0.48 (0.78), NV -0.73 +-
+0.35 (0.34). The detection rates are lower bounds of the presence, and
+the ratios of the detections biased high where the ion is weak.</p></li>
+<li><p>The low phase in a component with the rate of CII, 0.45: CII - CIV
+-0.09 +- 0.89, SiII - CII -0.85 +- 0.22 (B&amp;S); MgII, AlII from SiII by
+the solar ratios of Asplund et al. (2009, ARA&amp;A 47, 481,
+arXiv:0909.0948, Table 1 p. 42: Mg/Si +0.09, Al/Si -1.06), FeII from
+MgII by the fit of Churchill, Vogt &amp; Charlton (2003, AJ 125, 98,
+arXiv:astro-ph/0210196, Sect. 4.2 p. 5), log N(FeII) = 0.73 log N(MgII)
++ 3.0, with a scatter of 0.4 dex (theirs is “greater than 1 dex” in the
+ratio). No ionization correction (a choice); OI only in the damped
+systems.</p></li>
+</ul>
+<p><em>Crowded saturated systems</em> (<a class="reference internal" href="#astrocook.mocks.systems.crowded_system" title="astrocook.mocks.systems.crowded_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">crowded_system()</span></code></a>, F176, F49): 8-12
+components of CIV in 300 km/s, log N 13.6-14.6, kept on purpose; the
+tables of B&amp;S give few of them (0.6 per cent of their CIV components have
+tau_0 &gt; 3 in CIV 1550, in 4 of 201 systems).</p>
+<p><em>MgII systems</em> below z 1.5 (<a class="reference internal" href="#astrocook.mocks.systems.mgii_systems" title="astrocook.mocks.systems.mgii_systems"><code class="xref py py-func docutils literal notranslate"><span class="pre">mgii_systems()</span></code></a>): the weak ones (W &lt; 0.3
+A) 1.74 per unit z (Churchill, Rigby, Charlton &amp; Vogt 1999, ApJS 120, 51,
+p. 20), mostly single clouds; the strong ones N* = 1.001 (1 + z)^0.226 per
+unit z (Nestor, Turnshek &amp; Rao 2005, ApJ 628, 637, abstract), with 7.7
+clouds on average (Churchill et al. 2003, Sect. 4.1 p. 4); the clouds
+f(N) ~ N^-1.59 (Sect. 4.3 p. 5), b median 5.4 km/s (Sect. 4.4 p. 6;
+dispersion 0.6 in ln b, a choice from their standard deviation 4.3), FeII
+as above, MgI by log N(MgI) - log N(MgII) = -0.73 log N(MgII) + 7.6 (p. 5,
+scatter 0.5 dex, a choice). The ranges of the columns (11.5-13 for the
+weak clouds, 12-15 for the strong systems) and the gaps between the clouds
+(exponential, mean 15 km/s) are choices.</p>
+<p><em>Damped systems</em> (<a class="reference internal" href="#astrocook.mocks.systems.damped_metals" title="astrocook.mocks.systems.damped_metals"><code class="xref py py-func docutils literal notranslate"><span class="pre">damped_metals()</span></code></a>): the low ions of a DLA or a
+sub-DLA from its N(H I):</p>
+<ul class="simple">
+<li><p>the metallicity of each system from a Gaussian of dispersion 0.5 dex
+(“The dispersion in [M/H] is ~0.5 dex”, Rafelski, Wolfe, Prochaska,
+Neeleman &amp; Mendez 2012, ApJ 755, 89, arXiv:1205.5047, p. 13) around a
+mean of -0.22 z - 0.65 - ln(10) 0.5^2 / 2: their fit of the cosmic mean
+weighted by N(H I) (p. 14), lowered by 0.29 dex so that the weighted
+mean of a lognormal of that dispersion is the fit (derived here); at
+least -3, the floor of the sample (p. 13). The same for the sub-DLAs (no
+measurement there; Ledoux et al. 2006 find the two populations
+indistinguishable in metallicity);</p></li>
+<li><p>the depletion of De Cia et al. (2016, A&amp;A 596, A97, arXiv:1608.08621,
+Table 3 p. 9), delta_X = A2 + B2 [Zn/Fe], with [Zn/Fe] from their
+relation [Zn/Fe] = 0.73 [Zn/H] + 1.26 (scatter 0.3 dex, Fig. 6 p. 7),
+solved for [Zn/H] = [M/H] + delta_Zn, at least 0; C and N as O and Al as
+Fe (not in the table: a choice, C and N volatile, Al refractory);</p></li>
+<li><p>the column of each ion, N(X) = N(H I) 10^([M/H] + delta_X) (X/H)_sun
+(Asplund et al. 2009, photospheric), all in the first ion (O in OI), no
+ionization correction (a choice; it matters for the sub-DLAs);</p></li>
+<li><p>the kinematics: the width Delta v90 from the metallicity, log Delta v90 =
+([M/H] + 4.33) / 1.55 (Ledoux, Petitjean, Fynbo, Moller &amp; Srianand 2006,
+A&amp;A 457, 71, arXiv:astro-ph/0606185, eq. 1 p. 4), with a scatter of 0.15
+dex (not given there: a choice), within 15-700 km/s (their range is
+17-720); the number of components Delta v90 / 12 km/s, between 2 and 20
+(a choice; “about five” at least in Prochaska &amp; Wolfe 1997), their
+velocities uniform over 1.1 Delta v90, their share of the column a
+lognormal of 0.4 dex (a choice); b a lognormal of median 6.1 km/s and
+dispersion 0.4 (sigma_int = 4.3 km/s of Prochaska &amp; Wolfe 1997, ApJ 487,
+73, arXiv:astro-ph/9704169, p. 13, as b = sqrt(2) sigma), the same for
+every ion.</p></li>
+</ul>
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.ION_SERIES">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">ION_SERIES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'AlII':</span> <span class="pre">'AlII_1670',</span> <span class="pre">'CII':</span> <span class="pre">'CII_903,CII_904,CII_1036,CII_1334',</span> <span class="pre">'CIV':</span> <span class="pre">'CIV_1548,CIV_1550',</span> <span class="pre">'FeII':</span> <span class="pre">'FeII_1081,FeII_1096,FeII_1122,FeII_1133,FeII_1142,FeII_1143,FeII_1145,FeII_1260,FeII_1608,FeII_1611,FeII_2249,FeII_2260,FeII_2344,FeII_2367,FeII_2374,FeII_2382,FeII_2586,FeII_2600',</span> <span class="pre">'MgI':</span> <span class="pre">'MgI_1827,MgI_2026,MgI_2852',</span> <span class="pre">'MgII':</span> <span class="pre">'MgII_1025,MgII_1026,MgII_1239,MgII_1240,MgII_2796,MgII_2803',</span> <span class="pre">'NV':</span> <span class="pre">'NV_1238,NV_1242',</span> <span class="pre">'OI':</span> <span class="pre">'OI_936,OI_948,OI_971,OI_976,OI_988a,OI_988b,OI_1025,OI_1039,OI_1302',</span> <span class="pre">'SiII':</span> <span class="pre">'SiII_1190,SiII_1193,SiII_1260,SiII_1304,SiII_1526,SiII_1808',</span> <span class="pre">'SiIV':</span> <span class="pre">'SiIV_1393,SiIV_1402'}</span></span><a class="headerlink" href="#astrocook.mocks.systems.ION_SERIES" title="Link to this definition">#</a></dt>
+<dd><p>all its transitions in the atomic data table
+(excited levels excluded), so that its lines in the forest are there</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The series of each ion</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.ATOMIC_MASS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">ATOMIC_MASS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'Al':</span> <span class="pre">26.982,</span> <span class="pre">'C':</span> <span class="pre">12.011,</span> <span class="pre">'Fe':</span> <span class="pre">55.845,</span> <span class="pre">'Mg':</span> <span class="pre">24.305,</span> <span class="pre">'N':</span> <span class="pre">14.007,</span> <span class="pre">'O':</span> <span class="pre">15.999,</span> <span class="pre">'Si':</span> <span class="pre">28.086}</span></span><a class="headerlink" href="#astrocook.mocks.systems.ATOMIC_MASS" title="Link to this definition">#</a></dt>
+<dd><p>Atomic masses of the elements of <a class="reference internal" href="#astrocook.mocks.systems.ION_SERIES" title="astrocook.mocks.systems.ION_SERIES"><code class="xref py py-data docutils literal notranslate"><span class="pre">ION_SERIES</span></code></a></p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.THERMAL_FRACTION">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">THERMAL_FRACTION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.515</span></span><a class="headerlink" href="#astrocook.mocks.systems.THERMAL_FRACTION" title="Link to this definition">#</a></dt>
+<dd><p>The thermal fraction of b^2 in every component (module, CIV systems)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.SOLAR">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">SOLAR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'Al':</span> <span class="pre">6.45,</span> <span class="pre">'C':</span> <span class="pre">8.43,</span> <span class="pre">'Fe':</span> <span class="pre">7.5,</span> <span class="pre">'Mg':</span> <span class="pre">7.6,</span> <span class="pre">'N':</span> <span class="pre">7.83,</span> <span class="pre">'O':</span> <span class="pre">8.69,</span> <span class="pre">'S':</span> <span class="pre">7.12,</span> <span class="pre">'Si':</span> <span class="pre">7.51,</span> <span class="pre">'Zn':</span> <span class="pre">4.56}</span></span><a class="headerlink" href="#astrocook.mocks.systems.SOLAR" title="Link to this definition">#</a></dt>
+<dd><p>Solar photospheric abundances, 12 + log(X/H) (Asplund et al. 2009, Table 1)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.DEPLETION">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">DEPLETION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'Al':</span> <span class="pre">(-0.01,</span> <span class="pre">-1.26),</span> <span class="pre">'C':</span> <span class="pre">(-0.02,</span> <span class="pre">-0.15),</span> <span class="pre">'Fe':</span> <span class="pre">(-0.01,</span> <span class="pre">-1.26),</span> <span class="pre">'Mg':</span> <span class="pre">(-0.03,</span> <span class="pre">-0.61),</span> <span class="pre">'N':</span> <span class="pre">(-0.02,</span> <span class="pre">-0.15),</span> <span class="pre">'O':</span> <span class="pre">(-0.02,</span> <span class="pre">-0.15),</span> <span class="pre">'S':</span> <span class="pre">(-0.04,</span> <span class="pre">-0.28),</span> <span class="pre">'Si':</span> <span class="pre">(-0.03,</span> <span class="pre">-0.63),</span> <span class="pre">'Zn':</span> <span class="pre">(0.0,</span> <span class="pre">-0.27)}</span></span><a class="headerlink" href="#astrocook.mocks.systems.DEPLETION" title="Link to this definition">#</a></dt>
+<dd><p>Depletion delta_X = A2 + B2 [Zn/Fe] (De Cia et al. 2016, Table 3); C, N
+as O and Al as Fe (a choice)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.DAMPED_IONS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">DAMPED_IONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('CII',</span> <span class="pre">'OI',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII')</span></span><a class="headerlink" href="#astrocook.mocks.systems.DAMPED_IONS" title="Link to this definition">#</a></dt>
+<dd><p>The low ions of the damped systems</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.element">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#element"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.element" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">'SiIV'</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">'Si'</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.thermal_b">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">thermal_b</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">b_c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#thermal_b"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.thermal_b" title="Link to this definition">#</a></dt>
+<dd><p>The b of <code class="docutils literal notranslate"><span class="pre">ion</span></code> in a component where C has <code class="docutils literal notranslate"><span class="pre">b_c</span></code> (km/s), with
+<a class="reference internal" href="#astrocook.mocks.systems.THERMAL_FRACTION" title="astrocook.mocks.systems.THERMAL_FRACTION"><code class="xref py py-data docutils literal notranslate"><span class="pre">THERMAL_FRACTION</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">CIVPopulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dndz_125</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">65.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_range</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(12.0,</span> <span class="pre">15.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">betas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(1.78,</span> <span class="pre">2.34)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_break</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">13.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5.37</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">24.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_median</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9.9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_sigma_ln</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.53</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34))</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.45</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cii_civ</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(-0.09,</span> <span class="pre">0.89)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">siii_cii</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(-0.85,</span> <span class="pre">0.22)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low_b_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.75</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low_ions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII')</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#CIVPopulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>The parameters of <a class="reference internal" href="#astrocook.mocks.systems.civ_systems" title="astrocook.mocks.systems.civ_systems"><code class="xref py py-func docutils literal notranslate"><span class="pre">civ_systems()</span></code></a> (the module, Boksenberg &amp;
+Sargent 2015).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.dndz_125">
+<span class="sig-name descname"><span class="pre">dndz_125</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">65.5</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.dndz_125" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.logn_range">
+<span class="sig-name descname"><span class="pre">logn_range</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(12.0,</span> <span class="pre">15.0)</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.logn_range" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.betas">
+<span class="sig-name descname"><span class="pre">betas</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(1.78,</span> <span class="pre">2.34)</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.betas" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.logn_break">
+<span class="sig-name descname"><span class="pre">logn_break</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">13.5</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.logn_break" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.mean_components">
+<span class="sig-name descname"><span class="pre">mean_components</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5.37</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.mean_components" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.max_components">
+<span class="sig-name descname"><span class="pre">max_components</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.max_components" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.gap_kms">
+<span class="sig-name descname"><span class="pre">gap_kms</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">24.0</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.gap_kms" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.b_median">
+<span class="sig-name descname"><span class="pre">b_median</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">9.9</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.b_median" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.b_sigma_ln">
+<span class="sig-name descname"><span class="pre">b_sigma_ln</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.53</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.b_sigma_ln" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.high">
+<span class="sig-name descname"><span class="pre">high</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34))</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.high" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.low_rate">
+<span class="sig-name descname"><span class="pre">low_rate</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.45</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.low_rate" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.cii_civ">
+<span class="sig-name descname"><span class="pre">cii_civ</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(-0.09,</span> <span class="pre">0.89)</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.cii_civ" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.siii_cii">
+<span class="sig-name descname"><span class="pre">siii_cii</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(-0.85,</span> <span class="pre">0.22)</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.siii_cii" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.low_b_factor">
+<span class="sig-name descname"><span class="pre">low_b_factor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.75</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.low_b_factor" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.low_ions">
+<span class="sig-name descname"><span class="pre">low_ions</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII')</span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.low_ions" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.fraction_above">
+<span class="sig-name descname"><span class="pre">fraction_above</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#CIVPopulation.fraction_above"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.fraction_above" title="Link to this definition">#</a></dt>
+<dd><p>The fraction of the CIV components above <code class="docutils literal notranslate"><span class="pre">logn</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.mean_n">
+<span class="sig-name descname"><span class="pre">mean_n</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#CIVPopulation.mean_n"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.mean_n" title="Link to this definition">#</a></dt>
+<dd><p>The mean number of components per system (the geometric
+truncated at <code class="docutils literal notranslate"><span class="pre">max_components</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.systems_per_unit_z">
+<span class="sig-name descname"><span class="pre">systems_per_unit_z</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#CIVPopulation.systems_per_unit_z"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.systems_per_unit_z" title="Link to this definition">#</a></dt>
+<dd><p>The systems per unit z that give <code class="docutils literal notranslate"><span class="pre">dndz_125</span></code> components above
+log N 12.5.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.CIVPopulation.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dndz_125</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">65.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_range</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(12.0,</span> <span class="pre">15.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">betas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(1.78,</span> <span class="pre">2.34)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_break</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">13.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5.37</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">24.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_median</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9.9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_sigma_ln</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.53</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34))</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.45</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cii_civ</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(-0.09,</span> <span class="pre">0.89)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">siii_cii</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(-0.85,</span> <span class="pre">0.22)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low_b_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.75</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low_ions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII')</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#astrocook.mocks.systems.CIVPopulation.__init__" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.DEFAULT_CIV">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_CIV</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">CIVPopulation(dndz_125=65.5,</span> <span class="pre">logn_range=(12.0,</span> <span class="pre">15.0),</span> <span class="pre">betas=(1.78,</span> <span class="pre">2.34),</span> <span class="pre">logn_break=13.5,</span> <span class="pre">mean_components=5.37,</span> <span class="pre">max_components=32,</span> <span class="pre">gap_kms=24.0,</span> <span class="pre">b_median=9.9,</span> <span class="pre">b_sigma_ln=0.53,</span> <span class="pre">high=(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34)),</span> <span class="pre">low_rate=0.45,</span> <span class="pre">cii_civ=(-0.09,</span> <span class="pre">0.89),</span> <span class="pre">siii_cii=(-0.85,</span> <span class="pre">0.22),</span> <span class="pre">low_b_factor=0.75,</span> <span class="pre">low_ions=('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII'))</span></span><a class="headerlink" href="#astrocook.mocks.systems.DEFAULT_CIV" title="Link to this definition">#</a></dt>
+<dd><p>The default population of <a class="reference internal" href="#astrocook.mocks.systems.civ_systems" title="astrocook.mocks.systems.civ_systems"><code class="xref py py-func docutils literal notranslate"><span class="pre">civ_systems()</span></code></a> (frozen, so shared safely
+as a default argument)</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.civ_system">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">civ_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#astrocook.mocks.systems.CIVPopulation" title="astrocook.mocks.systems.CIVPopulation"><span class="pre">CIVPopulation</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CIVPopulation(dndz_125=65.5,</span> <span class="pre">logn_range=(12.0,</span> <span class="pre">15.0),</span> <span class="pre">betas=(1.78,</span> <span class="pre">2.34),</span> <span class="pre">logn_break=13.5,</span> <span class="pre">mean_components=5.37,</span> <span class="pre">max_components=32,</span> <span class="pre">gap_kms=24.0,</span> <span class="pre">b_median=9.9,</span> <span class="pre">b_sigma_ln=0.53,</span> <span class="pre">high=(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34)),</span> <span class="pre">low_rate=0.45,</span> <span class="pre">cii_civ=(-0.09,</span> <span class="pre">0.89),</span> <span class="pre">siii_cii=(-0.85,</span> <span class="pre">0.22),</span> <span class="pre">low_b_factor=0.75,</span> <span class="pre">low_ions=('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII'))</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">velocities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#civ_system"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.civ_system" title="Link to this definition">#</a></dt>
+<dd><p>One CIV system at <code class="docutils literal notranslate"><span class="pre">z</span></code> (the module): its components, their high
+ions and, in some, their low ions, at the same velocities. The number
+of components, their columns of CIV and their velocities (km/s, from
+<code class="docutils literal notranslate"><span class="pre">z</span></code>) can be given. With <code class="docutils literal notranslate"><span class="pre">hi</span></code> = (logN range, b range) the system has
+one H I component at <code class="docutils literal notranslate"><span class="pre">z</span></code> (all the Lyman lines), uniform in both.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.civ_systems">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">civ_systems</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#astrocook.mocks.systems.CIVPopulation" title="astrocook.mocks.systems.CIVPopulation"><span class="pre">CIVPopulation</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CIVPopulation(dndz_125=65.5,</span> <span class="pre">logn_range=(12.0,</span> <span class="pre">15.0),</span> <span class="pre">betas=(1.78,</span> <span class="pre">2.34),</span> <span class="pre">logn_break=13.5,</span> <span class="pre">mean_components=5.37,</span> <span class="pre">max_components=32,</span> <span class="pre">gap_kms=24.0,</span> <span class="pre">b_median=9.9,</span> <span class="pre">b_sigma_ln=0.53,</span> <span class="pre">high=(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34)),</span> <span class="pre">low_rate=0.45,</span> <span class="pre">cii_civ=(-0.09,</span> <span class="pre">0.89),</span> <span class="pre">siii_cii=(-0.85,</span> <span class="pre">0.22),</span> <span class="pre">low_b_factor=0.75,</span> <span class="pre">low_ions=('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII'))</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#civ_systems"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.civ_systems" title="Link to this definition">#</a></dt>
+<dd><p>Random CIV systems between <code class="docutils literal notranslate"><span class="pre">z_min</span></code> and <code class="docutils literal notranslate"><span class="pre">z_max</span></code>, uniform in z
+(no evolution), a Poisson number around
+<a class="reference internal" href="#astrocook.mocks.systems.CIVPopulation.systems_per_unit_z" title="astrocook.mocks.systems.CIVPopulation.systems_per_unit_z"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CIVPopulation.systems_per_unit_z()</span></code></a> times the path: a list of
+systems, each that of <a class="reference internal" href="#astrocook.mocks.systems.civ_system" title="astrocook.mocks.systems.civ_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">civ_system()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.crowded_system">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">crowded_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_range</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(8,</span> <span class="pre">12)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">span_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">300.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_range</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(13.6,</span> <span class="pre">14.6)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#astrocook.mocks.systems.CIVPopulation" title="astrocook.mocks.systems.CIVPopulation"><span class="pre">CIVPopulation</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CIVPopulation(dndz_125=65.5,</span> <span class="pre">logn_range=(12.0,</span> <span class="pre">15.0),</span> <span class="pre">betas=(1.78,</span> <span class="pre">2.34),</span> <span class="pre">logn_break=13.5,</span> <span class="pre">mean_components=5.37,</span> <span class="pre">max_components=32,</span> <span class="pre">gap_kms=24.0,</span> <span class="pre">b_median=9.9,</span> <span class="pre">b_sigma_ln=0.53,</span> <span class="pre">high=(('SiIV',</span> <span class="pre">-0.71,</span> <span class="pre">0.48,</span> <span class="pre">0.78),</span> <span class="pre">('NV',</span> <span class="pre">-0.73,</span> <span class="pre">0.35,</span> <span class="pre">0.34)),</span> <span class="pre">low_rate=0.45,</span> <span class="pre">cii_civ=(-0.09,</span> <span class="pre">0.89),</span> <span class="pre">siii_cii=(-0.85,</span> <span class="pre">0.22),</span> <span class="pre">low_b_factor=0.75,</span> <span class="pre">low_ions=('CII',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII'))</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#crowded_system"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.crowded_system" title="Link to this definition">#</a></dt>
+<dd><p>A crowded saturated CIV system (F176, F49): <code class="docutils literal notranslate"><span class="pre">n_range</span></code> components
+with velocities uniform over <code class="docutils literal notranslate"><span class="pre">span_kms</span></code> and log N(CIV) uniform in
+<code class="docutils literal notranslate"><span class="pre">logn_range</span></code>, with their other ions as in <a class="reference internal" href="#astrocook.mocks.systems.civ_system" title="astrocook.mocks.systems.civ_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">civ_system()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.mgii_systems">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">mgii_systems</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weak_dndz</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.74</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strong_clouds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">7.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weak_logn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(11.5,</span> <span class="pre">13.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strong_logn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(12.0,</span> <span class="pre">15.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.59</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_median</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5.4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_sigma_ln</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">15.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#mgii_systems"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.mgii_systems" title="Link to this definition">#</a></dt>
+<dd><p>Random MgII systems between <code class="docutils literal notranslate"><span class="pre">z_min</span></code> and <code class="docutils literal notranslate"><span class="pre">z_max</span></code> (the module):
+weak ones, one cloud (two in 30 per cent, a choice), and strong ones
+with a Poisson number of clouds around <code class="docutils literal notranslate"><span class="pre">strong_clouds</span></code> (at least 2);
+each cloud with MgII, FeII and MgI.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.dla_metallicity_mean">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">dla_metallicity_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#dla_metallicity_mean"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.dla_metallicity_mean" title="Link to this definition">#</a></dt>
+<dd><p>The mean of the metallicity of single damped systems at <code class="docutils literal notranslate"><span class="pre">z</span></code> (the
+module: Rafelski et al. 2012, lowered by ln(10) sigma^2 / 2).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.damped_metals">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">damped_metals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Generator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_hi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metallicity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">('CII',</span> <span class="pre">'OI',</span> <span class="pre">'SiII',</span> <span class="pre">'MgII',</span> <span class="pre">'AlII',</span> <span class="pre">'FeII')</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#damped_metals"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.damped_metals" title="Link to this definition">#</a></dt>
+<dd><p>The low ions of a damped system at <code class="docutils literal notranslate"><span class="pre">z</span></code> with <code class="docutils literal notranslate"><span class="pre">logn_hi</span></code> (the
+module). Returns the components and the drawn parameters
+(<code class="docutils literal notranslate"><span class="pre">metallicity</span></code>, <code class="docutils literal notranslate"><span class="pre">zn_fe</span></code>, <code class="docutils literal notranslate"><span class="pre">dv90_kms</span></code>, <code class="docutils literal notranslate"><span class="pre">n_components</span></code>).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.tau0_weak_line">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">tau0_weak_line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#tau0_weak_line"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.tau0_weak_line" title="Link to this definition">#</a></dt>
+<dd><p>The central optical depth (of the Gaussian core) of the weaker of the
+two strongest lines of <code class="docutils literal notranslate"><span class="pre">comp</span></code> (its only line if one): tau_0 =
+1.497e-15 N f lambda / b, lambda in Angstrom, b in km/s.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.systems.saturated_fraction">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.systems.</span></span><span class="sig-name descname"><span class="pre">saturated_fraction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockComponent" title="astrocook.mocks.truth.MockComponent"><span class="pre">MockComponent</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">series</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logn_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/systems.html#saturated_fraction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.systems.saturated_fraction" title="Link to this definition">#</a></dt>
+<dd><p>The fraction of <code class="docutils literal notranslate"><span class="pre">components</span></code> (of <code class="docutils literal notranslate"><span class="pre">series</span></code>, above <code class="docutils literal notranslate"><span class="pre">logn_min</span></code>, if
+given) with <a class="reference internal" href="#astrocook.mocks.systems.tau0_weak_line" title="astrocook.mocks.systems.tau0_weak_line"><code class="xref py py-func docutils literal notranslate"><span class="pre">tau0_weak_line()</span></code></a> above <code class="docutils literal notranslate"><span class="pre">tau_min</span></code>: the fraction of
+true components the flag <code class="docutils literal notranslate"><span class="pre">saturated</span></code> should find (block 7d). In the
+tables of Boksenberg &amp; Sargent (2015), 0.6 per cent of the CIV
+components have tau_0 &gt; 3 in CIV 1550, 1.1 per cent of those above log
+N 12.5 (PR 7a.1-bis).</p>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="astrocook.mocks.realistic.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">astrocook.mocks.realistic module</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="astrocook.mocks.telluric.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">astrocook.mocks.telluric module</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.ION_SERIES"><code class="docutils literal notranslate"><span class="pre">ION_SERIES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.ATOMIC_MASS"><code class="docutils literal notranslate"><span class="pre">ATOMIC_MASS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.THERMAL_FRACTION"><code class="docutils literal notranslate"><span class="pre">THERMAL_FRACTION</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.SOLAR"><code class="docutils literal notranslate"><span class="pre">SOLAR</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.DEPLETION"><code class="docutils literal notranslate"><span class="pre">DEPLETION</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.DAMPED_IONS"><code class="docutils literal notranslate"><span class="pre">DAMPED_IONS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.element"><code class="docutils literal notranslate"><span class="pre">element()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.thermal_b"><code class="docutils literal notranslate"><span class="pre">thermal_b()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation"><code class="docutils literal notranslate"><span class="pre">CIVPopulation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.dndz_125"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.dndz_125</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.logn_range"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.logn_range</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.betas"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.betas</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.logn_break"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.logn_break</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.mean_components"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.mean_components</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.max_components"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.max_components</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.gap_kms"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.gap_kms</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.b_median"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.b_median</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.b_sigma_ln"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.b_sigma_ln</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.high"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.high</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.low_rate"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.low_rate</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.cii_civ"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.cii_civ</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.siii_cii"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.siii_cii</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.low_b_factor"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.low_b_factor</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.low_ions"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.low_ions</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.fraction_above"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.fraction_above()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.mean_n"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.mean_n()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.systems_per_unit_z"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.systems_per_unit_z()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.CIVPopulation.__init__"><code class="docutils literal notranslate"><span class="pre">CIVPopulation.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.DEFAULT_CIV"><code class="docutils literal notranslate"><span class="pre">DEFAULT_CIV</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.civ_system"><code class="docutils literal notranslate"><span class="pre">civ_system()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.civ_systems"><code class="docutils literal notranslate"><span class="pre">civ_systems()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.crowded_system"><code class="docutils literal notranslate"><span class="pre">crowded_system()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.mgii_systems"><code class="docutils literal notranslate"><span class="pre">mgii_systems()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.dla_metallicity_mean"><code class="docutils literal notranslate"><span class="pre">dla_metallicity_mean()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.damped_metals"><code class="docutils literal notranslate"><span class="pre">damped_metals()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.tau0_weak_line"><code class="docutils literal notranslate"><span class="pre">tau0_weak_line()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.systems.saturated_fraction"><code class="docutils literal notranslate"><span class="pre">saturated_fraction()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../sources/api/astrocook.mocks.systems.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017-2026, INAF – Istituto Nazionale di Astrofisica.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

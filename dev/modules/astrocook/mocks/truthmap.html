@@ -498,7 +498,13 @@
 <span class="sd">- ``forest``: H I only, below that, the H I of the metal systems</span>
 <span class="sd">  included;</span>
 <span class="sd">- ``metal``: any other series, the associated absorbers included;</span>
-<span class="sd">- ``bal``: the BAL troughs; ``telluric``: the tellurics.</span>
+<span class="sd">- ``bal``: the BAL troughs; ``telluric``: the tellurics (with</span>
+<span class="sd">  ``telluric_exposures``, the weighted mean of the transmissions of the</span>
+<span class="sd">  exposures, PR 7a.1-bis).</span>
+
+<span class="sd">The pixels are those of the spectrum of</span>
+<span class="sd">:func:`~astrocook.mocks.generate`: the given pixels, if any, without the</span>
+<span class="sd">gaps of the noise model (PR 7a.1-bis).</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
@@ -506,7 +512,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.generate</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">bal_tau</span><span class="p">,</span> <span class="n">components_optical_depth</span><span class="p">,</span> <span class="n">pixel_transmission</span><span class="p">,</span> <span class="n">subpixel_grid</span><span class="p">,</span>
+    <span class="n">bal_tau</span><span class="p">,</span> <span class="n">components_optical_depth</span><span class="p">,</span> <span class="n">observed_pixels</span><span class="p">,</span> <span class="n">pixel_transmission</span><span class="p">,</span>
+    <span class="n">subpixel_grid</span><span class="p">,</span> <span class="n">telluric_exposures_transmission</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.physics</span><span class="w"> </span><span class="kn">import</span> <span class="n">transitions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.populations</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLS_LOGN</span>
@@ -585,6 +592,14 @@
     <span class="n">depth</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">pixel_transmission</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">tau</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
                     <span class="k">if</span> <span class="n">tau</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span>
              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">tau</span> <span class="ow">in</span> <span class="n">taus</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="n">truth</span><span class="o">.</span><span class="n">telluric_exposures</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># The telluric of a single model and the exposures multiply</span>
+        <span class="n">depth</span><span class="p">[</span><span class="s2">"telluric"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">depth</span><span class="p">[</span><span class="s2">"telluric"</span><span class="p">])</span> <span class="o">*</span> \
+            <span class="n">telluric_exposures_transmission</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="n">observed_pixels</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+        <span class="n">depth</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">d</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">depth</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
     <span class="k">return</span> <span class="n">TruthMap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span></div>
 
 </pre></div>

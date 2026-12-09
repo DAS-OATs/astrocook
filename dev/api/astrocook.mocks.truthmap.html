@@ -509,9 +509,12 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html">astrocook.mocks.systems module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html">astrocook.mocks.truth module</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">astrocook.mocks.truthmap module</a></li>
@@ -594,8 +597,13 @@ The components are classified by a rule on their series and column:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">forest</span></code>: H I only, below that, the H I of the metal systems
 included;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">metal</span></code>: any other series, the associated absorbers included;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">bal</span></code>: the BAL troughs; <code class="docutils literal notranslate"><span class="pre">telluric</span></code>: the tellurics.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bal</span></code>: the BAL troughs; <code class="docutils literal notranslate"><span class="pre">telluric</span></code>: the tellurics (with
+<code class="docutils literal notranslate"><span class="pre">telluric_exposures</span></code>, the weighted mean of the transmissions of the
+exposures, PR 7a.1-bis).</p></li>
 </ul>
+<p>The pixels are those of the spectrum of
+<a class="reference internal" href="astrocook.mocks.generate.html#module-astrocook.mocks.generate" title="astrocook.mocks.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate()</span></code></a>: the given pixels, if any, without the
+gaps of the noise model (PR 7a.1-bis).</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="astrocook.mocks.truthmap.CATEGORIES">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.truthmap.</span></span><span class="sig-name descname"><span class="pre">CATEGORIES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('forest',</span> <span class="pre">'metal',</span> <span class="pre">'strong_hi',</span> <span class="pre">'bal',</span> <span class="pre">'telluric')</span></span><a class="headerlink" href="#astrocook.mocks.truthmap.CATEGORIES" title="Link to this definition">#</a></dt>

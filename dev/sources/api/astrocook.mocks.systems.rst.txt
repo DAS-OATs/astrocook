@@ -1,0 +1,7 @@
+astrocook.mocks.systems module
+==============================
+
+.. automodule:: astrocook.mocks.systems
+   :members:
+   :show-inheritance:
+   :undoc-members:

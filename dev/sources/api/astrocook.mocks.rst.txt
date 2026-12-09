@@ -8,9 +8,12 @@ Submodules
    :maxdepth: 4
 
    astrocook.mocks.generate
+   astrocook.mocks.igm
    astrocook.mocks.lsf
    astrocook.mocks.physics
    astrocook.mocks.populations
+   astrocook.mocks.realistic
+   astrocook.mocks.systems
    astrocook.mocks.telluric
    astrocook.mocks.truth
    astrocook.mocks.truthmap
