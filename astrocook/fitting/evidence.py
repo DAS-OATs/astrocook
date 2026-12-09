@@ -57,7 +57,7 @@ verified on the articles in PR 7e.1-bis (F182; ``design/whole_model.md``
 section 8, the sources with their pages): the H I, the evolution, slope and
 SiIV ratio of the CIV and the incidence of MgII hold; the incidence of the
 CIV (low by a factor 2-6), the b of the other metals and the slope and b of
-MgII do not, and their corrections are proposed there, not applied.
+MgII did not, and were corrected with Guido's agreement (section 8.3 there).
 
 Not part of the evidence: the clustering of the components of a system (a
 second CIV component next to a first is far more likely than the incidence
@@ -149,15 +149,26 @@ B_FOREST = DopplerPrior("gauss", 28.0, 10.0)
 #: The b of the metal components (Rauch, Sargent, Womble & Barlow 1996,
 #: ApJ 467, L5, arXiv astro-ph/9606041 p. 2 and 5: CIV components with a
 #: median b of 10.6 km/s, fewer than 8% below 6 km/s above log N 12.5; mean
-#: thermal b 7.2 km/s). A lognormal of median 10 km/s and dispersion 0.4 in
-#: ln b (10% below 6 km/s). Verified in PR 7e.1-bis: the CIV of Boksenberg &
-#: Sargent (2015, ApJS 218, 7, Tables 2-10) above log N 12.5 have a median of
-#: 9.9 km/s, but a dispersion of 0.53 (14% below 6 km/s); their SiIV are
-#: narrower (b(Si) 0.83 b(C), median 7 km/s), as are the low ions (CII 7.4,
-#: SiII 5.5 km/s there; MgII 5.4 km/s in Churchill, Vogt & Charlton 2003,
-#: AJ 125, 98). The same prior for every metal here; a dispersion of 0.5
-#: and medians by species are proposed (F182, ``design/whole_model.md`` 8.3)
-B_METAL = DopplerPrior("lognormal", 10.0, 0.4)
+#: thermal b 7.2 km/s) and of Boksenberg & Sargent (2015, ApJS 218, 7,
+#: Tables 2-10: above log N 12.5 a median of 9.9 km/s, a dispersion of 0.53
+#: in ln b, 14% below 6 km/s). A lognormal of median 10 km/s and dispersion
+#: 0.5 in ln b (15% below 6 km/s; 0.4 before PR 7e.1-bis, F182). Also the
+#: prior of the high ions (NV, OVI) and, a choice, of the intermediate ones
+#: (CIII, SiIII, AlIII)
+B_METAL = DopplerPrior("lognormal", 10.0, 0.5)
+#: The b of the SiIV: in Boksenberg & Sargent (2015) b(Si) is 0.83 b(C)
+#: (quartiles 0.80-0.90), the SiIV a median of 7.0 km/s: a lognormal of
+#: median 8 km/s and dispersion 0.5 (PR 7e.1-bis, F182)
+B_SIIV = DopplerPrior("lognormal", 8.0, 0.5)
+#: The b of the low ions (CII, SiII, OI, AlII, FeII, MgII, MgI and the ions
+#: of the damped systems): medians of 7.4 km/s (CII) and 5.5 km/s (SiII) in
+#: Boksenberg & Sargent (2015), 5.4 km/s (MgII) and 5.1 km/s (FeII) in
+#: Churchill, Vogt & Charlton (2003, AJ 125, 98, Sect. 4.4): a lognormal of
+#: median 6 km/s and dispersion 0.5 (PR 7e.1-bis, F182)
+B_LOW = DopplerPrior("lognormal", 6.0, 0.5)
+#: The low ions, which take :data:`B_LOW`
+LOW_IONS = frozenset({"CII", "SiII", "OI", "AlII", "FeII", "MgII", "MgI",
+                      "NI", "SII", "NiII", "CrII", "ZnII", "MnII"})
 #: The b of a line of unknown species: log-uniform over the bounds of b of
 #: the short fit
 B_ANY = DopplerPrior("loguniform", 1.0, 100.0)
@@ -176,33 +187,35 @@ B_ANY = DopplerPrior("loguniform", 1.0, 100.0)
 #:   z > 4 an extrapolation; the slope of f(N), beta = 1.5 (Kim et al. 2002,
 #:   abstract; Kim et al. 2001, Table 3: 1.35-1.57; Hu et al. 1995: 1.46);
 #:   b :data:`B_FOREST`.
-#: - CIV: about 10 components per unit z above log N 12.5 at z 2-3, no
-#:   evolution over 1.5 < z < 4 (verified: Boksenberg & Sargent 2015,
-#:   Sect. 6.3); beta 1.8 (verified for the components of log N 12.5-14:
-#:   1.78 from the tables of Boksenberg & Sargent 2015; the 1.8 of Songaila
-#:   2001, ApJ 561, L153, and the 1.44 of Ellison et al. 2000 are slopes of
-#:   systems); b :data:`B_METAL`. The incidence is low by a factor 2-6:
-#:   about 20 systems and 35-65 components per unit z above log N 12.5
-#:   (Songaila 2001, Table 1 and her normalization; Boksenberg & Sargent
-#:   2015, Tables 2-10; D'Odorico, Calura, Cristiani & Viel 2010, MNRAS 401,
-#:   2715, whose sample is that of the real spectra of the benchmark, a
-#:   check only); 40 is proposed (F182), not applied.
-#: - SiIV: a third of the CIV (verified: 0.26 of the CIV components above
-#:   log N 12.5 in Boksenberg & Sargent 2015, 0.31-0.57 of the systems in
-#:   Songaila 2001, Table 1), the slope and b of the CIV.
+#: - CIV: 40 components per unit z above log N 12.5 at z 2-3.5 (10 before
+#:   PR 7e.1-bis, low by a factor 2-6: F182): about 20 systems (Songaila
+#:   2001, ApJ 561, L153, Table 1 and her normalization of f(N)) times about
+#:   2 components per system (the decomposition with the fewest components;
+#:   Boksenberg & Sargent 2015, Tables 2-10, give 65 with 5.5 per system;
+#:   D'Odorico, Calura, Cristiani & Viel 2010, MNRAS 401, 2715, about 2, a
+#:   check only: their sample is that of the real spectra of the benchmark).
+#:   The density of the components, not of the systems: the marginal density
+#:   of one component at a given z, clustered or not. No evolution over
+#:   1.5 < z < 4.4 (Boksenberg & Sargent 2015, Sect. 6.3); beta 1.8 (the
+#:   components of log N 12.5-14: 1.78 from the tables of Boksenberg &
+#:   Sargent 2015; the 1.8 of Songaila 2001 and the 1.44 of Ellison et al.
+#:   2000 are slopes of systems); b :data:`B_METAL`.
+#: - SiIV: a third of the CIV (0.26 of the CIV components above log N 12.5
+#:   in Boksenberg & Sargent 2015, 0.31-0.57 of the systems in Songaila
+#:   2001, Table 1), the slope of the CIV, b :data:`B_SIIV`.
 #: - MgII: about 3 systems per unit z above W 0.02 A at z ~ 1 (verified: the
 #:   weak systems of Churchill, Rigby, Charlton & Vogt 1999, ApJS 120, 51,
 #:   1.74 per unit z for 0.02 < W < 0.3 A, and the strong ones of Nestor,
 #:   Turnshek & Rao 2005, ApJ 628, 637, 0.76 above 0.3 A at z 1), about 5
 #:   components above log N 12 (7.7 clouds per strong system, Churchill,
-#:   Vogt & Charlton 2003); the slope and b of the CIV, where the clouds of
-#:   MgII have beta 1.59 and a median b of 5.4 km/s (Churchill et al. 2003,
-#:   eq. 3 and Sect. 4.4): 1.6 and 6 km/s are proposed (F182), not applied.
+#:   Vogt & Charlton 2003); beta 1.6 (the clouds of MgII: 1.59 +- 0.05,
+#:   Churchill et al. 2003, eq. 3; 1.8 before PR 7e.1-bis), b :data:`B_LOW`.
 #: - The other metals (NV, OVI, AlIII, CII, CIII, SiII, SiIII, OI, AlII,
 #:   FeII, MgI and the ions of the damped systems): no incidence of their
 #:   own here, they enter only at the redshift of a known system (the
 #:   sweep, :func:`at_system`); as free lines, the incidence of the SiIV
-#:   (a placeholder, not from the literature).
+#:   (a placeholder, not from the literature); b by species
+#:   (:func:`doppler_prior`).
 #: - ``"unidentified"``: a line of unknown species, its incidence measured on
 #:   the spectrum itself (the regions per unit z of the placeholder Ly-a in
 #:   their zone, :func:`unidentified`), log N uniform over 11-15, b
@@ -210,12 +223,12 @@ B_ANY = DopplerPrior("loguniform", 1.0, 100.0)
 POPULATIONS: Dict[str, Population] = {
     "HI": Population("HI", 6.1 * 4.0 ** 2.47, 3.0, 2.47, 13.64, 1.5, B_FOREST,
                      "Kim et al. 2002; Kim et al. 2001; Hu et al. 1995"),
-    "CIV": Population("CIV", 10.0, 2.5, 0.0, 12.5, 1.8, B_METAL,
-                      "D'Odorico et al. 2010; Songaila 2001; Rauch et al. 1996"),
-    "SiIV": Population("SiIV", 3.0, 2.5, 0.0, 12.5, 1.8, B_METAL,
-                       "a third of the CIV; Rauch et al. 1996"),
-    "MgII": Population("MgII", 5.0, 1.0, 0.0, 12.0, 1.8, B_METAL,
-                       "Churchill et al. 1999; Nestor et al. 2005; Rauch et al. 1996"),
+    "CIV": Population("CIV", 40.0, 2.5, 0.0, 12.5, 1.8, B_METAL,
+                      "Songaila 2001; Boksenberg & Sargent 2015; Rauch et al. 1996"),
+    "SiIV": Population("SiIV", 40.0 / 3.0, 2.5, 0.0, 12.5, 1.8, B_SIIV,
+                       "a third of the CIV; Boksenberg & Sargent 2015"),
+    "MgII": Population("MgII", 5.0, 1.0, 0.0, 12.0, 1.6, B_LOW,
+                       "Churchill et al. 1999, 2003; Nestor et al. 2005"),
 }
 #: The probability that a known system has a species (the sweep): not from
 #: the literature, a choice of equal odds (present or not), the same for
@@ -232,6 +245,17 @@ LOGN_AT_SYSTEM = 12.0
 #: infinite evidence): a Gaussian of these widths (z in km/s, log N, b in
 #: km/s), far wider than any measured uncertainty
 WEAK_WIDTHS = (200.0, 3.0, 50.0)
+
+
+def doppler_prior(species: str) -> DopplerPrior:
+    """The prior of b of a metal ``species``: :data:`B_SIIV` for the SiIV,
+    :data:`B_LOW` for the low ions (:data:`LOW_IONS`), :data:`B_METAL` for
+    the others (the CIV, the high and intermediate ions)."""
+    if species == "SiIV":
+        return B_SIIV
+    if species in LOW_IONS:
+        return B_LOW
+    return B_METAL
 
 
 def species_of(series: str) -> str:
@@ -260,8 +284,13 @@ class ComponentPrior:
 
 def free_line(species: str, z: float) -> ComponentPrior:
     """The prior of a free line of ``species`` (its incidence at ``z``); a
-    species without a population of its own takes that of the SiIV."""
-    pop = POPULATIONS.get(species, POPULATIONS["SiIV"])
+    species without a population of its own takes the incidence and the
+    slope of the SiIV (a placeholder), and its own prior of b
+    (:func:`doppler_prior`)."""
+    pop = POPULATIONS.get(species)
+    if pop is None:
+        pop = dataclasses.replace(POPULATIONS["SiIV"], name=species, b=doppler_prior(species),
+                                  source="the incidence of the SiIV, a placeholder")
     return ComponentPrior(pop.log_rate(z), pop)
 
 
@@ -280,15 +309,15 @@ def at_system(species: str, z_range: Tuple[float, float],
     H I) over the range ``z_range`` (uniform in z), the columns a power law
     (the H I that of the forest, the metals :data:`BETA_AT_SYSTEM` above
     :data:`LOGN_AT_SYSTEM`), b that of the population (the H I of the
-    forest, the metals :data:`B_METAL`)."""
+    forest, the metals by species, :func:`doppler_prior`)."""
     if probability is None:
         probability = 1.0 if species == "HI" else P_AT_SYSTEM
     width = max(z_range[1] - z_range[0], 1e-7)
     if species == "HI":
         pop = POPULATIONS["HI"]
     else:
-        pop = Population(species, 1.0, 0.0, 0.0, LOGN_AT_SYSTEM, BETA_AT_SYSTEM, B_METAL,
-                         "at a known system")
+        pop = Population(species, 1.0, 0.0, 0.0, LOGN_AT_SYSTEM, BETA_AT_SYSTEM,
+                         doppler_prior(species), "at a known system")
     return ComponentPrior(math.log(probability) - math.log(width), pop)
 
 

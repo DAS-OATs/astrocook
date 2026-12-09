@@ -1660,6 +1660,19 @@ is in all three, and Q2237-0607 of Boksenberg & Sargent is in the test
    Boksenberg & Sargent 2015 (log N 12.5-14), Songaila's 1.8 as a slope of
    systems; the extrapolation of the H I beyond z 4 stated.
 
+*Applied* (Guido, 9 December 2026: every proposal accepted; the second PR
+of 7e.1-bis): `POPULATIONS` CIV 40, SiIV 40/3 with `B_SIIV` (median 8,
+dispersion 0.5), MgII beta 1.6 with `B_LOW` (median 6, dispersion 0.5),
+`B_METAL` dispersion 0.5; `doppler_prior(species)` gives the b of a metal
+by species, in `free_line` (a species without a population of its own keeps
+the incidence and slope of the SiIV, with its own b) and in `at_system`.
+The low ions of `LOW_IONS` are those of point 3 and the ions of the damped
+systems (NI, SII, NiII, CrII, ZnII, MnII); the intermediate ions (CIII,
+SiIII, AlIII), on which point 3 said nothing, keep the b of the CIV, a
+choice. The evidence is off by default (`identify_hypotheses(evidence=None)`),
+so no default result changes; its effect on the controlled pairs is in the
+row 7e.1-bis of `ROADMAP.md`.
+
 Kept as they are: the H I (incidence, slope, b), the evolution of the CIV,
 the slope of the CIV, the SiIV a third, the incidence of MgII, the 0.5 at a
 known system, the placeholder of the other metals.
