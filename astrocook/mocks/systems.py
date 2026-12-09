@@ -212,6 +212,11 @@ class CIVPopulation:
         return self.dndz_125 / (self.mean_n() * self.fraction_above(12.5))
 
 
+#: The default population of :func:`civ_systems` (frozen, so shared safely
+#: as a default argument)
+DEFAULT_CIV = CIVPopulation()
+
+
 def _n_components(rng, mean, max_n):
     while True:
         n = int(rng.geometric(1.0 / mean))
@@ -241,7 +246,7 @@ def _low_phase(rng, pop, z, logn_civ, b_c, at_v_z):
 
 
 def civ_system(rng: np.random.Generator, z: float,
-               pop: CIVPopulation = CIVPopulation(),
+               pop: CIVPopulation = DEFAULT_CIV,
                n_components: Optional[int] = None,
                logn: Optional[Sequence[float]] = None,
                velocities: Optional[Sequence[float]] = None,
@@ -274,7 +279,7 @@ def civ_system(rng: np.random.Generator, z: float,
 
 
 def civ_systems(rng: np.random.Generator, z_min: float, z_max: float,
-                pop: CIVPopulation = CIVPopulation(),
+                pop: CIVPopulation = DEFAULT_CIV,
                 hi: Optional[Tuple[Tuple[float, float], Tuple[float, float]]] = None
                 ) -> List[List[MockComponent]]:
     """Random CIV systems between ``z_min`` and ``z_max``, uniform in z
@@ -289,7 +294,7 @@ def civ_systems(rng: np.random.Generator, z_min: float, z_max: float,
 def crowded_system(rng: np.random.Generator, z: float,
                    n_range: Tuple[int, int] = (8, 12), span_kms: float = 300.0,
                    logn_range: Tuple[float, float] = (13.6, 14.6),
-                   pop: CIVPopulation = CIVPopulation()) -> List[MockComponent]:
+                   pop: CIVPopulation = DEFAULT_CIV) -> List[MockComponent]:
     """A crowded saturated CIV system (F176, F49): ``n_range`` components
     with velocities uniform over ``span_kms`` and log N(CIV) uniform in
     ``logn_range``, with their other ions as in :func:`civ_system`."""
@@ -403,7 +408,7 @@ def saturated_fraction(components: Sequence[MockComponent], tau_min: float = 3.0
     return float(np.mean([tau0_weak_line(c) > tau_min for c in sel]))
 
 
-__all__ = ["ATOMIC_MASS", "CIVPopulation", "DAMPED_IONS", "DEPLETION",
+__all__ = ["ATOMIC_MASS", "CIVPopulation", "DAMPED_IONS", "DEFAULT_CIV", "DEPLETION",
            "ION_SERIES", "SOLAR", "civ_system", "civ_systems", "crowded_system",
            "damped_metals", "dla_metallicity_mean", "mgii_systems",
            "saturated_fraction", "tau0_weak_line", "thermal_b"]
