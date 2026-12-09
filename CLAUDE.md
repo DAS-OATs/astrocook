@@ -250,14 +250,17 @@ each in `ROADMAP.md`, the detail in `ROADMAP_HISTORY.md`). Release 2.7.1
 (17 November 2026, a bug-fix release on 2.7.0 of 13 November; 2.6.0 was
 10 November) is published by Guido on GitHub with the macOS app, not on
 PyPI. The
-reference of the mock benchmark, on both grids (`full` and `robustness`),
-is `benchmarks/results/validate_mocks_robustness_baseline.json`,
-regenerated in phase 7, PR 7c.1 (the scoring of the doublets, F68), and
-again in PR 7c.4d-ter (26 November 2026), after PR #825, whose analytic
-Jacobian changed on purpose the errors of the pipelines (the widths of the
-pulls in the third decimal; every count the same): a PR
-that must not change the results is checked with
-`validate_mocks.py --compare` against it; the results of 2.2.0
+benchmark of phase 7, since PR 7a.1-ter (9 December 2026), is the grid
+`realistic` of `benchmarks/validate_mocks.py` (134 realistic mocks; its
+cases and metrics in `benchmarks/realistic_benchmark.py`), its reference
+`benchmarks/results/validate_mocks_realistic_reference.json`: a PR that
+must not change the results is checked with
+`validate_mocks.py --grid realistic --compare` against it, and the
+development set (`--grid dev`, 16 mocks, the default) answers the question
+of a PR. The grids `full` and `robustness` are frozen with their reference
+(`validate_mocks_robustness_baseline.json`, last regenerated in PR
+7c.4d-ter, 26 November 2026): not run during the development, once more at
+the closing of phase 7 (7.Z); the results of 2.2.0
 (`validate_mocks_baseline.json`) are kept as history
 (`--compare-baseline`). `metals_auto` is not run by the benchmark (phase
 6-ter, PR 7-quater).
