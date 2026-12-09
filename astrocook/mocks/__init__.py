@@ -23,10 +23,21 @@ asymmetries (:data:`QSO_EMISSION_LINES_FULL`), tellurics
 of the forest and associated absorbers (:func:`lya_forest`,
 :func:`associated_absorbers`), and the truth map, what absorbs each pixel
 (:func:`truth_map`).
+
+The realistic mocks (PR 7a.1-bis), each part an option off by default:
+the forest, Lyman-limit systems and DLAs of Inoue et al. 2014
+(:mod:`astrocook.mocks.igm`), metal systems of several species with one
+kinematics, crowded saturated systems and the metals of the damped
+systems (:mod:`astrocook.mocks.systems`), a broken power-law continuum
+with a smooth perturbation (:class:`ContinuumShape`), realistic errors
+(:class:`NoiseModel`), a given pixel grid, error and continuum
+(:class:`GivenPixels`), the tellurics of a combined spectrum
+(:class:`TelluricExposures`), and the builder :func:`realistic_truth`.
 """
 from astrocook.mocks.truth import (
-    BALTrough, EmissionLine, MockComponent, MockTruth, QSO_EMISSION_LINES,
-    QSO_EMISSION_LINES_FULL, TelluricModel,
+    BALTrough, ContinuumShape, EmissionLine, GivenPixels, MockComponent,
+    MockTruth, NoiseModel, QSO_EMISSION_LINES, QSO_EMISSION_LINES_FULL,
+    TelluricExposures, TelluricModel,
 )
 from astrocook.mocks.generate import (
     continuum, generate, make_grid, noise_sigma, normalized_flux,
@@ -46,6 +57,14 @@ from astrocook.mocks.telluric import O2_BANDS_NM, telluric_optical_depth
 from astrocook.mocks.truthmap import (
     CATEGORIES, TruthMap, component_category, truth_map,
 )
+from astrocook.mocks.igm import (
+    inoue_absorbers, mean_transmission_becker13,
+)
+from astrocook.mocks.systems import (
+    CIVPopulation, civ_systems, crowded_system, damped_metals, mgii_systems,
+    saturated_fraction,
+)
+from astrocook.mocks.realistic import RealisticMock, realistic_truth
 
 __all__ = [
     "BALTrough", "EmissionLine", "MockComponent", "MockTruth",
@@ -60,4 +79,8 @@ __all__ = [
     "O2_BANDS_NM", "telluric_optical_depth",
     "MockLSF", "convolve_table", "espresso_like_lsf",
     "CATEGORIES", "TruthMap", "component_category", "truth_map",
+    "ContinuumShape", "GivenPixels", "NoiseModel", "TelluricExposures",
+    "inoue_absorbers", "mean_transmission_becker13",
+    "CIVPopulation", "civ_systems", "crowded_system", "damped_metals",
+    "mgii_systems", "saturated_fraction", "RealisticMock", "realistic_truth",
 ]

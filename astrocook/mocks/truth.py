@@ -135,6 +135,122 @@ class TelluricModel:
 
 
 @dataclasses.dataclass(frozen=True)
+class ContinuumShape:
+    """A broken power law and a smooth perturbation of the continuum
+    (phase 7, PR 7a.1-bis).
+
+    Blueward of ``break_rest_nm`` (quasar frame) the power law of
+    :class:`MockTruth` (``cont_slope``) continues with the slope
+    ``slope_blue`` (F_lambda ~ lambda^slope), joined continuously at the
+    break; ``None`` keeps one power law. The whole continuum (the emission
+    lines included) is multiplied by 1 + p(lambda), with p a cubic spline
+    through values drawn from a Gaussian of dispersion
+    ``perturbation_rms`` at knots every ``perturbation_scale_kms``, from the
+    seed of the mock (reproducible, not stored): a shape the emission
+    model must follow, for the prior on the continuum of the forest
+    (``design/whole_model.md``, 4.3). Parametric, not the shape of a real
+    continuum (those wait for 7a.4).
+    """
+    break_rest_nm: Optional[float] = None
+    slope_blue: float = 0.0
+    perturbation_rms: float = 0.0
+    perturbation_scale_kms: float = 5000.0
+
+
+@dataclasses.dataclass(frozen=True)
+class NoiseModel:
+    """Realistic errors of a mock (phase 7, PR 7a.1-bis), each an option,
+    off at its default.
+
+    - ``blaze_depth``, ``order_width_kms``: the S/N falls by the fraction
+      ``blaze_depth`` at the edges of echelle orders ``order_width_kms``
+      wide (uniform in velocity), as sin^2 of the phase in the order (the
+      blaze, with what the merging of the orders leaves of it);
+    - ``blue_fall_nm``, ``blue_fall_width_nm``: the S/N multiplied by
+      (1 + tanh((lambda - blue_fall_nm) / blue_fall_width_nm)) / 2, the
+      fall of the efficiency of the blue arm (at least 2 per cent of the
+      nominal S/N);
+    - ``arm_gaps_nm``: ranges (nm) with no pixels, the gaps between the
+      arms or the CCDs (the pixels are removed from the spectrum and from
+      the truth map);
+    - ``rebin_pixel``: the noise is drawn on native pixels of this size
+      (in pixels of the mock), shifted by ``rebin_phase`` pixels, and
+      rebinned onto the pixels of the mock by their overlap: the noise of
+      adjacent pixels is correlated, its variance per pixel unchanged;
+    - ``error_scale``: the error column ``dy`` is the true sigma times
+      this (F29; the noise itself is drawn with the true sigma).
+    """
+    blaze_depth: float = 0.0
+    order_width_kms: float = 3500.0
+    blue_fall_nm: Optional[float] = None
+    blue_fall_width_nm: float = 10.0
+    arm_gaps_nm: Tuple[Tuple[float, float], ...] = ()
+    rebin_pixel: Optional[float] = None
+    rebin_phase: float = 0.37
+    error_scale: float = 1.0
+
+
+@dataclasses.dataclass(frozen=True)
+class GivenPixels:
+    """A pixel grid given as arrays (phase 7, PR 7a.1-bis), the base of the
+    semi-twins and the twins (7a.3): the edges of each pixel (nm,
+    increasing, contiguous or not), and optionally the true error
+    (``sigma``, used in place of ``cont / snr``) and the continuum
+    (``cont``, used in place of the power law, its shape and emission
+    lines), one value per pixel. The model is computed on sub-pixels of
+    ``dv_kms / oversample`` uniform in velocity over the whole range, and
+    averaged over each pixel."""
+    xmin_nm: Tuple[float, ...]
+    xmax_nm: Tuple[float, ...]
+    sigma: Optional[Tuple[float, ...]] = None
+    cont: Optional[Tuple[float, ...]] = None
+
+    @classmethod
+    def from_arrays(cls, xmin_nm, xmax_nm, sigma=None, cont=None) -> "GivenPixels":
+        def tup(a):
+            return None if a is None else tuple(float(v) for v in a)
+        return cls(tup(xmin_nm), tup(xmax_nm), tup(sigma), tup(cont))
+
+
+@dataclasses.dataclass(frozen=True)
+class TelluricExposures:
+    """The tellurics of a combined spectrum (phase 7, PR 7a.1-bis; block
+    7e, "Tellurics in a combined spectrum").
+
+    Each exposure has its own telluric absorption (a
+    :class:`TelluricModel`: depth by airmass and PWV, and the shift of the
+    barycentric correction, in the frame of the spectrum), its own noise,
+    with the variance of the combined spectrum times sum(w) / w_e, and
+    its weight ``w_e`` (``weights``, ``None``: equal). The exposures are
+    combined pixel by pixel by their weighted mean after a clipping of
+    those more than ``clip_sigma`` of their sigma from the median of the
+    exposures (``None``: no clipping; with two exposures or one, none: the
+    median of two is their mean); the error is that of the mean of the
+    exposures kept. On the telluric lines the clipping rejects the
+    exposures whose lines differ from the median, so the combined flux is
+    not the mean of the exposures there (the column ``mock_flux`` is that
+    mean, without noise).
+
+    With ``column`` the spectrum has the column ``telluric`` (phase 7-ter):
+    the weighted mean of the transmissions of the exposures, convolved,
+    raised to the power 1 + ``column_residual`` (a correction that is
+    not perfect: its optical depth off by that fraction).
+    """
+    exposures: Tuple[TelluricModel, ...]
+    weights: Optional[Tuple[float, ...]] = None
+    clip_sigma: Optional[float] = 3.0
+    column: bool = False
+    column_residual: float = 0.03
+
+    def normalized_weights(self):
+        w = self.weights or (1.0,) * len(self.exposures)
+        if len(w) != len(self.exposures):
+            raise ValueError("weights must have one value per exposure")
+        total = float(sum(w))
+        return tuple(float(v) / total for v in w)
+
+
+@dataclasses.dataclass(frozen=True)
 class MockTruth:
     """Everything needed to generate, and later evaluate, a mock spectrum.
 
@@ -174,6 +290,16 @@ class MockTruth:
     ``resol``, which is still written in the ``resol`` column (the R a
     Gaussian fit would assume); the spectrum carries the table. Its kernel
     must be resolved by the sub-pixels (``oversample``).
+
+    Added in PR 7a.1-bis (the realistic mocks), all off by default:
+    ``continuum_shape`` (:class:`ContinuumShape`), ``noise_model``
+    (:class:`NoiseModel`), ``pixels`` (:class:`GivenPixels`, a given pixel
+    grid, error and continuum), ``telluric_exposures``
+    (:class:`TelluricExposures`, in place of ``telluric``) and
+    ``tau_floor``: when set, each line is computed only where its optical
+    depth (core or damping wings) is above this value, for the mocks with
+    thousands of lines and the whole Lyman series (the transmission is
+    exact to about ``tau_floor`` per line).
     """
     components: List[MockComponent]
     lam_min_nm: float
@@ -196,6 +322,11 @@ class MockTruth:
     telluric: Optional[TelluricModel] = None
     proximity_kms: Optional[float] = None
     lsf: Optional[MockLSF] = None
+    continuum_shape: Optional[ContinuumShape] = None
+    noise_model: Optional[NoiseModel] = None
+    pixels: Optional[GivenPixels] = None
+    telluric_exposures: Optional[TelluricExposures] = None
+    tau_floor: Optional[float] = None
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
@@ -211,6 +342,20 @@ class MockTruth:
             data["telluric"] = TelluricModel(**data["telluric"])
         if data.get("lsf") is not None:
             data["lsf"] = MockLSF.from_dict(data["lsf"])
+        if data.get("continuum_shape") is not None:
+            data["continuum_shape"] = ContinuumShape(**data["continuum_shape"])
+        if data.get("noise_model") is not None:
+            nm = dict(data["noise_model"])
+            nm["arm_gaps_nm"] = tuple(tuple(g) for g in nm.get("arm_gaps_nm", ()))
+            data["noise_model"] = NoiseModel(**nm)
+        if data.get("pixels") is not None:
+            data["pixels"] = GivenPixels.from_arrays(**data["pixels"])
+        if data.get("telluric_exposures") is not None:
+            te = dict(data["telluric_exposures"])
+            te["exposures"] = tuple(TelluricModel(**e) for e in te["exposures"])
+            if te.get("weights") is not None:
+                te["weights"] = tuple(te["weights"])
+            data["telluric_exposures"] = TelluricExposures(**te)
         return cls(**data)
 
     def to_json(self, path: str) -> None:
