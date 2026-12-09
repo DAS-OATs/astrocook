@@ -262,3 +262,23 @@ def test_match_components_is_closest_first():
     fitted = [_fit("CIV", _z_offset(2.0, 10.0)), _fit("CIV", _z_offset(2.0, 3.0)),
               _fit("SiIV", 2.0)]
     assert vm.match_components(fitted, true) == [(1, 0)]
+
+
+# --- The snapshots of the fits (benchmarks/plot_fits.py) --------------------
+
+def test_plot_fits_control(tmp_path):
+    """The figure of the control: one PNG, four zooms on the control
+    components."""
+    import logging
+
+    import plot_fits
+    case = next(c for c in rb.DEV_SET if c["name"] == "control")
+    logging.disable(logging.WARNING)
+    try:
+        path = plot_fits.figure(case, tmp_path / "fits", cache_dir=tmp_path / "cache")
+    finally:
+        logging.disable(logging.NOTSET)
+    assert path.name == "fit_control.png" and path.stat().st_size > 10000
+    mock, _, fit = plot_fits.run(case, tmp_path / "cache")
+    zooms = plot_fits.picks(case, mock, fit)
+    assert len(zooms) == 4 and all(t.startswith("control") for _, _, t in zooms)
