@@ -879,7 +879,8 @@ class _Path:
 
 
 def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[float, float],
-                rule: str, density: Optional[LineDensity]) -> Optional[dict]:
+                rule: str, density: Optional[LineDensity], settle: bool = False
+                ) -> Optional[dict]:
     """The path of one window; the global state updated with its best
     model (the minimum of its criterion along the path)."""
     t0 = time.process_time()
@@ -901,9 +902,18 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     idx_in = np.flatnonzero(inside)
     path = _Path(model, rule, density, [st.lines[i] for i in idx_in],
                  [st.origin[i] for i in idx_in], sp.c[free_cols])
+    path.fit()
+    if settle:
+        # The settling sweep: one fit of the window with its neighbours in
+        # place, no move
+        keep = [i for i in range(len(st.lines)) if not inside[i]]
+        st.lines = [st.lines[i] for i in keep] + [list(v) for v in path.lines]
+        st.origin = [st.origin[i] for i in keep] + list(path.origin)
+        st.errors = [st.errors[i] for i in keep] + [list(e) for e in path.errors]
+        sp.c[free_cols] = path.c
+        return None
     # Seeds on the flux normalised by the starting model (with the lines
     # already there)
-    path.fit()
     with np.errstate(divide="ignore", invalid="ignore"):
         s0 = model.continuum(path.c)
         ok = path.model_flux > BLACK * s0
@@ -983,13 +993,14 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       telluric: Optional[np.ndarray] = None,
                       density: Optional[LineDensity] = None,
                       error_scale: Optional[float] = None,
-                      polish: bool = True) -> FirstPassResult:
+                      polish: bool = True, settle: bool = True) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
     (None: s_1 decides, section 4.2). ``polish`` refits the whole spline
     with the lines fixed after the red side and after the forest
-    (:func:`_polish`). Returns a :class:`FirstPassResult`."""
+    (:func:`_polish`); ``settle`` fits each window again, without moves,
+    after its zone. Returns a :class:`FirstPassResult`."""
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1016,6 +1027,15 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
             rec = _run_window(st, kind, lo, hi, core, rule_, density)
             if rec is not None:
                 out.append(rec)
+        if settle:
+            # Each window fitted again, without moves, now that its
+            # neighbours are modelled: a window frees the coefficients with
+            # their peak inside it and the lines of its overlap, which reach
+            # the core of the window before; that core ended with a chi2 / N
+            # of 4-20 under the final model while each window had stopped
+            # at 0.5, in the first runs of the prototype (section 9)
+            for lo, hi, core in windows:
+                _run_window(st, kind, lo, hi, core, rule_, density, settle=True)
         return out
 
     records = run(red, "red", rule)
