@@ -411,6 +411,8 @@ class WindowModel:
         self.tell = (np.clip(sp.telluric[rows], 0.0, 1.0) if sp.telluric is not None
                      else np.ones(len(rows)))
         self.n_c = len(free_cols)
+        #: The margins (km/s) at the two edges where no line is added
+        self.edge: Tuple[float, float] = (0.0, 0.0)
 
     @property
     def n(self) -> int:
@@ -527,6 +529,9 @@ def _peaks(model: WindowModel, flux_norm: np.ndarray, err_norm: np.ndarray, sigm
     dvpix = float(np.median(np.abs(np.diff(model.v)))) if model.n > 1 else 1.0
     fwhm_pix = max(1, int(round(C_KMS / model.resol / dvpix)))
     is_peak = (best == maximum_filter1d(best, 2 * fwhm_pix + 1)) & (best > sigma)
+    # Not where a line would be cut by the edge of the window
+    lo_edge, hi_edge = model.edge
+    is_peak &= (model.v >= model.v[0] + lo_edge) & (model.v <= model.v[-1] - hi_edge)
     idx = np.flatnonzero(is_peak)
     idx = idx[np.argsort(-best[idx])]
     return [dict(i=int(i), lam=float(model.x[i]), sig=float(best[i]),
@@ -894,10 +899,22 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     # the others within reach of its pixels
     all_lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
     v_all = (_dv(_lam_nm(all_lines[:, 0]), st.x[0]) if len(all_lines) else np.zeros(0))
-    inside = (v_all >= v_lo) & (v_all < v_hi)
-    reach = 3 * all_lines[:, 2] + 5 * C_KMS / float(np.median(st.resol[rows])) + 200.0
+    # A line is free only if its whole profile (3 b + one FWHM on each
+    # side) is on the pixels of the window, or the window reaches the end of
+    # the spectrum on that side: a line cut by the edge of a window was
+    # moved to fit half its profile, and spoiled the core of the window
+    # before (section 9)
+    fwhm = C_KMS / float(np.median(st.resol[rows]))
+    prof = 3 * all_lines[:, 2] + fwhm
+    v_first, v_last = float(st.v[rows[0]]), float(st.v[rows[-1]])
+    at_start = rows[0] == int(np.flatnonzero(np.isfinite(st.y))[0])
+    at_end = rows[-1] == int(np.flatnonzero(np.isfinite(st.y))[-1])
+    inside = ((v_all >= v_lo) & (v_all < v_hi)
+              & (at_start | (v_all - prof >= v_first)) & (at_end | (v_all + prof <= v_last)))
+    reach = 3 * all_lines[:, 2] + 5 * fwhm + 200.0
     near = (~inside) & (v_all + reach >= v_lo) & (v_all - reach < v_hi)
     model = WindowModel(st, rows, kind, core, free_cols, all_lines[near])
+    model.edge = (0.0 if at_start else B_MAX * 3 + fwhm, 0.0 if at_end else B_MAX * 3 + fwhm)
     idx_in = np.flatnonzero(inside)
     path = _Path(model, rule, density, [st.lines[i] for i in idx_in],
                  [st.origin[i] for i in idx_in], sp.c[free_cols])
