@@ -1685,3 +1685,83 @@ a lognormal around 25 km/s, not Hu et al. The sources added here
 (Boksenberg & Sargent 2015, Songaila 2001 Table 1, Churchill et al. 2003)
 are new to the priors; if 7a.1-bis takes its column ratios or its b from
 Boksenberg & Sargent 2015, the overlap is that paper.
+
+## 9. The prototype of step 1 (PR 7e.2, 9-10 December 2026)
+
+The first pass of 5.2 in the package, `astrocook/fitting/first_pass.py`
+(`first_pass(spec, rule=...)`, `first_pass_arrays(...)`), with the two
+rules of the stop of 5.3, each on its own path; measured by
+`benchmarks/first_pass_step1.py` on the nine windows of 7e.0 and on the
+development set of 7a.1-ter (16 realistic mocks, whole spectra). A
+prototype: nothing of the package calls it, no recipe, no number of the
+pipelines changed (the recipe `absorbers.first_pass` is in the chain of
+7e.5). `python benchmarks/first_pass_step1.py --report FILE` prints the
+tables below; the aggregate is `benchmarks/results/first_pass_step1.json`.
+
+### 9.1 What is in it, and what was learnt building it
+
+As written in 4.1-4.3 and 5.2, with these choices and corrections (each
+found on the first runs, each with its reason next to the code):
+
+- *The tellurics*: only layer 1 of 4.7, the column `telluric` when the
+  spectrum has one, applied *after* the LSF (the column is the observed
+  transmission, already at the resolution of the spectrum: interpolated on
+  the fine grid and convolved again it left residuals of 50 sigma in the B
+  band). Layers 2 and 3 are 7e.3; on telluric pixels a line costs T = 2
+  more, the stand-in of part (1) of the cycle rule. On the windows of 7e.0
+  the transmission of the mock is given as the column (exact, as the
+  template of 7e.0 was).
+- *The starting continuum* divides the flux by the telluric column and
+  holds the intervals without pixels (a gap, a clipped trough) by a weak
+  smoothing of the second differences of the coefficients: without it the
+  coefficients under the B band oscillated by 50 per cent.
+- *Lines in the whole window*: the seeds and the added lines are placed
+  anywhere in the window, not only in its core; an absorption of the
+  overlap left without a line was taken by the continuum and by lines at
+  b = 60 km/s (the continuum 8 per cent off over 4 nm). Every line born on
+  the path of a window is tested for its removal wherever it is (the seeds
+  in the overlap with a window already done were never tested: 7 spurious
+  seeds out of 21 lines on one red window at S/N 30).
+- *The settling sweep and the polish*: a window frees the coefficients
+  with their peak inside it (their support is four knot intervals, 16000
+  km/s in the forest) and the lines of its overlap, which reach the core of
+  the window before it. Each window stopped at chi2_nu 0.5 but the cores
+  of the forest ended at chi2 / N 4-39 under the final model. After each
+  zone every window is fitted once more, without moves, with its
+  neighbours in place, and the whole spline is refitted with the lines
+  fixed (a linear least squares); the two red windows next to the Ly-a
+  emission, which share the coefficients of its peak with the forest, are
+  settled again after it. With both the cores of the forest are at 0.5-0.8
+  (the errors of that mock 25 per cent high). A rule that kept free only
+  the lines whose whole profile is on the pixels of the window was tried
+  and was worse (chi2 / N up to 230): reverted.
+- *s_1* is the median over the cores of the red windows of the median of
+  the squared residuals of their unabsorbed pixels (over 0.455): the mean
+  of the squares, and even one median over all the pixels, was driven by
+  the window at the peak of the Ly-a emission (1.21 on a mock whose true
+  scale is 0.8).
+- *The density of 5.3 as written* (`rule="density"`): the populations of
+  `evidence.py` at the position of the line, both lines of each doublet,
+  the Lyman series to Ly-e, the other metals of the placeholder at the rate
+  of the SiIV, the unidentified lines at 10 per unit z (a free parameter),
+  the proximity zone a linear ramp to 0.3 over 3000 km/s (a placeholder),
+  the edge at z_em smoothed by 500 km/s. The cost of a line is -2 ln(1 -
+  exp(-mu)), mu the expected number of lines within its posterior volume
+  (lambda g(b) sqrt(det 2 pi Sigma)): -2 ln mu, the form of 5.3, when mu is
+  small, and 0 when a line there is certain (the Laplace form alone goes
+  negative for a poorly constrained line in a dense zone, and then any
+  line is free). Sigma is the marginal posterior covariance of the line,
+  with the weak curvature of `WEAK_WIDTHS`.
+- *The order of magnitude of 5.3 was wrong on the red side.* Computed with
+  the populations as they are after 7e.1-bis, the density of the lines at
+  720 nm (z_em 4.5) at the column of a weak line (log N 12.5 as Ly-a) is
+  4 times below that of the forest at z 4, not 85: the incidence of the CIV
+  was raised by 4 in 7e.1-bis (F182), both lines of a doublet count, and
+  the placeholder metals (AlII and MgI above all, whose strong lines put a
+  weak free line at a low column, where a slope of 1.8 is steep) add twice
+  the CIV, SiIV and MgII together. A weak line on the red side costs about
+  8, not 20. Hence a third variant, measured next to the two of the plan:
+  `density_lit` (`literature_density`), the H I, CIV, SiIV and MgII only,
+  their f(N) flat below the columns where the slopes were measured
+  (`LOGN_MEASURED`: the H I from 12.3, the metals from about 12; to be
+  verified on the articles).
