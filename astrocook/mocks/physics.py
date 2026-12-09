@@ -63,6 +63,39 @@ def optical_depth(lam_ang: np.ndarray, series: str, z: float, logN: float,
     return tau
 
 
+def add_optical_depth_local(tau: np.ndarray, lam_ang: np.ndarray, series: str,
+                            z: float, logN: float, b: float, btur: float,
+                            floor: float) -> None:
+    """Add to ``tau`` the optical depth of one component (as
+    :func:`optical_depth`), each line computed only where it is above
+    ``floor``: within the larger of the Gaussian core, |u| <=
+    sqrt(ln(tau_0 / floor)), and of the damping wings, tau_0 a / (sqrt(pi)
+    u^2) >= floor, with tau_0 the optical depth at the centre of the
+    Gaussian (an upper bound of the Voigt one). ``lam_ang`` must be
+    increasing. Lines whose tau_0 is below ``floor`` are skipped: the
+    transmission is exact to about ``floor`` per line."""
+    b_kms = np.sqrt(b**2 + btur**2)
+    b_cms = b_kms * 1e5
+    n_col = 10.0**logN
+    for name in transitions(series):
+        atom = ATOM_DATA[name]
+        lam0_ang = atom["wave"]
+        lam0_cm = lam0_ang * 1e-8
+        norm = _PI_E2_MEC * atom["f"] * lam0_cm * n_col / (np.sqrt(np.pi) * b_cms)
+        if norm <= floor:
+            continue
+        a = atom["gamma"] * lam0_cm / (4.0 * np.pi * b_cms)
+        u_max = max(np.sqrt(np.log(norm / floor)),
+                    np.sqrt(norm * a / (np.sqrt(np.pi) * floor)))
+        width = u_max * b_kms / C_KMS * lam0_ang * (1.0 + z)
+        centre = lam0_ang * (1.0 + z)
+        i0, i1 = np.searchsorted(lam_ang, [centre - width, centre + width])
+        if i1 <= i0:
+            continue
+        u = (lam_ang[i0:i1] / (1.0 + z) - lam0_ang) / (b_kms / C_KMS * lam0_ang)
+        tau[i0:i1] += norm * wofz(u + 1j * a).real
+
+
 def is_hydrogen(series: str) -> bool:
     """True if the series has H I Lyman lines."""
     return any(name.startswith("Ly_") for name in transitions(series))

@@ -11,7 +11,13 @@ The components are classified by a rule on their series and column:
 - ``forest``: H I only, below that, the H I of the metal systems
   included;
 - ``metal``: any other series, the associated absorbers included;
-- ``bal``: the BAL troughs; ``telluric``: the tellurics.
+- ``bal``: the BAL troughs; ``telluric``: the tellurics (with
+  ``telluric_exposures``, the weighted mean of the transmissions of the
+  exposures, PR 7a.1-bis).
+
+The pixels are those of the spectrum of
+:func:`~astrocook.mocks.generate`: the given pixels, if any, without the
+gaps of the noise model (PR 7a.1-bis).
 """
 import dataclasses
 from typing import Dict
@@ -19,7 +25,8 @@ from typing import Dict
 import numpy as np
 
 from astrocook.mocks.generate import (
-    bal_tau, components_optical_depth, pixel_transmission, subpixel_grid,
+    bal_tau, components_optical_depth, observed_pixels, pixel_transmission,
+    subpixel_grid, telluric_exposures_transmission,
 )
 from astrocook.mocks.physics import transitions
 from astrocook.mocks.populations import LLS_LOGN
@@ -84,4 +91,12 @@ def truth_map(truth: MockTruth) -> TruthMap:
     depth = {name: (1.0 - pixel_transmission(truth, np.exp(-tau), len(x))
                     if tau.any() else np.zeros(len(x)))
              for name, tau in taus.items()}
+    if truth.telluric_exposures is not None:
+        # The telluric of a single model and the exposures multiply
+        depth["telluric"] = 1.0 - (1.0 - depth["telluric"]) * \
+            telluric_exposures_transmission(truth)
+    keep = observed_pixels(truth, x)
+    if not keep.all():
+        x = x[keep]
+        depth = {name: d[keep] for name, d in depth.items()}
     return TruthMap(x, depth)
