@@ -15,6 +15,7 @@ import validate_mocks as vm  # noqa: E402
 from astrocook.core.structures import ComponentData  # noqa: E402
 from astrocook.mocks import MockComponent, MockTruth  # noqa: E402
 from astrocook.mocks.physics import C_KMS  # noqa: E402
+from astrocook.mocks.systems import tau0_weak_line  # noqa: E402
 from astrocook.mocks.truthmap import CATEGORIES, TruthMap  # noqa: E402
 
 
@@ -132,6 +133,8 @@ def test_control_is_isolated():
     assert {c.series for c in metals} == {"CIV", "SiIV", "MgII"}
     x = np.linspace(mock.truth.lam_min_nm, mock.truth.lam_max_nm, 2000)
     assert all(rb.isolated_components(mock.truth, _tmap(x), metals))
+    # Unsaturated, as the flag ``saturated`` defines it
+    assert max(tau0_weak_line(c) for c in metals) < 3.0
 
 
 def test_species_systems():

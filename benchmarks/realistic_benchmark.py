@@ -273,12 +273,17 @@ def _line_waves_nm(comp):
     return [ATOM_DATA[t]["wave"] / 10.0 * (1 + comp.z) for t in transitions(comp.series)]
 
 
+#: The log N of the components of the control, by species: detectable and
+#: unsaturated, tau_0 of the weaker line at most 2.8 at b = 8 km/s (CIV
+#: 1550: f lambda 148; SiIV 1402: 358; MgII 2803: 849)
+CONTROL_LOGN = {"CIV": (13.2, 14.0), "SiIV": (12.9, 13.6), "MgII": (12.5, 13.2)}
+
+
 def _control_metals(rng, truth, n=(10, 6, 6), min_kms=600.0):
     """Single components of CIV, SiIV and MgII on the red side (both lines
     of the doublet between the Ly-a emission and the end of the window),
-    detectable and unsaturated (log N 13.2-14.0, b 8-20 km/s: tau_0 of the
-    weaker CIV line at most 2.8), no line within ``min_kms`` of another of
-    them."""
+    detectable and unsaturated (log N in CONTROL_LOGN, b 8-20 km/s), no
+    line within ``min_kms`` of another of them."""
     lam_lo = LYA_NM * (1 + truth.z_em) + 1.0
     lam_hi = truth.lam_max_nm - 1.0
     comps = []
@@ -292,7 +297,8 @@ def _control_metals(rng, truth, n=(10, 6, 6), min_kms=600.0):
             if placed == count or z_hi <= z_lo:
                 break
             c = MockComponent(species, float(rng.uniform(z_lo, z_hi)),
-                              float(rng.uniform(13.2, 14.0)), float(rng.uniform(8.0, 20.0)))
+                              float(rng.uniform(*CONTROL_LOGN[species])),
+                              float(rng.uniform(8.0, 20.0)))
             new = _line_waves_nm(c)
             if all(abs(np.log(w / o)) * C_KMS > min_kms
                    for o in (w2 for d in comps for w2 in _line_waves_nm(d)) for w in new):
