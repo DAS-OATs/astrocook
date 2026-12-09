@@ -982,9 +982,14 @@ exposures whose lines differ from the median, so the combined flux is
 not the mean of the exposures there (the column <code class="docutils literal notranslate"><span class="pre">mock_flux</span></code> is that
 mean, without noise).</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">column</span></code> the spectrum has the column <code class="docutils literal notranslate"><span class="pre">telluric</span></code> (phase 7-ter):
-the weighted mean of the transmissions of the exposures, convolved,
-raised to the power 1 + <code class="docutils literal notranslate"><span class="pre">column_residual</span></code> (a correction that is
-not perfect: its optical depth off by that fraction).</p>
+the transmission of the combination, the transmissions of the
+exposures, convolved, averaged pixel by pixel with the weights and the
+clipping of the flux (as a fit of the tellurics to the combined
+spectrum would give it; F189: before, their mean with the nominal
+weights, which the combination is not on the telluric lines), raised to
+the power 1 + <code class="docutils literal notranslate"><span class="pre">column_residual</span></code> (a correction that is not perfect:
+its optical depth off by that fraction). The truth map and the column
+<code class="docutils literal notranslate"><span class="pre">mock_flux</span></code> keep the mean with the nominal weights.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="astrocook.mocks.truth.TelluricExposures.exposures">
 <span class="sig-name descname"><span class="pre">exposures</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#astrocook.mocks.truth.TelluricModel" title="astrocook.mocks.truth.TelluricModel"><span class="pre">TelluricModel</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#astrocook.mocks.truth.TelluricExposures.exposures" title="Link to this definition">#</a></dt>

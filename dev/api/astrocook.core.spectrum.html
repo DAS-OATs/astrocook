@@ -1125,6 +1125,10 @@ the same.</p>
 <li><p><strong>smooth_len_out</strong> (<em>Quantity</em>) – Smoothing length outside the forest.</p></li>
 <li><p><strong>kappa</strong> (<em>float</em>) – Sigma clipping threshold.</p></li>
 <li><p><strong>template</strong> (<em>bool</em>) – Use PCA template (Not Implemented).</p></li>
+<li><p><strong>and</strong> (<em>With a column telluric</em><em> (</em><em>and the flux not corrected</em><em>) </em><em>the flux</em>)</p></li>
+<li><p><strong>transmission</strong> (<em>its error are divided by the</em>)</p></li>
+<li><p><strong>below</strong> (<em>and the pixels</em>)</p></li>
+<li><p><strong>(</strong><strong>F188</strong><strong>)</strong><strong>.</strong> (<em>TELLURIC_MIN_TRANSMISSION are absorbed</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1140,7 +1144,11 @@ the same.</p>
 <dt class="sig sig-object py" id="astrocook.core.spectrum.Spectrum.fit_continuum">
 <span class="sig-name descname"><span class="pre">fit_continuum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fudge</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth_std_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'abs_mask'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">renorm_model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#astrocook.core.spectrum.Spectrum.fit_continuum" title="Link to this definition">#</a></dt>
 <dd><p>Fit a continuum to the unabsorbed regions.</p>
-<p>Orchestrates: Interpolate -&gt; Auto-Fudge -&gt; Smooth -&gt; Renormalize Model.</p>
+<p>Orchestrates: Interpolate -&gt; Auto-Fudge -&gt; Smooth -&gt; Renormalize Model.
+With a column <code class="docutils literal notranslate"><span class="pre">telluric</span></code> (and the flux not corrected) the continuum
+is fitted to the flux divided by the transmission, the pixels below
+TELLURIC_MIN_TRANSMISSION excluded: <code class="docutils literal notranslate"><span class="pre">cont</span></code> is the intrinsic
+continuum (F188).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

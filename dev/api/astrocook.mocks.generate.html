@@ -647,10 +647,19 @@ of <code class="docutils literal notranslate"><span class="pre">truth.resol</spa
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="astrocook.mocks.generate.exposure_transmissions">
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">exposure_transmissions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#exposure_transmissions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.exposure_transmissions" title="Link to this definition">#</a></dt>
+<dd><p>The telluric transmission of each exposure of
+<code class="docutils literal notranslate"><span class="pre">truth.telluric_exposures</span></code>, convolved and averaged over the pixels
+(before the gaps).</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.generate.telluric_exposures_transmission">
 <span class="sig-prename descclassname"><span class="pre">astrocook.mocks.generate.</span></span><span class="sig-name descname"><span class="pre">telluric_exposures_transmission</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">truth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="astrocook.mocks.truth.html#astrocook.mocks.truth.MockTruth" title="astrocook.mocks.truth.MockTruth"><span class="pre">MockTruth</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/generate.html#telluric_exposures_transmission"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.generate.telluric_exposures_transmission" title="Link to this definition">#</a></dt>
 <dd><p>The weighted mean of the telluric transmissions of the exposures,
-convolved and averaged over the pixels (before the gaps).</p>
+convolved and averaged over the pixels (before the gaps), with their
+nominal weights: that of the truth map and of the noiseless flux.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -805,6 +814,7 @@ exposures, and with its <code class="docutils literal notranslate"><span class="
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.bal_tau"><code class="docutils literal notranslate"><span class="pre">bal_tau()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.pixel_transmission"><code class="docutils literal notranslate"><span class="pre">pixel_transmission()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.exposure_fluxes"><code class="docutils literal notranslate"><span class="pre">exposure_fluxes()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.exposure_transmissions"><code class="docutils literal notranslate"><span class="pre">exposure_transmissions()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.telluric_exposures_transmission"><code class="docutils literal notranslate"><span class="pre">telluric_exposures_transmission()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.normalized_flux"><code class="docutils literal notranslate"><span class="pre">normalized_flux()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.generate.continuum"><code class="docutils literal notranslate"><span class="pre">continuum()</span></code></a></li>

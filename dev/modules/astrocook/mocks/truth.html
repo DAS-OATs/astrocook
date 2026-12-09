@@ -745,9 +745,14 @@
 <span class="sd">    mean, without noise).</span>
 
 <span class="sd">    With ``column`` the spectrum has the column ``telluric`` (phase 7-ter):</span>
-<span class="sd">    the weighted mean of the transmissions of the exposures, convolved,</span>
-<span class="sd">    raised to the power 1 + ``column_residual`` (a correction that is</span>
-<span class="sd">    not perfect: its optical depth off by that fraction).</span>
+<span class="sd">    the transmission of the combination, the transmissions of the</span>
+<span class="sd">    exposures, convolved, averaged pixel by pixel with the weights and the</span>
+<span class="sd">    clipping of the flux (as a fit of the tellurics to the combined</span>
+<span class="sd">    spectrum would give it; F189: before, their mean with the nominal</span>
+<span class="sd">    weights, which the combination is not on the telluric lines), raised to</span>
+<span class="sd">    the power 1 + ``column_residual`` (a correction that is not perfect:</span>
+<span class="sd">    its optical depth off by that fraction). The truth map and the column</span>
+<span class="sd">    ``mock_flux`` keep the mean with the nominal weights.</span>
 <span class="sd">    """</span>
     <span class="n">exposures</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">TelluricModel</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">weights</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
