@@ -148,15 +148,23 @@ def exposure_fluxes(truth: MockTruth) -> Tuple[np.ndarray, List[np.ndarray]]:
                for e in truth.telluric_exposures.exposures]
 
 
-def telluric_exposures_transmission(truth: MockTruth) -> np.ndarray:
-    """The weighted mean of the telluric transmissions of the exposures,
-    convolved and averaged over the pixels (before the gaps)."""
+def exposure_transmissions(truth: MockTruth) -> List[np.ndarray]:
+    """The telluric transmission of each exposure of
+    ``truth.telluric_exposures``, convolved and averaged over the pixels
+    (before the gaps)."""
     assert truth.telluric_exposures is not None
     x, sub = subpixel_grid(truth)
-    te = truth.telluric_exposures
-    return sum(w * pixel_transmission(truth, np.exp(-telluric_optical_depth(sub, e)),
-                                      len(x))
-               for w, e in zip(te.normalized_weights(), te.exposures, strict=True))
+    return [pixel_transmission(truth, np.exp(-telluric_optical_depth(sub, e)), len(x))
+            for e in truth.telluric_exposures.exposures]
+
+
+def telluric_exposures_transmission(truth: MockTruth) -> np.ndarray:
+    """The weighted mean of the telluric transmissions of the exposures,
+    convolved and averaged over the pixels (before the gaps), with their
+    nominal weights: that of the truth map and of the noiseless flux."""
+    assert truth.telluric_exposures is not None
+    w = truth.telluric_exposures.normalized_weights()
+    return sum(wi * t for wi, t in zip(w, exposure_transmissions(truth), strict=True))
 
 
 def normalized_flux(truth: MockTruth) -> Tuple[np.ndarray, np.ndarray]:
@@ -322,10 +330,11 @@ def spike_indices(truth: MockTruth, n_pixels: int) -> np.ndarray:
 
 
 def _combine_exposures(truth: MockTruth, x: np.ndarray, cont: np.ndarray,
-                       fluxes: List[np.ndarray],
-                       rng: np.random.Generator) -> Tuple[np.ndarray, np.ndarray]:
+                       fluxes: List[np.ndarray], rng: np.random.Generator
+                       ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The flux and the error of the combination of the exposures (see
-    :class:`~astrocook.mocks.TelluricExposures`)."""
+    :class:`~astrocook.mocks.TelluricExposures`), and the weight of each
+    exposure in each pixel (its inverse variance, zero where clipped)."""
     te = truth.telluric_exposures
     assert te is not None
     w = np.array(te.normalized_weights())
@@ -341,7 +350,8 @@ def _combine_exposures(truth: MockTruth, x: np.ndarray, cont: np.ndarray,
         keep = np.abs(y_e - median) <= te.clip_sigma * s_e
         keep[:, ~keep.any(axis=0)] = True
     ivar = np.where(keep, 1.0 / s_e**2, 0.0)
-    return (ivar * y_e).sum(axis=0) / ivar.sum(axis=0), 1.0 / np.sqrt(ivar.sum(axis=0))
+    return ((ivar * y_e).sum(axis=0) / ivar.sum(axis=0), 1.0 / np.sqrt(ivar.sum(axis=0)),
+            ivar)
 
 
 def generate(truth: MockTruth, truth_columns: bool = True) -> Spectrum:
@@ -368,6 +378,7 @@ def generate(truth: MockTruth, truth_columns: bool = True) -> Spectrum:
     rng = np.random.default_rng(truth.seed)
     noisy = truth.snr is not None or (truth.pixels is not None
                                       and truth.pixels.sigma is not None)
+    weights = None
     if truth.telluric_exposures is None:
         _, flux = normalized_flux(truth)
         true_flux = cont * flux
@@ -385,7 +396,7 @@ def generate(truth: MockTruth, truth_columns: bool = True) -> Spectrum:
             y = true_flux.copy()
             dy = np.zeros_like(x)
         else:
-            y, dy = _combine_exposures(truth, x, cont, fluxes, rng)
+            y, dy, weights = _combine_exposures(truth, x, cont, fluxes, rng)
     if truth.n_spikes:
         spikes = spike_indices(truth, len(x))
         y[spikes] += truth.spike_amplitude * (dy[spikes] if noisy else cont[spikes])
@@ -401,9 +412,18 @@ def generate(truth: MockTruth, truth_columns: bool = True) -> Spectrum:
                                     description="Resolving power")
     te = truth.telluric_exposures
     if te is not None and te.column:
+        # The transmission of the combination: the exposures with the
+        # weights and the clipping of the flux, as a fit of the tellurics to
+        # the combined spectrum would give it (F189; their nominal mean
+        # without noise)
+        if weights is None:
+            trans = telluric_exposures_transmission(truth)
+        else:
+            t_e = np.array(exposure_transmissions(truth))
+            trans = (weights * t_e).sum(axis=0) / weights.sum(axis=0)
         aux[TELLURIC_COLUMN] = DataColumn(
-            telluric_exposures_transmission(truth) ** (1.0 + te.column_residual), unit,
-            description="Telluric transmission (mean of the exposures)")
+            trans ** (1.0 + te.column_residual), unit,
+            description="Telluric transmission (of the combination of the exposures)")
     if truth.noise_model is not None:
         dy = dy * truth.noise_model.error_scale
         keep = observed_pixels(truth, x)
