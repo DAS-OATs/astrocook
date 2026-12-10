@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>astrocook.fitting.first_pass module &#8212; Astrocook dev documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../static/css/custom.css?v=e8a3a7b7" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="../static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/astrocook.fitting.first_pass';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="astrocook.fitting.fit_record module" href="astrocook.fitting.fit_record.html" />
+    <link rel="prev" title="astrocook.fitting.evidence module" href="astrocook.fitting.evidence.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  
+    
+    <script src="../static/searchtools.js"></script>
+    <script src="../static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../static/icon_3d_HR.png" class="logo__image only-light" alt=""/>
+    <img src="../static/icon_3d_HR.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Astrocook</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../science.html">
+    Science
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../science.html">
+    Science
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Data structures and operations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.core.html">astrocook.core package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.column_names.html">astrocook.core.column_names module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.debug_hooks.html">astrocook.core.debug_hooks module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.identification.html">astrocook.core.identification module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.line_detection.html">astrocook.core.line_detection module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.lsf_table.html">astrocook.core.lsf_table module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.model_grid.html">astrocook.core.model_grid module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.resolution.html">astrocook.core.resolution module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.session.html">astrocook.core.session module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.session_manager.html">astrocook.core.session_manager module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.spectrum.html">astrocook.core.spectrum module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.structures.html">astrocook.core.structures module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.system_list.html">astrocook.core.system_list module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.telluric.html">astrocook.core.telluric module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.templates.html">astrocook.core.templates module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.units.html">astrocook.core.units module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.core.upper_limits.html">astrocook.core.upper_limits module</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">High-level analysis recipes available in the menus</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.recipes.html">astrocook.recipes package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.absorbers.html">astrocook.recipes.absorbers module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.continuum.html">astrocook.recipes.continuum module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.edit.html">astrocook.recipes.edit module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.errors.html">astrocook.recipes.errors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.file.html">astrocook.recipes.file module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.flux.html">astrocook.recipes.flux module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.messages.html">astrocook.recipes.messages module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.params.html">astrocook.recipes.params module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.prerequisites.html">astrocook.recipes.prerequisites module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.progress.html">astrocook.recipes.progress module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.registry.html">astrocook.recipes.registry module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.recipes.result.html">astrocook.recipes.result module</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Modeling and fitting logic</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="astrocook.fitting.html">astrocook.fitting package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.bayesian_fitter.html">astrocook.fitting.bayesian_fitter module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.component_flags.html">astrocook.fitting.component_flags module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evaluation_window.html">astrocook.fitting.evaluation_window module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evidence.html">astrocook.fitting.evidence module</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">astrocook.fitting.first_pass module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.fit_record.html">astrocook.fitting.fit_record module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses.html">astrocook.fitting.hypotheses module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.lsf.html">astrocook.fitting.lsf module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html">astrocook.fitting.model_evaluation module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_fitter.html">astrocook.fitting.voigt_fitter module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_model.html">astrocook.fitting.voigt_model module</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Synthetic spectra with known parameters, for testing</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="astrocook.mocks.html">astrocook.mocks package</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.generate.html">astrocook.mocks.generate module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.igm.html">astrocook.mocks.igm module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.lsf.html">astrocook.mocks.lsf module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.physics.html">astrocook.mocks.physics module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.populations.html">astrocook.mocks.populations module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.realistic.html">astrocook.mocks.realistic module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.systems.html">astrocook.mocks.systems module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.telluric.html">astrocook.mocks.telluric module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truth.html">astrocook.mocks.truth module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.mocks.truthmap.html">astrocook.mocks.truthmap module</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../reference.html" class="nav-link">API Reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="astrocook.fitting.html" class="nav-link">astrocook.fitting package</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">astrocook.fitting.first_pass module</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-astrocook.fitting.first_pass">
+<span id="astrocook-fitting-first-pass-module"></span><h1>astrocook.fitting.first_pass module<a class="headerlink" href="#module-astrocook.fitting.first_pass" title="Link to this heading">#</a></h1>
+<p>Step 1 of the holistic flow, the first pass: a prototype (phase 7, PR
+7e.2; <code class="docutils literal notranslate"><span class="pre">design/whole_model.md</span></code>, sections 4.1-4.3, 5.2, 5.3, 9).</p>
+<p>The continuum, the free lines and the telluric residuals are fitted
+together, window by window, until the model explains the spectrum; the
+stop of each window is decided by one of two rules, each on its own path
+(<code class="docutils literal notranslate"><span class="pre">rule</span></code>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;density&quot;</span></code>: the Laplace evidence of the lines with a Poisson prior on
+their density (section 5.3): the cost of a line is -2 ln of the expected
+number of lines within its posterior volume, the density from the
+incidences of the populations of <a class="reference internal" href="astrocook.fitting.evidence.html#module-astrocook.fitting.evidence" title="astrocook.fitting.evidence"><code class="xref py py-mod docutils literal notranslate"><span class="pre">astrocook.fitting.evidence</span></code></a> at the
+position of the line (each species that can be there at its own z, the
+column converted to that of the Ly-a the free line is fitted as);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;fallback&quot;</span></code>: BIC outside the forest (3 ln N per line, N the pixels of
+the window) and SpIC_H in it (the cost of a line from its own R_a), the
+stop by the kind of window measured in 7e.0-bis (section 2).</p></li>
+</ul>
+<p>A prototype, not a recipe: nothing of the package calls it, and no number
+of the existing pipelines changes (the recipe <code class="docutils literal notranslate"><span class="pre">absorbers.first_pass</span></code> is
+in the chain of 7e.5, section 5.7). It runs on the arrays of a spectrum
+(<a class="reference internal" href="#astrocook.fitting.first_pass.first_pass_arrays" title="astrocook.fitting.first_pass.first_pass_arrays"><code class="xref py py-func docutils literal notranslate"><span class="pre">first_pass_arrays()</span></code></a>) or on a <a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spectrum</span></code></a>
+(<a class="reference internal" href="#astrocook.fitting.first_pass.first_pass" title="astrocook.fitting.first_pass.first_pass"><code class="xref py py-func docutils literal notranslate"><span class="pre">first_pass()</span></code></a>).</p>
+<p><em>The model</em> (section 4.1), on the pixels of a window:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">M</span> <span class="o">=</span> <span class="n">C</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">*</span> <span class="n">LSF</span> <span class="o">@</span> <span class="p">[</span><span class="n">T</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">sum_lines</span> <span class="n">tau_line</span><span class="p">)]</span>
+</pre></div>
+</div>
+<p>with C one cubic B-spline in velocity over the whole spectrum
+(<a class="reference internal" href="#astrocook.fitting.first_pass.GlobalSpline" title="astrocook.fitting.first_pass.GlobalSpline"><code class="xref py py-class docutils literal notranslate"><span class="pre">GlobalSpline</span></code></a>: knots every 2000 km/s on the red side, 4000 km/s in
+the forest, 1000 km/s within <code class="docutils literal notranslate"><span class="pre">EMISSION_HALF_KMS</span></code> of an emission line),
+whose coefficients with their peak inside the window are free and the
+others frozen (the continuum is continuous across the windows by
+construction); T the column <code class="docutils literal notranslate"><span class="pre">telluric</span></code> when the spectrum has one (layer 1
+of 4.7; the template model and the nuisance components are 7e.3), fixed;
+each line a Ly-a at its own z (z, log N, b free; the species assigned
+later). The LSF is the exact one of #526 (<code class="xref py py-class docutils literal notranslate"><span class="pre">PixelLSF</span></code>), with the
+resolution of each pixel. Not in it (stated in section 9): the zero level Z
+(with the DLAs, 7e.4), the prior on the shape of the continuum of the
+forest (decision 2: only if R 8900 needs it).</p>
+<p><em>The windows</em> (section 5.2): 8000 km/s on the red side, 6000 km/s in the
+forest and below it, with an overlap of 2000 km/s; the red side first,
+from the Ly-a emission redward, then the forest from the Ly-a emission
+blueward; a line belongs to the window whose core (the window less half
+the overlap at each side) holds its centre and is tested there; the lines
+of the overlap are free in both windows, and each window starts from the
+solution of the previous one.</p>
+<p><em>The moves</em>, at each step of a window: a fit of everything; every line of
+the core tested for its removal (taken out, its neighbours refitted on the
+pixels they reach, the rest fixed; kept out if the criterion improves; the
+most favourable first, none whose neighbours a kept removal moved); a fit
+again; then lines added at the peaks of absorption of the residuals above
+<code class="docutils literal notranslate"><span class="pre">ADD_SIGMA</span></code> (one per step on the red side, up to five in the forest) and
+the line that absorbs most at a peak of excess above <code class="docutils literal notranslate"><span class="pre">SPLIT_SIGMA</span></code> split
+in two; no line where the model is below <code class="docutils literal notranslate"><span class="pre">BLACK</span></code> of the continuum; a line
+whose column falls to its lower bound dropped.</p>
+<p><em>The cycle rule</em> (decision 9): (1) a line on a telluric pixel (1 - T &gt;
+<code class="docutils literal notranslate"><span class="pre">TELLURIC_DEPTH</span></code>) costs <code class="docutils literal notranslate"><span class="pre">TIE</span></code> more (the nuisance components that would
+take the residual first are 7e.3: this is their stand-in); (2) a position
+(two instrumental FWHM) where a line has been removed is closed to new
+lines for the rest of the path; (3) the path ends when its criterion has
+improved by less than <code class="docutils literal notranslate"><span class="pre">TIE</span></code> over the last <code class="docutils literal notranslate"><span class="pre">PATIENCE</span></code> steps; the cap of
+<code class="docutils literal notranslate"><span class="pre">MAX_STEPS</span></code> stays as a guard, reported (<code class="docutils literal notranslate"><span class="pre">cap_reached</span></code>). The window is
+read at the minimum of its criterion along the path.</p>
+<p><em>The errors</em> (section 4.2, decision 5): s_0 from the differences of
+adjacent pixels on the red side before step 1 (and at lags 2 and 3, the
+correlation of the pixels), reported; s_1 after the red side from the
+chi2 / N of the pixels where the model is within 1 per cent of the
+continuum. If s_1 differs from 1 by more than sqrt(2 / N) + 0.05, the red
+side is run again and the forest is run with dy * s_1 (<code class="docutils literal notranslate"><span class="pre">error_scale</span></code>);
+the data are not changed.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LYA_NM">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">LYA_NM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">121.567</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.LYA_NM" title="Link to this definition">#</a></dt>
+<dd><p>the zones</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The rest wavelengths (nm) of the Ly-a and Ly-b emission</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.RULES">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">RULES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('fallback',</span> <span class="pre">'density')</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.RULES" title="Link to this definition">#</a></dt>
+<dd><p>The rules of the stop
+The rules of the stop; <code class="docutils literal notranslate"><span class="pre">fallback</span></code> the default, chosen by Guido at the
+checkpoint of 7e.2 (10 December 2026, <code class="docutils literal notranslate"><span class="pre">design/whole_model.md</span></code> 9.6)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.KNOTS_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">KNOTS_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'forest':</span> <span class="pre">4000.0,</span> <span class="pre">'lyb':</span> <span class="pre">4000.0,</span> <span class="pre">'red':</span> <span class="pre">2000.0}</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.KNOTS_KMS" title="Link to this definition">#</a></dt>
+<dd><p>the forest wants a stiff
+continuum (2000 km/s was worse there, section 1.3)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The spacing of the knots (km/s) by zone</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.EMISSION_KNOTS_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">EMISSION_KNOTS_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.EMISSION_KNOTS_KMS" title="Link to this definition">#</a></dt>
+<dd><p>+0.15 per cent on the
+NV emission with 1000 km/s against +0.53 with 2000), within this
+distance of the line (km/s, about the FWHM of a broad emission line)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Denser knots near the emission lines (section 1.2</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.EMISSION_NM">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">EMISSION_NM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(121.567,</span> <span class="pre">124.0,</span> <span class="pre">140.0,</span> <span class="pre">154.9,</span> <span class="pre">190.9,</span> <span class="pre">279.8)</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.EMISSION_NM" title="Link to this definition">#</a></dt>
+<dd><p>The emission lines (rest nm) where the knots are denser</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.CLIP_LOW">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">CLIP_LOW</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.CLIP_LOW" title="Link to this definition">#</a></dt>
+<dd><p>the
+pixels below -CLIP_LOW or above CLIP_HIGH sigma rejected</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The asymmetric clipping of the starting continuum (section 1.1)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.OVERLAP_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">OVERLAP_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2000.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.OVERLAP_KMS" title="Link to this definition">#</a></dt>
+<dd><p>one interval of the knots of the red side, more than the
+reach of a line, +-(3 FWHM + 5 b)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The overlap</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.MIN_PIXELS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">MIN_PIXELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">50</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.MIN_PIXELS" title="Link to this definition">#</a></dt>
+<dd><p>A window with fewer pixels than this (a gap of the arms) is skipped</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.B_MAX">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">B_MAX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.B_MAX" title="Link to this definition">#</a></dt>
+<dd><p>a FWHM
+of 100 km/s, a twentieth of the knots of the red side, above 99 per cent
+of the b of the forest and every b of the metals of the mocks; it removes
+the broad lines that do the work of the continuum and loses no true line.
+Broader absorption is a component of chapter 1 (a DLA, a BAL, the
+continuum)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="astrocook.core.identification.html#astrocook.core.identification.Component.b" title="astrocook.core.identification.Component.b">b</a> of a free line at most 60 km/s (7e.0-bis, section 2.6 point 4)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LOGN_DROP">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">LOGN_DROP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.05</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.LOGN_DROP" title="Link to this definition">#</a></dt>
+<dd><p>A line whose column falls to its lower bound is dropped</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.Z_HALF_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">Z_HALF_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">50.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.Z_HALF_KMS" title="Link to this definition">#</a></dt>
+<dd><p>The redshift of a line free within +-this of its start in a window (km/s)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FINE_B_MIN">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">FINE_B_MIN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FINE_B_MIN" title="Link to this definition">#</a></dt>
+<dd><p>The fine grid of the LSF resolves lines down to this b (km/s)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.BLACK">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">BLACK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.BLACK" title="Link to this definition">#</a></dt>
+<dd><p>No line where the model is below this fraction of the continuum</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.SPLIT_TAU0">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">SPLIT_TAU0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.SPLIT_TAU0" title="Link to this definition">#</a></dt>
+<dd><p>a comb of
+narrow black lines otherwise)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The halves of a split line not saturated at the start (7e.0</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.MAX_STEPS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">MAX_STEPS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">40</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.MAX_STEPS" title="Link to this definition">#</a></dt>
+<dd><p>a guard, reported (<code class="docutils literal notranslate"><span class="pre">cap_reached</span></code>)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The cap of the steps of a path</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.TIE">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">TIE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.TIE" title="Link to this definition">#</a></dt>
+<dd><p>a
+gain of the criterion below T over PATIENCE steps ends a path (the cycle
+rule), and a line on a telluric pixel costs T more</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The tie threshold T (decision 1 of 30 November 2026, the near-ties)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.TELLURIC_DEPTH">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">TELLURIC_DEPTH</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.TELLURIC_DEPTH" title="Link to this definition">#</a></dt>
+<dd><p>A pixel is telluric when 1 - T exceeds this (as <code class="docutils literal notranslate"><span class="pre">telluric_overlap</span></code>)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.SPIC_F">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">SPIC_F</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.SPIC_F" title="Link to this definition">#</a></dt>
+<dd><p>The weight f of SpIC_H</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.OTHER_METALS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">OTHER_METALS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('NV_1238',</span> <span class="pre">'NV_1242',</span> <span class="pre">'SiII_1260',</span> <span class="pre">'OI_1302',</span> <span class="pre">'CII_1334',</span> <span class="pre">'SiII_1526',</span> <span class="pre">'FeII_1608',</span> <span class="pre">'AlII_1670',</span> <span class="pre">'FeII_2382',</span> <span class="pre">'FeII_2600',</span> <span class="pre">'MgI_2852',</span> <span class="pre">'SiIII_1206',</span> <span class="pre">'OVI_1031',</span> <span class="pre">'OVI_1037',</span> <span class="pre">'CIII_977')</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.OTHER_METALS" title="Link to this definition">#</a></dt>
+<dd><p>The other metals as free lines, at the incidence of the placeholder of
+<code class="xref py py-func docutils literal notranslate"><span class="pre">evidence.free_line()</span></code> (that of the SiIV, not from the literature)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LYMAN">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">LYMAN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('Ly_a',</span> <span class="pre">'Ly_b',</span> <span class="pre">'Ly_g',</span> <span class="pre">'Ly_d',</span> <span class="pre">'Ly_e')</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.LYMAN" title="Link to this definition">#</a></dt>
+<dd><p>The H I lines whose density is summed (the Lyman series down to Ly-e)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LOGN_MEASURED">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">LOGN_MEASURED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'CIV':</span> <span class="pre">12.0,</span> <span class="pre">'HI':</span> <span class="pre">12.3,</span> <span class="pre">'MgII':</span> <span class="pre">12.0,</span> <span class="pre">'SiIV':</span> <span class="pre">12.0}</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.LOGN_MEASURED" title="Link to this definition">#</a></dt>
+<dd><p>The lower end of the columns where the slopes of f(N) were measured
+(approximately: the H I of Hu et al. 1995 from log N 12.3, the metals of
+Boksenberg &amp; Sargent 2015 and Churchill et al. 2003 from about 12; to be
+verified on the articles): with <code class="docutils literal notranslate"><span class="pre">truncate</span></code> the f(N) of a population is
+flat below it, not continued (section 9.2)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.UNIDENTIFIED_RATE">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">UNIDENTIFIED_RATE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.UNIDENTIFIED_RATE" title="Link to this definition">#</a></dt>
+<dd><p>The unidentified lines (per unit z of the Ly-a placeholder, log N
+uniform over 11-15, b log-uniform): a free parameter of the prototype
+(section 5.3), not from the literature</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.PROXIMITY_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">PROXIMITY_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3000.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.PROXIMITY_KMS" title="Link to this definition">#</a></dt>
+<dd><p>the H I density lowered towards z_em, linearly from
+1 at PROXIMITY_KMS to PROXIMITY_FLOOR at z_em. A placeholder (the order
+of the proximity zones of the mocks, 1000-3000 km/s), not from the
+literature</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The proximity zone</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.SIGMA_Z_EM_KMS">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">SIGMA_Z_EM_KMS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">500.0</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.SIGMA_Z_EM_KMS" title="Link to this definition">#</a></dt>
+<dd><p>the edge of the absorbers at z_em smoothed
+by it (the perturbation of the benchmark)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The error of <a class="reference internal" href="astrocook.core.structures.html#astrocook.core.structures.SpectrumData.z_em" title="astrocook.core.structures.SpectrumData.z_em">z_em</a> (km/s)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.S1_DEPTH">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">S1_DEPTH</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.S1_DEPTH" title="Link to this definition">#</a></dt>
+<dd><p>The pixels where the model is within this of the continuum give s_1</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.CHI2_1_MEDIAN">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">CHI2_1_MEDIAN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.454936</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.CHI2_1_MEDIAN" title="Link to this definition">#</a></dt>
+<dd><p>The median of chi2 with one degree of freedom (s_1 from the median)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.SCALE_MARGIN">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">SCALE_MARGIN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.SCALE_MARGIN" title="Link to this definition">#</a></dt>
+<dd><p>s_1 is used when it differs from 1 by more than sqrt(2 / N) + this</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.zone_of">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">zone_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#zone_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.zone_of" title="Link to this definition">#</a></dt>
+<dd><p>The zone of each wavelength (nm): <code class="docutils literal notranslate"><span class="pre">&quot;red&quot;</span></code> redward of the Ly-a
+emission, <code class="docutils literal notranslate"><span class="pre">&quot;forest&quot;</span></code> between the Ly-b and the Ly-a emission,
+<code class="docutils literal notranslate"><span class="pre">&quot;lyb&quot;</span></code> blueward of the Ly-b emission.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LineDensity">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">LineDensity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unidentified_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proximity_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proximity_floor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_z_em_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">500.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_metals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#LineDensity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.LineDensity" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>The expected density of the lines at an observed wavelength, for a
+free line fitted as a Ly-a of column log N and Doppler parameter b:
+lambda(v, log N) g(b), lines per km/s per dex per km/s (section 5.3).
+The sum over the transitions that can be there, each at its own z
+(between 0 and z_em, the edge at z_em smoothed by the error of z_em),
+of its incidence times dz/dv = (1 + z) / c times its f(N) at the column
+of the transition (from the Ly-a column, N_s = N f_Lya lambda_Lya /
+(f_s lambda_s)) times its b prior; plus the unidentified lines.</p>
+<p><code class="docutils literal notranslate"><span class="pre">other_metals</span></code> False leaves out the metals without a population of
+their own (<a class="reference internal" href="#astrocook.fitting.first_pass.OTHER_METALS" title="astrocook.fitting.first_pass.OTHER_METALS"><code class="xref py py-data docutils literal notranslate"><span class="pre">OTHER_METALS</span></code></a>, at the placeholder rate of the SiIV);
+<code class="docutils literal notranslate"><span class="pre">truncate</span></code> keeps the f(N) of each population flat below the columns
+where it was measured (<a class="reference internal" href="#astrocook.fitting.first_pass.LOGN_MEASURED" title="astrocook.fitting.first_pass.LOGN_MEASURED"><code class="xref py py-data docutils literal notranslate"><span class="pre">LOGN_MEASURED</span></code></a>). Both are the variant
+<code class="docutils literal notranslate"><span class="pre">literature</span></code> of section 9 (the populations of the literature within
+their range); the defaults are the form of 5.3 as written.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LineDensity.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unidentified_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proximity_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proximity_floor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_z_em_kms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">500.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_metals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#LineDensity.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.LineDensity.__init__" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.LineDensity.sources">
+<span class="sig-name descname"><span class="pre">sources</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.LineDensity.sources" title="Link to this definition">#</a></dt>
+<dd><p>the H I, CIV,
+SiIV and MgII only, the populations from the literature)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The transitions summed (<code class="docutils literal notranslate"><span class="pre">other_metals</span></code> False</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.GlobalSpline">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">GlobalSpline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#GlobalSpline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.GlobalSpline" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>One cubic B-spline in velocity over the whole spectrum, its knots
+by zone (<code class="docutils literal notranslate"><span class="pre">KNOTS_KMS</span></code>, denser near the emission lines).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.GlobalSpline.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#GlobalSpline.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.GlobalSpline.__init__" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.GlobalSpline.peak">
+<span class="sig-name descname"><span class="pre">peak</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.GlobalSpline.peak" title="Link to this definition">#</a></dt>
+<dd><p>The peak of each basis function (km/s)</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.GlobalSpline.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">good</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">telluric</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#GlobalSpline.start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.GlobalSpline.start" title="Link to this definition">#</a></dt>
+<dd><p>The starting continuum (section 4.3): the spline fitted to the
+flux (over the telluric transmission, where it is above 1/2) with an
+asymmetric clipping (below CLIP_LOW and above CLIP_HIGH sigma
+rejected), with a smoothing of the second differences of the
+coefficients that holds the intervals without pixels (a gap, a
+clipped trough).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">WindowModel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_State</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">free_cols</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed_lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>The pixels of a window and the model on them: the free lines, the
+free coefficients of the spline, the fixed part (the other lines, the
+tellurics, the frozen coefficients).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_State</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">free_cols</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed_lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.__init__" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.tell">
+<span class="sig-name descname"><span class="pre">tell</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.tell" title="Link to this definition">#</a></dt>
+<dd><p>The telluric transmission of the pixels (the column, already at
+the resolution of the spectrum: applied after the LSF)</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.n">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">n</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.n" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.continuum">
+<span class="sig-name descname"><span class="pre">continuum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel.continuum"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.continuum" title="Link to this definition">#</a></dt>
+<dd><p>The continuum times the telluric transmission of the pixels.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.split">
+<span class="sig-name descname"><span class="pre">split</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel.split"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.split" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.evaluate">
+<span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jac</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.evaluate" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.residuals_and_jac">
+<span class="sig-name descname"><span class="pre">residuals_and_jac</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel.residuals_and_jac"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.residuals_and_jac" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.WindowModel.line_r">
+<span class="sig-name descname"><span class="pre">line_r</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#WindowModel.line_r"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.WindowModel.line_r" title="Link to this definition">#</a></dt>
+<dd><p>R_a of the SpIC of each line (as 7e.0-bis): sum over the pixels
+of (1 - I_a) / sigma of the normalised flux, the line alone.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">FirstPassResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cont</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">windows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#FirstPassResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>The result of the first pass: the continuum and the model on the
+pixels, the free
+lines (as Ly-a: z, log N, b and their errors, the window and where each
+came from: 0 a seed, s the step that added it), the scale of the errors
+and the record of each window.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.rule">
+<span class="sig-name descname"><span class="pre">rule</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.rule" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.cont">
+<span class="sig-name descname"><span class="pre">cont</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.cont" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.model">
+<span class="sig-name descname"><span class="pre">model</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.model" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.lines">
+<span class="sig-name descname"><span class="pre">lines</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.lines" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.errors">
+<span class="sig-name descname"><span class="pre">errors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.errors" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.origin">
+<span class="sig-name descname"><span class="pre">origin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.origin" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.error_scale">
+<span class="sig-name descname"><span class="pre">error_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.error_scale" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.windows">
+<span class="sig-name descname"><span class="pre">windows</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.windows" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.seconds">
+<span class="sig-name descname"><span class="pre">seconds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.seconds" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.lam_nm">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lam_nm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.lam_nm" title="Link to this definition">#</a></dt>
+<dd><p>The observed wavelength (nm) of each line.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.cap_reached">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cap_reached</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.cap_reached" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.FirstPassResult.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cont</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">windows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#astrocook.fitting.first_pass.FirstPassResult.__init__" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.error_scale_s0">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">error_scale_s0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cont</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">good</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(1,</span> <span class="pre">2,</span> <span class="pre">3)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#error_scale_s0"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.error_scale_s0" title="Link to this definition">#</a></dt>
+<dd><p>s_0 (section 4.2): the robust scatter of the differences of pixels
+<code class="docutils literal notranslate"><span class="pre">lag</span></code> apart over their errors, MAD / 0.6745, on the pixels <code class="docutils literal notranslate"><span class="pre">good</span></code>
+where the starting continuum <code class="docutils literal notranslate"><span class="pre">cont</span></code> sees no absorption (above -3
+sigma); at lag 1 the scale, at lags 2 and 3 the correlation of the
+pixels (a rebinned spectrum gives a lag-1 value below the others).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.first_pass_arrays">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">first_pass_arrays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fallback'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">telluric</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">density</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#astrocook.fitting.first_pass.LineDensity" title="astrocook.fitting.first_pass.LineDensity"><span class="pre">LineDensity</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">polish</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">settle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#astrocook.fitting.first_pass.FirstPassResult" title="astrocook.fitting.first_pass.FirstPassResult"><span class="pre">FirstPassResult</span></a></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#first_pass_arrays"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.first_pass_arrays" title="Link to this definition">#</a></dt>
+<dd><p>The first pass on the arrays of a spectrum (wavelengths in nm,
+increasing; <code class="docutils literal notranslate"><span class="pre">resol</span></code> scalar or per pixel; <code class="docutils literal notranslate"><span class="pre">telluric</span></code> the
+transmission, or None). <code class="docutils literal notranslate"><span class="pre">error_scale</span></code> forces the scale of the errors
+(None: s_1 decides, section 4.2). <code class="docutils literal notranslate"><span class="pre">polish</span></code> refits the whole spline
+with the lines fixed after the red side and after the forest
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">_polish()</span></code>); <code class="docutils literal notranslate"><span class="pre">settle</span></code> fits each window again, without moves,
+after its zone. Returns a <a class="reference internal" href="#astrocook.fitting.first_pass.FirstPassResult" title="astrocook.fitting.first_pass.FirstPassResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FirstPassResult</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.literature_density">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">literature_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z_em</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#astrocook.fitting.first_pass.LineDensity" title="astrocook.fitting.first_pass.LineDensity"><span class="pre">LineDensity</span></a></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#literature_density"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.literature_density" title="Link to this definition">#</a></dt>
+<dd><p>The density of the variant <code class="docutils literal notranslate"><span class="pre">literature</span></code> (section 9): the H I, CIV,
+SiIV and MgII only, their f(N) not continued below the measured
+columns.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="astrocook.fitting.first_pass.first_pass">
+<span class="sig-prename descclassname"><span class="pre">astrocook.fitting.first_pass.</span></span><span class="sig-name descname"><span class="pre">first_pass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fallback'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#astrocook.fitting.first_pass.FirstPassResult" title="astrocook.fitting.first_pass.FirstPassResult"><span class="pre">FirstPassResult</span></a></span></span><a class="reference internal" href="../modules/astrocook/fitting/first_pass.html#first_pass"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.fitting.first_pass.first_pass" title="Link to this definition">#</a></dt>
+<dd><p>The first pass on a <a class="reference internal" href="astrocook.core.spectrum.html#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spectrum</span></code></a>: its
+<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">xmin</span></code>, <code class="docutils literal notranslate"><span class="pre">xmax</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, the column <code class="docutils literal notranslate"><span class="pre">resol</span></code> (or the
+keyword <code class="docutils literal notranslate"><span class="pre">resol</span></code>), the column <code class="docutils literal notranslate"><span class="pre">telluric</span></code> when there is one, and its
+<code class="docutils literal notranslate"><span class="pre">z_em</span></code> (see <a class="reference internal" href="#astrocook.fitting.first_pass.first_pass_arrays" title="astrocook.fitting.first_pass.first_pass_arrays"><code class="xref py py-func docutils literal notranslate"><span class="pre">first_pass_arrays()</span></code></a>).</p>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="astrocook.fitting.evidence.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">astrocook.fitting.evidence module</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="astrocook.fitting.fit_record.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">astrocook.fitting.fit_record module</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LYA_NM"><code class="docutils literal notranslate"><span class="pre">LYA_NM</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.RULES"><code class="docutils literal notranslate"><span class="pre">RULES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.KNOTS_KMS"><code class="docutils literal notranslate"><span class="pre">KNOTS_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.EMISSION_KNOTS_KMS"><code class="docutils literal notranslate"><span class="pre">EMISSION_KNOTS_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.EMISSION_NM"><code class="docutils literal notranslate"><span class="pre">EMISSION_NM</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.CLIP_LOW"><code class="docutils literal notranslate"><span class="pre">CLIP_LOW</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.OVERLAP_KMS"><code class="docutils literal notranslate"><span class="pre">OVERLAP_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.MIN_PIXELS"><code class="docutils literal notranslate"><span class="pre">MIN_PIXELS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.B_MAX"><code class="docutils literal notranslate"><span class="pre">B_MAX</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LOGN_DROP"><code class="docutils literal notranslate"><span class="pre">LOGN_DROP</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.Z_HALF_KMS"><code class="docutils literal notranslate"><span class="pre">Z_HALF_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FINE_B_MIN"><code class="docutils literal notranslate"><span class="pre">FINE_B_MIN</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.BLACK"><code class="docutils literal notranslate"><span class="pre">BLACK</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.SPLIT_TAU0"><code class="docutils literal notranslate"><span class="pre">SPLIT_TAU0</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.MAX_STEPS"><code class="docutils literal notranslate"><span class="pre">MAX_STEPS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.TIE"><code class="docutils literal notranslate"><span class="pre">TIE</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.TELLURIC_DEPTH"><code class="docutils literal notranslate"><span class="pre">TELLURIC_DEPTH</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.SPIC_F"><code class="docutils literal notranslate"><span class="pre">SPIC_F</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.OTHER_METALS"><code class="docutils literal notranslate"><span class="pre">OTHER_METALS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LYMAN"><code class="docutils literal notranslate"><span class="pre">LYMAN</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LOGN_MEASURED"><code class="docutils literal notranslate"><span class="pre">LOGN_MEASURED</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.UNIDENTIFIED_RATE"><code class="docutils literal notranslate"><span class="pre">UNIDENTIFIED_RATE</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.PROXIMITY_KMS"><code class="docutils literal notranslate"><span class="pre">PROXIMITY_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.SIGMA_Z_EM_KMS"><code class="docutils literal notranslate"><span class="pre">SIGMA_Z_EM_KMS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.S1_DEPTH"><code class="docutils literal notranslate"><span class="pre">S1_DEPTH</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.CHI2_1_MEDIAN"><code class="docutils literal notranslate"><span class="pre">CHI2_1_MEDIAN</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.SCALE_MARGIN"><code class="docutils literal notranslate"><span class="pre">SCALE_MARGIN</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.zone_of"><code class="docutils literal notranslate"><span class="pre">zone_of()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LineDensity"><code class="docutils literal notranslate"><span class="pre">LineDensity</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LineDensity.__init__"><code class="docutils literal notranslate"><span class="pre">LineDensity.__init__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.LineDensity.sources"><code class="docutils literal notranslate"><span class="pre">LineDensity.sources</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.GlobalSpline"><code class="docutils literal notranslate"><span class="pre">GlobalSpline</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.GlobalSpline.__init__"><code class="docutils literal notranslate"><span class="pre">GlobalSpline.__init__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.GlobalSpline.peak"><code class="docutils literal notranslate"><span class="pre">GlobalSpline.peak</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.GlobalSpline.start"><code class="docutils literal notranslate"><span class="pre">GlobalSpline.start()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel"><code class="docutils literal notranslate"><span class="pre">WindowModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.__init__"><code class="docutils literal notranslate"><span class="pre">WindowModel.__init__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.tell"><code class="docutils literal notranslate"><span class="pre">WindowModel.tell</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.n"><code class="docutils literal notranslate"><span class="pre">WindowModel.n</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.continuum"><code class="docutils literal notranslate"><span class="pre">WindowModel.continuum()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.split"><code class="docutils literal notranslate"><span class="pre">WindowModel.split()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.evaluate"><code class="docutils literal notranslate"><span class="pre">WindowModel.evaluate()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.residuals_and_jac"><code class="docutils literal notranslate"><span class="pre">WindowModel.residuals_and_jac()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.WindowModel.line_r"><code class="docutils literal notranslate"><span class="pre">WindowModel.line_r()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult"><code class="docutils literal notranslate"><span class="pre">FirstPassResult</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.rule"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.rule</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.cont"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.cont</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.model"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.model</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.lines"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.lines</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.errors"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.errors</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.origin"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.origin</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.error_scale"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.error_scale</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.windows"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.windows</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.seconds"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.seconds</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.lam_nm"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.lam_nm</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.cap_reached"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.cap_reached</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.FirstPassResult.__init__"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.error_scale_s0"><code class="docutils literal notranslate"><span class="pre">error_scale_s0()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.first_pass_arrays"><code class="docutils literal notranslate"><span class="pre">first_pass_arrays()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.literature_density"><code class="docutils literal notranslate"><span class="pre">literature_density()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.fitting.first_pass.first_pass"><code class="docutils literal notranslate"><span class="pre">first_pass()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../sources/api/astrocook.fitting.first_pass.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017-2026, INAF – Istituto Nazionale di Astrofisica.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

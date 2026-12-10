@@ -494,6 +494,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.component_flags.html">astrocook.fitting.component_flags module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evaluation_window.html">astrocook.fitting.evaluation_window module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evidence.html">astrocook.fitting.evidence module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html">astrocook.fitting.first_pass module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.fit_record.html">astrocook.fitting.fit_record module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses.html">astrocook.fitting.hypotheses module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
@@ -747,6 +748,78 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evidence.html#astrocook.fitting.evidence.window_evidence"><code class="docutils literal notranslate"><span class="pre">window_evidence()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evidence.html#astrocook.fitting.evidence.region_rates"><code class="docutils literal notranslate"><span class="pre">region_rates()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.evidence.html#astrocook.fitting.evidence.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.fitting.first_pass.html">astrocook.fitting.first_pass module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LYA_NM"><code class="docutils literal notranslate"><span class="pre">LYA_NM</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.RULES"><code class="docutils literal notranslate"><span class="pre">RULES</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.KNOTS_KMS"><code class="docutils literal notranslate"><span class="pre">KNOTS_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.EMISSION_KNOTS_KMS"><code class="docutils literal notranslate"><span class="pre">EMISSION_KNOTS_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.EMISSION_NM"><code class="docutils literal notranslate"><span class="pre">EMISSION_NM</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.CLIP_LOW"><code class="docutils literal notranslate"><span class="pre">CLIP_LOW</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.OVERLAP_KMS"><code class="docutils literal notranslate"><span class="pre">OVERLAP_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.MIN_PIXELS"><code class="docutils literal notranslate"><span class="pre">MIN_PIXELS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.B_MAX"><code class="docutils literal notranslate"><span class="pre">B_MAX</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LOGN_DROP"><code class="docutils literal notranslate"><span class="pre">LOGN_DROP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.Z_HALF_KMS"><code class="docutils literal notranslate"><span class="pre">Z_HALF_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FINE_B_MIN"><code class="docutils literal notranslate"><span class="pre">FINE_B_MIN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.BLACK"><code class="docutils literal notranslate"><span class="pre">BLACK</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.SPLIT_TAU0"><code class="docutils literal notranslate"><span class="pre">SPLIT_TAU0</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.MAX_STEPS"><code class="docutils literal notranslate"><span class="pre">MAX_STEPS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.TIE"><code class="docutils literal notranslate"><span class="pre">TIE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.TELLURIC_DEPTH"><code class="docutils literal notranslate"><span class="pre">TELLURIC_DEPTH</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.SPIC_F"><code class="docutils literal notranslate"><span class="pre">SPIC_F</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.OTHER_METALS"><code class="docutils literal notranslate"><span class="pre">OTHER_METALS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LYMAN"><code class="docutils literal notranslate"><span class="pre">LYMAN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LOGN_MEASURED"><code class="docutils literal notranslate"><span class="pre">LOGN_MEASURED</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.UNIDENTIFIED_RATE"><code class="docutils literal notranslate"><span class="pre">UNIDENTIFIED_RATE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.PROXIMITY_KMS"><code class="docutils literal notranslate"><span class="pre">PROXIMITY_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.SIGMA_Z_EM_KMS"><code class="docutils literal notranslate"><span class="pre">SIGMA_Z_EM_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.S1_DEPTH"><code class="docutils literal notranslate"><span class="pre">S1_DEPTH</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.CHI2_1_MEDIAN"><code class="docutils literal notranslate"><span class="pre">CHI2_1_MEDIAN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.SCALE_MARGIN"><code class="docutils literal notranslate"><span class="pre">SCALE_MARGIN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.zone_of"><code class="docutils literal notranslate"><span class="pre">zone_of()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LineDensity"><code class="docutils literal notranslate"><span class="pre">LineDensity</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LineDensity.__init__"><code class="docutils literal notranslate"><span class="pre">LineDensity.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.LineDensity.sources"><code class="docutils literal notranslate"><span class="pre">LineDensity.sources</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.GlobalSpline"><code class="docutils literal notranslate"><span class="pre">GlobalSpline</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.GlobalSpline.__init__"><code class="docutils literal notranslate"><span class="pre">GlobalSpline.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.GlobalSpline.peak"><code class="docutils literal notranslate"><span class="pre">GlobalSpline.peak</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.GlobalSpline.start"><code class="docutils literal notranslate"><span class="pre">GlobalSpline.start()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel"><code class="docutils literal notranslate"><span class="pre">WindowModel</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.__init__"><code class="docutils literal notranslate"><span class="pre">WindowModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.tell"><code class="docutils literal notranslate"><span class="pre">WindowModel.tell</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.n"><code class="docutils literal notranslate"><span class="pre">WindowModel.n</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.continuum"><code class="docutils literal notranslate"><span class="pre">WindowModel.continuum()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.split"><code class="docutils literal notranslate"><span class="pre">WindowModel.split()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.evaluate"><code class="docutils literal notranslate"><span class="pre">WindowModel.evaluate()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.residuals_and_jac"><code class="docutils literal notranslate"><span class="pre">WindowModel.residuals_and_jac()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.line_r"><code class="docutils literal notranslate"><span class="pre">WindowModel.line_r()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult"><code class="docutils literal notranslate"><span class="pre">FirstPassResult</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.rule"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.rule</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.cont"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.cont</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.model"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.model</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.lines"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.lines</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.errors"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.errors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.origin"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.origin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.error_scale"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.error_scale</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.windows"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.windows</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.seconds"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.seconds</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.lam_nm"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.lam_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.cap_reached"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.cap_reached</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.__init__"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.error_scale_s0"><code class="docutils literal notranslate"><span class="pre">error_scale_s0()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.first_pass_arrays"><code class="docutils literal notranslate"><span class="pre">first_pass_arrays()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.literature_density"><code class="docutils literal notranslate"><span class="pre">literature_density()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.first_pass"><code class="docutils literal notranslate"><span class="pre">first_pass()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astrocook.fitting.fit_record.html">astrocook.fitting.fit_record module</a><ul>

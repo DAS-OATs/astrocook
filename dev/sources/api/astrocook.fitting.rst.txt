@@ -11,6 +11,7 @@ Submodules
    astrocook.fitting.component_flags
    astrocook.fitting.evaluation_window
    astrocook.fitting.evidence
+   astrocook.fitting.first_pass
    astrocook.fitting.fit_record
    astrocook.fitting.hypotheses
    astrocook.fitting.hypotheses_sweep

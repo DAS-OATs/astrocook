@@ -1,0 +1,7 @@
+astrocook.fitting.first\_pass module
+====================================
+
+.. automodule:: astrocook.fitting.first_pass
+   :members:
+   :show-inheritance:
+   :undoc-members:
