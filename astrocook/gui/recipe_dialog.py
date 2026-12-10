@@ -579,23 +579,42 @@ class RecipeDialog(QDialog):
         
         # --- MODE B: EXPRESSION BUILDING (Apply Expression, Split) ---
         else:
-            # For expressions, we usually want to append with a space if not empty
-            # and avoid duplicating the exact same operator/variable twice in a row
-            if not current_text:
-                target_widget.setText(text)
-            else:
-                # Check if the text is already there as a standalone word/operator
-                # to prevent things like 'y / /' or 'y cont cont'
-                last_word = current_text.split()[-1] if current_text.split() else ""
-                
-                if text == last_word:
-                    # Optional: skip if user clicks the same button twice in an expression
-                    pass 
+            # The field the user was writing in (#874: a column went always
+            # into the expression, even with target_col selected). A column
+            # name replaces the text of a field that names one column
+            # (target_col); elsewhere the text is inserted at the cursor.
+            focused = self._last_focused_widget
+            if (isinstance(focused, QLineEdit) and focused is not target_widget
+                    and focused in self.input_widgets.values()):
+                name = next(n for n, w in self.input_widgets.items() if w is focused)
+                param = next((p for p in self.schema.params if p.name == name), None)
+                if param is not None and param.kind == 'column':
+                    if text in self._get_available_columns():
+                        focused.setText(text)
+                        focused.setFocus()
+                        return
+                    # An operator or a function is not a column name: it
+                    # goes into the expression
                 else:
-                    # Add a space before the new operator or variable
-                    target_widget.setText(f"{current_text} {text}")
+                    target_widget = focused
+            self._insert_at_cursor(target_widget, text)
 
         target_widget.setFocus()
+
+    @staticmethod
+    def _insert_at_cursor(widget: QLineEdit, text: str):
+        """Insert ``text`` in ``widget`` at its cursor, separated by a space
+        from the text around it (the cursor of a field that never had the
+        focus is at the end)."""
+        current = widget.text()
+        pos = widget.cursorPosition()
+        before, after = current[:pos], current[pos:]
+        if before and not before.endswith((' ', '(')):
+            text = ' ' + text
+        if after and not after.startswith((' ', ')')):
+            text = text + ' '
+        widget.setText(before + text + after)
+        widget.setCursorPosition(len(before) + len(text))
 
     def _check_oversample(self, target_name):
         """Checks if the target session has a finer grid than the current one."""

@@ -10,9 +10,10 @@ from astrocook.core.spectrum import Spectrum
 
 #: Methods and properties of Spectrum before the split (2.2.0), and those
 #: added since: columns_in_range (phase 6-ter, PR 3), axis_z_ref (phase
-#: 7-bis, B6), lsf_table and with_lsf_table (phase 7, PR 7d.8)
+#: 7-bis, B6), lsf_table and with_lsf_table (phase 7, PR 7d.8),
+#: _apply_axis_expression (#874)
 INTERFACE = {
-    '_get_ne_contexts', '_renormalize_model', '_safe', '_xunit', '_xunit_old',
+    '_apply_axis_expression', '_get_ne_contexts', '_renormalize_model', '_safe', '_xunit', '_xunit_old',
     '_yunit', '_z_em', 'apply_expression', 'axis_z_ref', 'calc_intersection_expression',
     'calculate_running_std', 'calibrate', 'coadd', 'columns_in_range', 'cont', 'detect_absorptions',
     'detect_doublet_z', 'dy', 'equalize_to_reference', 'find_absorbed',
