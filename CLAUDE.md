@@ -45,6 +45,30 @@ the transcripts of another. Titles of the sessions: `<PR> · <subject>`
 (e.g. `7a · planning`, `7a.1 · new mocks`, `B1 · script console`); a
 session opened by hand gives itself that title at its start
 (`set_session_title`).
+Token economy (agreed with Guido, 10 December 2026). The cost of a
+session grows as the number of its steps times the size of its context
+(each step reads the whole context again), not with what it writes; a
+conversation resumed after about an hour rewrites its whole context into
+the cache. Hence:
+- The plan stays short: a row done in one sentence (what, the PR, where
+  the detail is: the PR description, `design/`); the detail of the rows
+  and of the closed findings moves to `ROADMAP_HISTORY.md` at the closing
+  of each block, not of the phase.
+- Long outputs (benchmark runs, test runs, logs) go to a file; read their
+  summary or `grep` them, never paste them whole into the context.
+- A session of a PR closes at the merge of its PR: what follows goes to
+  a new session with a prompt of a few lines.
+- Guido groups his answers to a planning conversation in one message
+  when he comes back to it after hours.
+- Sonnet for the work that executes a protocol already decided (running
+  the benchmark and collecting its numbers, updating the rows of the plan,
+  the bookkeeping of the PRs); Opus for the design and the reading of the
+  results.
+- A conversation whose context passes about 150 thousand tokens is
+  compacted (`/compact`) or replaced by a new one with a short prompt; the
+  coordination conversation of a phase (e.g. `7 · piano della fase`) is
+  compacted after each round of decisions.
+
 Calibration (phase 6-quater): PRs 1-7 took one working day in all, about
 1 h for a mechanical PR (Sonnet) and 2-4 h for a review (Opus); the
 estimates of the plan had been 4-8 times longer. Later in the phase a
@@ -65,11 +89,11 @@ screenshots (PRs 11, 12): estimate 2 h for those.
 Astrocook: a Python package for the analysis of quasar spectra (continuum,
 identification of absorption systems, Voigt fitting). PySide6 GUI +
 scriptable API. Author and maintainer: Guido Cupani (INAF–OATs).
-Current version: 2.9.2 (3 December 2026, a bug-fix release on 2.9.1 of 26
-November, which was the first with the LICENSE, the citation and the
-publication on PyPI), from the branch `release/2.8.x`, without phase 7: its
-fixes are those of #848 and #849 cherry-picked from master, which still says
-2.7.0. It is on PyPI (`pip install astrocook`). Python ≥3.12.
+Current version: 2.9.3 (10 December 2026: #874 on 2.9.2 of 3 December, a
+bug-fix release on 2.9.1 of 26 November, which was the first with the
+LICENSE, the citation and the publication on PyPI), from the branch
+`release/2.8.x`, without phase 7: its fixes are those of #848, #849 and
+#874 cherry-picked from master, which still says 2.7.0. It is on PyPI (`pip install astrocook`). Python ≥3.12.
 License: GPLv3 or later (`LICENSE`), copyright INAF. To cite: the paper Cupani
 et al. 2026 (Proc. SPIE 14155, 141551X, doi:10.1117/12.3101756) and the Zenodo
 DOI of the software, 10.5281/zenodo.1346736 (`CITATION.cff`, README, `docs/credits.md`).
