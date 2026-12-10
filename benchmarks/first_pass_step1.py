@@ -65,14 +65,53 @@ from astrocook.mocks.telluric import telluric_optical_depth  # noqa: E402
 
 RESULT = ROOT / "benchmarks" / "results" / "first_pass_step1.json"
 #: The variants run: the two rules of the plan, and the density rule with
-#: the populations of the literature only (section 9.2)
-VARIANTS = ("fallback", "density", "density_lit")
+#: the populations of the literature only (section 9.2); the fallback with
+#: the prior on the mean transmission of the forest (PR 7e.2-bis, section
+#: 10): F(z) of Becker et al. 2013 (the F(z) the realistic mocks are checked
+#: against: optimistic), of FG08 (0.045 below the mocks at z 4, F187: a
+#: prior off the truth), and Becker et al. with sigma a quarter (is the
+#: width what limits it?)
+PRIOR_VARIANTS = {
+    "prior": fp.ForestPrior(),
+    "prior_fg08": fp.ForestPrior(transmission="fg08"),
+    "prior_x4": fp.ForestPrior(scale=0.25),
+}
+#: The prior centred on the true mean transmission of the mock over the
+#: pixels of the prior (the truth map, every category: the forest, the
+#: strong H I, the metals), a constant: the best F(z) possible, the measure
+#: of the strength of the form apart from the F(z) (the dev set only; the
+#: realistic mocks are 2-15 per cent below Becker et al. 2013 there,
+#: section 10); with sigma as the default and a quarter of it
+ORACLE_SCALES = {"prior_true": 1.0, "prior_true_x4": 0.25}
+VARIANTS = ("fallback", "density", "density_lit",
+            *(f"fallback_{k}" for k in [*PRIOR_VARIANTS, *ORACLE_SCALES]))
 
 
-def _rule_args(variant, z_em):
+def _rule_args(variant, z_em, true_transmission=None):
     if variant == "density_lit":
         return dict(rule="density", density=fp.literature_density(z_em))
+    if variant.startswith("fallback_"):
+        key = variant[len("fallback_"):]
+        if key in ORACLE_SCALES:
+            if true_transmission is None:
+                raise ValueError(f"{variant}: the dev set only")
+            t = float(true_transmission)
+            return dict(rule="fallback", forest_prior=fp.ForestPrior(
+                transmission=lambda z: np.full(np.shape(z), t), scale=ORACLE_SCALES[key]))
+        return dict(rule="fallback", forest_prior=PRIOR_VARIANTS[key])
     return dict(rule=variant)
+
+
+def true_prior_transmission(spec, tmap, z_em):
+    """The true mean transmission of a realistic mock over the pixels of
+    the prior on the forest (every category of the truth map)."""
+    x = spec.x.value
+    good = np.isfinite(spec.y.value) & np.isfinite(spec.dy.value) & (spec.dy.value > 0)
+    st = fp._PriorState.build(fp.ForestPrior(), x, z_em, good)
+    if st is None:
+        return None
+    t = np.interp(x, tmap.x_nm, 1.0 - rb._total_depth(tmap))
+    return float(np.mean(t[st.mask]))
 MATCH_KMS = vm.MATCH_KMS
 DETECT_SIGMA = 3.0
 PRESENT_SIGMA = 1.0
@@ -83,10 +122,10 @@ EDGE_KMS = 300.0
 
 # --- The windows of 7e.0 -------------------------------------------------
 
-def window_points(rules):
+def window_points(rules, kinds=("red", "forest")):
     pts = []
     for snr, resol, seed in [*h.CORE, *h.LOOK]:
-        for kind in ("red", "forest"):
+        for kind in kinds:
             for rule in rules:
                 pts.append(dict(set="windows", snr=snr, resol=resol, seed=seed, kind=kind,
                                 rule=rule, escale=1.0))
@@ -120,7 +159,8 @@ def run_window_point(pt, cache):
     out = dict(pt, seconds=r.seconds, wall=wall, error_scale=r.error_scale,
                continuum=h.continuum_bias(win, r.cont), lines=h.line_metrics(win, rec, tl),
                windows=[_window_rec(w) for w in r.windows], n_lines=len(r.lines),
-               cap_reached=r.cap_reached)
+               cap_reached=r.cap_reached, forest_prior=r.forest_prior,
+               true_mean=float(np.mean((a["y"][sel] / (win.cont_true * tell))[win.inner])))
     if pt["kind"] == "red":
         out["doublets"] = h.doublet_metrics(rec, truth, tl, win)
     return out
@@ -211,11 +251,12 @@ def run_dev_point(pt, cache):
     case = next(c for c in rb.DEV_SET if c["name"] == pt["name"])
     mock, added = rb.build_mock(case)
     truth = mock.truth
-    spec, _ = rb.spectrum_and_map(truth, cache)
+    spec, tmap = rb.spectrum_and_map(truth, cache)
     z_used, _ = vm.z_em_perturbed(case["snr"], case["resol"], case["z_em"], case["seed"])
     spec = spec.with_properties(z_em=z_used)
+    t_true = true_prior_transmission(spec, tmap, z_used)
     t0 = time.time()
-    r = fp.first_pass(spec, **_rule_args(pt["rule"], z_used))
+    r = fp.first_pass(spec, **_rule_args(pt["rule"], z_used, t_true))
     wall = time.time() - t0
     x = spec.x.value
     dy = spec.dy.value
@@ -238,6 +279,7 @@ def run_dev_point(pt, cache):
                 zones=zones, n_lines=len(r.lines), cap_reached=r.cap_reached,
                 n_windows=len(r.windows), chi2_n_core_median=float(np.median(chi2_core)),
                 frac_in_band=float(np.mean(band)), seconds=r.seconds, wall=wall,
+                forest_prior=r.forest_prior, true_prior_transmission=t_true,
                 windows=[_window_rec(w) for w in r.windows])
 
 
@@ -352,13 +394,87 @@ def report(path):
                   f"chi2/N in band {np.mean([r['frac_in_band'] for r in g]):.2f}; "
                   f"cap {sum(r['cap_reached'] for r in g)}/{sum(r['n_windows'] for r in g)}; "
                   f"time median {np.median([r['seconds'] for r in g]) / 60:.1f} min")
+    prior_report(recs)
+
+
+def prior_report(recs):
+    """The prior on the forest (PR 7e.2-bis): per mock (and per window of
+    7e.0) the continuum of the forest under the fallback and under each
+    variant of the prior that was run on that set, the true mean
+    transmission and the target of Becker et al.; pooled, each variant
+    against the fallback on the same mocks."""
+    for which in ("dev", "windows"):
+        rs = [r for r in recs if r["set"] == which and r["rule"].startswith("fallback")
+              and (which == "dev" or r["kind"] == "forest")]
+        variants = sorted({r["rule"] for r in rs if r["rule"].startswith("fallback_prior")})
+        if not variants:
+            continue
+        cols = ["fallback", *variants]
+        if which == "dev":
+            print("\n## The prior on the forest: the development set\n")
+            print("Forest continuum bias % (scatter %); true T the true mean transmission "
+                  "over the pixels of the prior, Becker its target under Becker et al.\n")
+            print("| mock | " + " | ".join(cols) + " | true T | Becker |")
+            print("|---|" + "---|" * (len(cols) + 2))
+            for name in [c["name"] for c in rb.DEV_SET]:
+                g = {r["rule"]: r for r in rs if r["name"] == name}
+                if len(g) < 2:
+                    continue
+                cells = []
+                for c in cols:
+                    f = g.get(c, {}).get("zones", {}).get("forest")
+                    cells.append("-" if not f else f"{100 * f['continuum']['bias']:+.1f} "
+                                 f"({100 * f['continuum']['scatter']:.1f})")
+                t_true = next((r["true_prior_transmission"] for r in g.values()
+                               if r.get("true_prior_transmission") is not None), None)
+                tgt = (g.get("fallback_prior", {}).get("forest_prior") or {}).get("target")
+                print(f"| {name} | " + " | ".join(cells) + f" | {_fmt(t_true)} | {_fmt(tgt)} |")
+            print("\nEach variant against the fallback on the same mocks (medians):\n")
+            for c in variants:
+                names = {r["name"] for r in rs if r["rule"] == c}
+                g = [r for r in rs if r["rule"] == c]
+                b = {r["name"]: r for r in rs if r["rule"] == "fallback" and r["name"] in names}
+                fo = [r["zones"]["forest"] for r in g]
+                fb = [b[r["name"]]["zones"]["forest"] for r in g]
+
+                def med(zs, key):
+                    return 100 * float(np.median([key(z) for z in zs]))
+                red = [r["zones"]["red"] for r in g]
+                redb = [b[r["name"]]["zones"]["red"] for r in g]
+                print(f"- {c} ({len(g)} mocks): forest bias "
+                      f"{med(fb, lambda z: z['continuum']['bias']):+.2f} -> "
+                      f"{med(fo, lambda z: z['continuum']['bias']):+.2f}%, |bias| "
+                      f"{med(fb, lambda z: abs(z['continuum']['bias'])):.2f} -> "
+                      f"{med(fo, lambda z: abs(z['continuum']['bias'])):.2f}%, scatter "
+                      f"{med(fb, lambda z: z['continuum']['scatter']):.2f} -> "
+                      f"{med(fo, lambda z: z['continuum']['scatter']):.2f}%; Ly-a >= 13 "
+                      f"{np.median([z.get('found_lya_logN13', np.nan) for z in fb]):.3f} -> "
+                      f"{np.median([z.get('found_lya_logN13', np.nan) for z in fo]):.3f}; red "
+                      f"spurious {sum(z['n_spurious'] for z in redb)}/"
+                      f"{sum(z['n_fit'] for z in redb)} -> {sum(z['n_spurious'] for z in red)}/"
+                      f"{sum(z['n_fit'] for z in red)}")
+        else:
+            print("\n## The prior on the forest: the windows of 7e.0\n")
+            print("| R | S/N | escale | seed | " + " | ".join(cols) + " | true T |")
+            print("|---|---|---|---|" + "---|" * (len(cols) + 1))
+            keys = sorted({(r["resol"], r["snr"], r["escale"], r["seed"]) for r in rs})
+            for k in keys:
+                g = {r["rule"]: r for r in rs
+                     if (r["resol"], r["snr"], r["escale"], r["seed"]) == k}
+                cells = [f"{g[c]['continuum']['pct']:+.2f}" if c in g else "-" for c in cols]
+                t_true = next((r["true_mean"] for r in g.values() if r.get("true_mean") is not None),
+                              None)
+                print(f"| {int(k[0])} | {int(k[1])} | {k[2]} | {k[3]} | " + " | ".join(cells)
+                      + f" | {_fmt(t_true)} |")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--set", choices=("windows", "dev", "both"), default="both")
-    ap.add_argument("--rules", nargs="*", default=list(VARIANTS), choices=VARIANTS)
+    ap.add_argument("--rules", nargs="*", default=list(VARIANTS[:3]), choices=VARIANTS)
     ap.add_argument("--names", nargs="*", default=None, help="only these mocks of the dev set")
+    ap.add_argument("--kinds", nargs="*", default=["red", "forest"], choices=("red", "forest"),
+                    help="only these windows of 7e.0 (the prior on the forest: forest)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--cache", default=str(Path(tempfile.gettempdir()) / "holistic_step1"))
     ap.add_argument("--output", default=str(RESULT))
@@ -369,7 +485,7 @@ def main():
         return
     pts = []
     if args.set in ("windows", "both"):
-        pts += window_points(args.rules)
+        pts += window_points(args.rules, args.kinds)
     if args.set in ("dev", "both"):
         pts += dev_points(args.rules, args.names)
     # The longest first (the whole spectra), so the pool ends together
@@ -381,10 +497,13 @@ def main():
     done = []
     if partial.exists():
         done = [json.loads(line) for line in partial.read_text().splitlines() if line.strip()]
-    key_names = ("set", "name", "snr", "resol", "seed", "kind", "rule", "escale")
+    # The fields of a point by set (a record of the dev set also carries
+    # the snr, resol and seed of its case: a key on them never matched)
+    key_names = {"dev": ("set", "name", "rule"),
+                 "windows": ("set", "snr", "resol", "seed", "kind", "rule", "escale")}
 
     def key(p):
-        return tuple(p.get(k) for k in key_names)
+        return tuple(p.get(k) for k in key_names[p["set"]])
     seen = {key(r) for r in done if "error" not in r}
     done = [r for r in done if "error" not in r]
     jobs = [(p, args.cache if p["set"] == "windows" else rb.CACHE_DIR) for p in pts

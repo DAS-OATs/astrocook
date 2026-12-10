@@ -201,6 +201,140 @@ CHI2_1_MEDIAN = 0.454936
 #: s_1 is used when it differs from 1 by more than sqrt(2 / N) + this
 SCALE_MARGIN = 0.05
 
+# --- The prior on the continuum of the forest (section 4.3, PR 7e.2-bis) --
+#: The Ly-a forest pixels used by the prior: between the Ly-b emission plus
+#: this and the Ly-a emission less this (km/s). The proximity zone is left
+#: out (its transmission is above the mean of the forest; 3000 km/s is the
+#: placeholder of the proximity zone of the density, :data:`PROXIMITY_KMS`)
+#: and so is the blue end, where the Ly-b and OVI emission and the
+#: absorption of the Ly-b forest begin
+PRIOR_EDGE_KMS = 3000.0
+#: The scatter of the mean transmission between stretches of the forest of
+#: one core of a window (4000 km/s), absolute: 0.048 measured on windows of
+#: 5800 km/s at z 4 of the mocks (F187). A placeholder from the mocks, not
+#: from the literature: to be checked on the real spectra
+PRIOR_SIGMA_STRETCH = 0.05
+PRIOR_STRETCH_KMS = 4000.0
+#: The uncertainty of F(z) itself, absolute (the error of the fit of Becker
+#: et al. 2013 and the difference between the measures, a few per cent at
+#: z 3-4: Becker 2013 and FG08 differ by 0.045 at z 4, F187)
+PRIOR_SIGMA_LIT = 0.02
+
+
+def mean_transmission_becker13(z) -> np.ndarray:
+    """The mean transmission of the Ly-a forest of Becker, Hewett, Worseck &
+    Prochaska (2013, MNRAS 430, 2067, arXiv:1208.2584), eq. 5 p. 10:
+    tau_eff = 0.751 ((1 + z) / 4.5)^2.90 - 0.132, valid over 2 < z < 5,
+    metals included, on the absolute scale of Faucher-Giguere et al. (2008)
+    at z <= 2.5. The realistic mocks are checked against the same F(z)
+    (:mod:`astrocook.mocks.igm`, which ``fitting/`` does not import): a
+    measure of the prior on them is optimistic."""
+    zp = 1.0 + np.asarray(z, dtype=float)
+    return np.exp(-(0.751 * (zp / 4.5) ** 2.90 - 0.132))
+
+
+def mean_transmission_fg08(z) -> np.ndarray:
+    """The mean transmission of the Ly-a forest of Faucher-Giguere, Prochaska,
+    Lidz, Hernquist & Zaldarriaga (2008, ApJ 681, 831), the power law of
+    their abstract: tau_eff = 0.0018 (1 + z)^3.92 (the page of the fit in
+    the body to verify: arXiv was not reachable from the session of 7e.2-bis).
+    0.045 below the mocks at z 4 (F187): the measure of a prior centred off
+    the truth."""
+    return np.exp(-0.0018 * (1.0 + np.asarray(z, dtype=float)) ** 3.92)
+
+
+#: The F(z) by name
+MEAN_TRANSMISSION = {"becker13": mean_transmission_becker13, "fg08": mean_transmission_fg08}
+
+
+@dataclasses.dataclass(frozen=True)
+class ForestPrior:
+    """The prior on the continuum of the forest of 4.3, item 2: the mean
+    transmission over the whole forest, one residual
+
+        (sum of y / sum of C T over the pixels of the forest - mean of F(z)) / sigma
+
+    (the ratio of the sums, the mean of y / C weighted by C: the mean of y /
+    C pixel by pixel was tried first and is driven by the pixels where the
+    spline is low and poorly held, a gap or a trough: on the mock at z_em
+    4.5 it took the forest from -6 to -10 per cent, its scatter from 5 to
+    16, with the mean above the target; section 10)
+
+    with F(z) from the literature (``transmission``: a name of
+    :data:`MEAN_TRANSMISSION` or a function of the z of the Ly-a), and sigma
+    (absolute) the uncertainty of F(z) and the scatter of the mean over the
+    length of the forest: sqrt(sigma_lit^2 + sigma_stretch^2 / n), n the
+    stretches of PRIOR_STRETCH_KMS in it; ``sigma`` forces it. ``scale``
+    multiplies sigma (below 1 a stronger prior: the measure of whether the
+    form, not its width, is what limits it).
+
+    Where it acts (``where``): ``"windows"``, the fits of the windows of the
+    forest; ``"polish"``, the refit of the whole spline with the lines fixed
+    (Gauss-Newton, the residual linearised). The mean is over the pixels of
+    the forest already fitted and those of the window, the others left out
+    (the starting continuum of the forest sits at the level of the mean
+    transmission, the clipping of 4.3 finding the mean flux and not the
+    envelope: counted, it made the first windows compensate for the whole
+    forest, +40 to +120 per cent with sigma / 4 in the first run), sigma
+    from the length included: the prior on one window is the scatter of
+    one stretch, and it tightens as the forest is done. The fits of the
+    windows do not depend on the start (from the true continuum they end
+    where they end from the clipped one, section 10), so the start is left
+    as it is."""
+    transmission: object = "becker13"
+    sigma: Optional[float] = None
+    scale: float = 1.0
+    where: Tuple[str, ...] = ("windows", "polish")
+
+    def f_of_z(self, z: np.ndarray) -> np.ndarray:
+        fn = (MEAN_TRANSMISSION[self.transmission] if isinstance(self.transmission, str)
+              else self.transmission)
+        return np.asarray(fn(z), dtype=float)  # type: ignore[operator]  # a callable
+
+
+@dataclasses.dataclass
+class _PriorState:
+    """The prior on the pixels of a spectrum: its pixels (a mask), F(z) on
+    them, the pixels already fitted (``done``), the size of a pixel (km/s);
+    the target and sigma of the whole forest."""
+    prior: ForestPrior
+    mask: np.ndarray
+    f_pix: np.ndarray
+    dv_pix: float
+    target: float
+    sigma: float
+    done: np.ndarray = dataclasses.field(default_factory=lambda: np.zeros(0, bool))
+
+    def sigma_of(self, n_pix: int) -> float:
+        """sigma of the mean over ``n_pix`` pixels of the forest."""
+        if self.prior.sigma is not None:
+            return float(self.prior.sigma) * self.prior.scale
+        n = max(n_pix * self.dv_pix / PRIOR_STRETCH_KMS, 1.0)
+        return math.sqrt(PRIOR_SIGMA_LIT ** 2 + PRIOR_SIGMA_STRETCH ** 2 / n) * self.prior.scale
+
+    @classmethod
+    def build(cls, prior: ForestPrior, x: np.ndarray, z_em: float, good: np.ndarray
+              ) -> Optional["_PriorState"]:
+        lo = LYB_NM * (1 + z_em) * math.exp(PRIOR_EDGE_KMS / C_KMS)
+        hi = LYA_NM * (1 + z_em) * math.exp(-PRIOR_EDGE_KMS / C_KMS)
+        mask = good & (x >= lo) & (x <= hi)
+        if mask.sum() < MIN_PIXELS:
+            return None
+        f_pix = np.zeros(x.size)
+        f_pix[mask] = prior.f_of_z(x[mask] / (LYA["wave"] / 10.0) - 1.0)
+        dv_pix = float(np.median(np.abs(np.diff(_dv(x[mask], x[mask][0]))))) if mask.sum() > 1 else 1.0
+        out = cls(prior, mask, f_pix, dv_pix, float(np.mean(f_pix[mask])), 0.0,
+                  np.zeros(x.size, bool))
+        out.sigma = out.sigma_of(int(mask.sum()))
+        return out
+
+    def residual(self, y: np.ndarray, cont_t: np.ndarray) -> float:
+        """The residual of the whole forest with the continuum (times T)
+        ``cont_t`` on all the pixels."""
+        m = self.mask
+        return (float(np.sum(y[m]) / np.sum(cont_t[m])) - self.target) / self.sigma
+
+
 
 def _dv(lam1, lam2):
     return C_KMS * np.log(np.asarray(lam1, dtype=float) / np.asarray(lam2, dtype=float))
@@ -413,6 +547,34 @@ class WindowModel:
         self.tell = (np.clip(sp.telluric[rows], 0.0, 1.0) if sp.telluric is not None
                      else np.ones(len(rows)))
         self.n_c = len(free_cols)
+        # The prior on the mean transmission of the forest (PR 7e.2-bis): the
+        # pixels of the window in it free, the others fixed at the current
+        # continuum
+        self.prior = None
+        pr = sp.prior
+        if (pr is not None and kind != "red" and "windows" in pr.prior.where
+                and self.n_c and np.any(pr.mask[rows])):
+            inw = pr.mask[rows]
+            outside = pr.mask & pr.done
+            outside[rows] = False
+            cont_all = sp.spline() * (np.clip(sp.telluric, 1e-3, 1.0) if sp.telluric is not None
+                                      else 1.0)
+            other = (float(np.sum(sp.y[outside])), float(np.sum(cont_all[outside])))
+            n_tot = int(outside.sum() + inw.sum())
+            target = (float(np.sum(pr.f_pix[outside])) + float(np.sum(pr.f_pix[rows][inw]))) / n_tot
+            self.prior = (np.flatnonzero(inw), other, target, pr.sigma_of(n_tot))
+
+    def prior_term(self, c: np.ndarray):
+        """The residual of the prior on the forest and its derivatives by
+        the free coefficients, or None."""
+        if self.prior is None:
+            return None
+        idx, (y_other, c_other), target, sigma = self.prior
+        c_sum = c_other + float(np.sum(self.continuum(c)[idx]))
+        ratio = (y_other + float(np.sum(self.y[idx]))) / c_sum
+        r = (ratio - target) / sigma
+        d = -(ratio / c_sum) * (self.tell[idx] @ self.basis[idx]) / sigma
+        return r, d
 
     @property
     def n(self) -> int:
@@ -456,7 +618,13 @@ class WindowModel:
     def residuals_and_jac(self, p: np.ndarray, n_lines: int):
         model, jm = self.evaluate(p, n_lines)
         assert jm is not None
-        return (self.y - model) / self.dy, -jm / self.dy[:, None]
+        res, jac = (self.y - model) / self.dy, -jm / self.dy[:, None]
+        term = self.prior_term(p[3 * n_lines:])
+        if term is not None:
+            row = np.zeros((1, jac.shape[1]))
+            row[0, 3 * n_lines:] = term[1]
+            res, jac = np.append(res, term[0]), np.vstack([jac, row])
+        return res, jac
 
     def line_r(self, p: np.ndarray, n_lines: int) -> np.ndarray:
         """R_a of the SpIC of each line (as 7e.0-bis): sum over the pixels
@@ -586,6 +754,7 @@ class _State:
     spline: GlobalSpline
     z_em: float
     scale: float = 1.0
+    prior: Optional[_PriorState] = None
     lines: List[List[float]] = dataclasses.field(default_factory=list)
     origin: List[int] = dataclasses.field(default_factory=list)
     errors: List[List[float]] = dataclasses.field(default_factory=list)
@@ -607,6 +776,9 @@ class FirstPassResult:
     error_scale: dict
     windows: List[dict]
     seconds: float
+    #: The prior on the forest when on: its target (the mean of F(z)), sigma,
+    #: the pixels, the ratio sum y / sum C T at the end and the residual
+    forest_prior: Optional[dict] = None
 
     @property
     def lam_nm(self) -> np.ndarray:
@@ -668,7 +840,11 @@ class _Path:
         self.costs, self.errors = self._costs()
         core = np.array([self._in_core(ln[0]) for ln in self.lines], dtype=bool)
         self.core = core
-        self.value = self.chi2 + float(np.sum(self.costs))
+        term = self.m.prior_term(self.c)
+        #: The square of the residual of the prior on the forest, in the
+        #: criterion of the path (0 without it)
+        self.prior2 = 0.0 if term is None else term[0] ** 2
+        self.value = self.chi2 + float(np.sum(self.costs)) + self.prior2
 
     def _covariance(self) -> np.ndarray:
         """The posterior covariance of the free parameters, the positions
@@ -959,6 +1135,8 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     st.origin = [st.origin[i] for i in keep] + best["origin"]
     st.errors = [st.errors[i] for i in keep] + best["errors"]
     sp.c[free_cols] = best["c"]
+    if st.prior is not None:
+        st.prior.done[rows] = True
     k = 3 * best["n_lines"] + model.n_c
     return dict(kind=kind, v_lo=float(v_lo), v_hi=float(v_hi), core=core,
                 lam_lo=float(st.x[rows[0]]), lam_hi=float(st.x[rows[-1]]),
@@ -995,14 +1173,17 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       telluric: Optional[np.ndarray] = None,
                       density: Optional[LineDensity] = None,
                       error_scale: Optional[float] = None,
-                      polish: bool = True, settle: bool = True) -> FirstPassResult:
+                      polish: bool = True, settle: bool = True,
+                      forest_prior: Optional[ForestPrior] = None) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
     (None: s_1 decides, section 4.2). ``polish`` refits the whole spline
     with the lines fixed after the red side and after the forest
     (:func:`_polish`); ``settle`` fits each window again, without moves,
-    after its zone. Returns a :class:`FirstPassResult`."""
+    after its zone. ``forest_prior`` (a :class:`ForestPrior`, None: off, the
+    default) adds the prior on the mean transmission of the forest (section
+    4.3, item 2; PR 7e.2-bis). Returns a :class:`FirstPassResult`."""
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1014,6 +1195,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                 resol=resol_arr, telluric=None if telluric is None else np.asarray(telluric, float),
                 v=_dv(x, x[0]), spline=GlobalSpline(x, z_em), z_em=float(z_em))
     st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
+    if forest_prior is not None:
+        st.prior = _PriorState.build(forest_prior, x, z_em, good)
     if density is None and rule == "density":
         density = LineDensity(z_em)
     zone = zone_of(x, z_em)
@@ -1097,7 +1280,11 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         origin=np.asarray(st.origin, dtype=int)[order],
         error_scale=dict(s0=s0["s0"], s0_by_lag=s0["by_lag"], n0=s0["n"], s1=s1, n1=n1,
                          used=used, red_rerun=rerun),
-        windows=records, seconds=time.process_time() - t0)
+        windows=records, seconds=time.process_time() - t0,
+        forest_prior=None if st.prior is None else dict(
+            target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
+            mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
+            residual=st.prior.residual(st.y, _cont_t(st))))
 
 
 def _tiling(v: np.ndarray, z_em: float, x0: float):
@@ -1155,7 +1342,52 @@ def _polish(st: _State) -> np.ndarray:
         sp.c = np.linalg.solve(a, rhs)
     except np.linalg.LinAlgError:
         return model
+    if st.prior is not None and "polish" in st.prior.prior.where:
+        _prior_solve(st, a, rhs)
     return np.where(np.isfinite(f), sp() * f, np.nan)
+
+
+def _cont_t(st: _State) -> np.ndarray:
+    """The continuum times the telluric transmission on all the pixels."""
+    cont = st.spline()
+    if st.telluric is not None:
+        cont = cont * np.clip(st.telluric, 1e-3, 1.0)
+    return cont
+
+
+def _prior_solve(st: _State, a: np.ndarray, rhs: np.ndarray, iterations: int = 5) -> None:
+    """The whole spline refitted with the prior on the forest added to the
+    quadratic problem ``a c = rhs`` (the starting continuum, or the polish):
+    Gauss-Newton, the residual of the prior linearised at each iteration."""
+    pr = st.prior
+    assert pr is not None
+    sp = st.spline
+    m = pr.mask & pr.done
+    if m.sum() < MIN_PIXELS:
+        return
+    target = float(np.mean(pr.f_pix[m]))
+    sigma = pr.sigma_of(int(m.sum()))
+    tell = np.clip(st.telluric, 1e-3, 1.0)[m] if st.telluric is not None else 1.0
+    bm = sp.basis[m]
+    y_sum = float(np.sum(st.y[m]))
+    tb = np.asarray(bm.T @ (np.ones(int(m.sum())) * tell)).ravel()
+    for _ in range(iterations):
+        c_sum = float(tb @ sp.c)
+        if c_sum <= 0:
+            return
+        ratio = y_sum / c_sum
+        g = (ratio - target) / sigma
+        j = -(ratio / c_sum) * tb / sigma
+        try:
+            c_new = np.linalg.solve(a + np.outer(j, j), rhs + j * (j @ sp.c - g))
+        except np.linalg.LinAlgError:
+            return
+        if float(tb @ c_new) <= 0:
+            return
+        done = np.max(np.abs(c_new - sp.c)) < 1e-6 * max(float(np.max(np.abs(sp.c))), 1e-30)
+        sp.c = c_new
+        if done:
+            return
 
 
 def _model_flux(st: _State) -> np.ndarray:
@@ -1213,5 +1445,6 @@ def first_pass(spec, rule: str = "fallback", **kwargs) -> FirstPassResult:
         telluric=None if tell is None else np.asarray(tell.values, dtype=float), **kwargs)
 
 
-__all__ = ["FirstPassResult", "GlobalSpline", "LineDensity", "RULES", "error_scale_s0",
-           "first_pass", "first_pass_arrays", "literature_density", "zone_of"]
+__all__ = ["FirstPassResult", "ForestPrior", "GlobalSpline", "MEAN_TRANSMISSION", "LineDensity", "RULES", "error_scale_s0",
+           "first_pass", "first_pass_arrays", "literature_density", "mean_transmission_becker13",
+           "mean_transmission_fg08", "zone_of"]

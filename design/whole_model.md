@@ -953,7 +953,9 @@ its *shape* over many windows, not its level in one. Proposed, in order:
    (the mocks have a power law with Gaussians: 7a.1-bis) to be measured.
 The prior is an option of the model with its sources, off by default
 until a measure shows it helps where the data do not hold the continuum
-(R 8900, low S/N).
+(R 8900, low S/N). Item 2 measured in PR 7e.2-bis (section 10): not enough (its
+sigma is the size of the bias, it acts on the level and the error is in
+the shape, and the literature F(z) is 2-15 per cent off the mocks, F192).
 
 *The starting continuum* (7b.2, reduced): only to seed step 1. The spline
 fitted to the flux with an asymmetric clipping (below 2 sigma, above 3
@@ -1963,3 +1965,239 @@ approximate. The real spectra are the measure that decides point 2.
 - *Decision 8*: unchanged. The comparison of hypotheses stays SpIC_H with
   the evidence of 7c.4d-quater on the near-ties (decision 1 of 30 November
   2026).
+
+## 10. The prior on the continuum of the forest (PR 7e.2-bis, 10 December 2026)
+
+Asked by 9.4-9.5: the forest continuum of step 1 is -4 to -9 per cent at
+R 8900 and -6 to -10 at z_em 4.5 under every rule, within about 1 per cent
+at R 45000. Decision 2 of 7.1: first the mean transmission over the whole
+forest (4.3, item 2), then, only if it is not enough, the extrapolation
+from the red side or a PCA (item 3). The answer of the measure: *the mean
+transmission is not enough*, for two reasons independent of each other
+(10.3, 10.4); the option stays in the prototype, off.
+
+### 10.1 What is in it
+
+`first_pass(..., forest_prior=ForestPrior(...))` (None, the default: off,
+and no number of `first_pass` changes). One residual
+
+    (sum y / sum C T over the pixels of the forest - mean of F(z)) / sigma
+
+on the pixels between the Ly-b emission plus 3000 km/s and the Ly-a
+emission less 3000 km/s (the proximity zone and the blue end left out),
+with:
+
+- *F(z)* from the literature, in `fitting/` (which does not import from
+  `mocks/`): Becker, Hewett, Worseck & Prochaska (2013, MNRAS 430, 2067),
+  eq. 5 p. 10, tau_eff = 0.751 ((1 + z) / 4.5)^2.90 - 0.132, metals
+  included (the default, `"becker13"`), or Faucher-Giguere et al. (2008),
+  tau_eff = 0.0018 (1 + z)^3.92 (`"fg08"`; the page of the fit in the body
+  to verify: arXiv was not reachable from this session). The realistic
+  mocks are checked against Becker et al. (`mocks/igm.py`): a measure with
+  it was expected to be optimistic. It turned out not to be (10.3).
+- *sigma* (absolute) sqrt(sigma_lit^2 + sigma_stretch^2 / n): sigma_lit
+  0.02 (the uncertainty of F(z): Becker and FG08 differ by 0.045 at z 4,
+  F187), sigma_stretch 0.05 the scatter of the mean over a stretch of 4000
+  km/s (0.048 measured on windows of 5800 km/s at z 4 of the mocks, F187:
+  a placeholder from the mocks), n the stretches included. Over a whole
+  forest (45000 km/s between the edges at any z_em: 11 stretches) sigma
+  is 0.025, 4 per cent of F at z_em 3.5 and 7 at 4.5.
+- *Where it acts*: in the fits of the windows of the forest (the residual
+  appended to those of the pixels, its derivatives by the free coefficients
+  of the spline), and in the polish of the whole spline with the lines
+  fixed (Gauss-Newton). The sum is over the pixels of the forest already
+  fitted and those of the window, sigma from the length included: with all
+  the pixels of the forest counted, the starting continuum of the windows
+  not yet done entered the mean, and it sits at the level of the mean flux
+  (10.2), so the first windows compensated for the whole forest (+40 to
+  +120 per cent on the windows of 7e.0 with sigma / 4, in the first run).
+- *The ratio of the sums*, not the mean of y / C pixel by pixel: the latter
+  was tried first and is driven by the pixels where the spline is low and
+  poorly held (a gap, a trough): on `base_z4.5` it took the forest from
+  -6.1 to -10.3 per cent and its scatter from 4.8 to 16, with the mean of
+  y / C above its target.
+
+### 10.2 Two facts found on the way
+
+- *The starting continuum of the forest is at the level of the mean flux.*
+  The asymmetric clipping of 4.3 (below 2 sigma and above 3 sigma rejected,
+  from a first fit to all the pixels) converges on the mean flux of a
+  dense forest, not on its envelope: -66 to -83 per cent on the windows
+  of 7e.0. It does not matter for the result: the same windows started
+  from the true continuum (an oracle) end where they end from the clipped
+  one at R 8900 (+8.07 / -8.49 / -9.09 per cent against +8.07 / -8.72 /
+  -9.09); at R 45000 and S/N 30 the two paths part by up to 6.5 per cent
+  on one window (-3.2 against +3.3), on the others by 0.3 and 2.5, the
+  oracle not better. *The bias of the forest at R 8900 is not a matter of
+  the path*: the fits of the windows prefer that continuum, and a prior
+  must act in them.
+- *The mocks are 2 to 15 per cent below Becker et al. in the forest* (F192).
+  The realistic mocks calibrate the forest alone (the H I below log N 17.2)
+  to Becker et al. 2013 (`test_inoue_forest_mean_transmission`, z 3-4.5),
+  and add the metals and the strong H I on it. Over the pixels of the
+  prior of the development set, the truth map gives (true mean
+  transmission / Becker): 0.777 / 0.858 at z_em 2.5, 0.59 / 0.633 at 3.5,
+  0.344 / 0.399 at 4.5, 0.54 / 0.633 for `r8900` and `crowded_r8900`
+  (another draw), 0.618 / 0.633 for `control` (no metals, no strong H I).
+  The metals take 3-6 per cent of the flux of the forest (the category
+  `metal` of the map, 0.94-0.97), the strong H I up to 10 (0.90-0.99), and
+  at z 2.2 the forest alone is already 5 per cent below (0.814 / 0.858;
+  the test checks z >= 3). Becker et al. include the metals in tau_eff,
+  so the mocks count them twice, if their metals of the forest are
+  realistic; whether the LLS are in the measure of Becker et al. is to be
+  read in the article. A prior centred on Becker et al. pulls the
+  continuum of these mocks down, where the bias of step 1 already is.
+
+### 10.3 The development set
+
+The 16 mocks, the fallback with and without the prior, the prior centred
+on Becker et al. (`fallback_prior`) and on the true mean transmission of
+each mock over the pixels of the prior (`fallback_prior_true`, an oracle:
+the best F(z) any literature could give, the measure of the strength of the
+form apart from F(z)); on four mocks also the oracle with sigma / 4
+(`fallback_prior_true_x4`). The forest continuum, median bias (half the
+16-84 interval):
+
+| mock | fallback | prior (Becker) | prior (true T) | true T, sigma / 4 | true T | Becker |
+|---|---|---|---|---|---|---|
+| base_z2.5 | +0.2 (1.6) | +0.0 (1.8) | +0.4 (1.4) | - | 0.778 | 0.858 |
+| base_z3.5_snr100 | +0.0 (2.0) | +0.5 (1.8) | +0.4 (1.7) | - | 0.589 | 0.634 |
+| base_z4.5 | -6.1 (4.8) | -8.9 (6.2) | -7.5 (6.7) | - | 0.343 | 0.398 |
+| r8900 | -4.5 (5.4) | -4.4 (5.7) | -4.8 (5.4) | -4.4 (7.8) | 0.539 | 0.636 |
+| snr10 | -3.3 (2.9) | -3.1 (2.8) | -2.9 (3.0) | - | 0.588 | 0.632 |
+| dla | -1.4 (7.7) | -1.6 (6.8) | -1.7 (7.1) | - | 0.556 | 0.635 |
+| subdla_lls | -10.4 (6.1) | -8.2 (6.3) | -10.8 (6.2) | - | 0.329 | 0.398 |
+| crowded_r45000 | -0.7 (3.5) | -0.6 (3.6) | -0.7 (3.3) | - | 0.583 | 0.635 |
+| crowded_r8900 | -6.0 (5.5) | -4.8 (5.5) | -5.3 (5.2) | -3.1 (5.6) | 0.533 | 0.636 |
+| forest_metals | -0.5 (4.2) | -0.8 (1.9) | -0.8 (3.1) | - | 0.589 | 0.635 |
+| telluric | -6.7 (6.4) | -4.1 (5.7) | -5.4 (6.5) | - | 0.342 | 0.398 |
+| telluric_column | -6.5 (6.5) | -4.9 (6.0) | -4.7 (6.1) | - | 0.342 | 0.398 |
+| proximity | -1.3 (1.8) | -1.0 (1.3) | -1.4 (1.5) | - | 0.595 | 0.635 |
+| bal | -1.4 (9.3) | -1.1 (9.7) | -1.2 (10.4) | - | 0.556 | 0.635 |
+| emission | +0.3 (3.3) | +0.2 (3.4) | +0.7 (3.6) | - | 0.778 | 0.858 |
+| control | +0.2 (4.2) | -0.2 (3.3) | -0.2 (3.2) | - | 0.621 | 0.635 |
+
+(true T: the true mean transmission over the pixels of the prior, every
+category of the truth map; Becker: the target of the prior with Becker et
+al., its sigma 0.025 at every z_em; the fallback rows
+are those of 7e.2, the code without the prior being unchanged and the runs
+deterministic: six runs repeated gave the same numbers to the last digit.)
+
+Against the fallback on the same mocks (medians over the mocks):
+
+| variant | mocks | forest bias % | |bias| % | scatter % | Ly-a >= 13 | red: spurious |
+|---|---|---|---|---|---|---|
+| fallback | 16 | -1.36 | 1.36 | 4.50 | 0.885 | 392/4802 |
+| prior (Becker) | 16 | -1.38 | 1.38 | 4.58 | 0.885 | 392/4798 |
+| prior (true T) | 16 | -1.52 | 1.52 | 4.41 | 0.885 | 390/4800 |
+| fallback | 2 (R 8900) | -5.22 | 5.22 | 5.44 | 0.742 | 10/260 |
+| true T, sigma / 4 | 2 (R 8900) | -3.72 | 3.72 | 6.73 | 0.749 | 11/261 |
+
+What the table says:
+- *Nothing changes on the whole.* The median of the forest is -1.36 per
+  cent without the prior, -1.38 with Becker et al., -1.52 with the true
+  mean transmission of each mock as its target; the scatter 4.5 in all
+  three; the lines of the forest and of the red side the same.
+- *Per mock the continuum moves by 1-3 per cent either way, and not
+  towards its target.* The prior on Becker et al. wants the continuum
+  lower than the truth on every mock (the target is 0.014-0.10 above the
+  true transmission, 10.2), and the oracle wants it higher where the bias
+  is negative; yet both move `crowded_r8900` up by 0.7-1.2, both move
+  `base_z4.5` down (-8.9 and -7.5 from -6.1), and Becker et al. moves
+  `telluric` up by 2.6 where the oracle moves it by 1.3. Changes of this
+  size and sign, the same for two targets 0.05-0.10 apart, are changes of the
+  path of the windows (a line more or less in a window, a different
+  minimum), not the pull of the prior.
+- *At its width the prior is too weak against a bias of 4-6 per cent, as
+  feared.* Over a whole forest sigma is 0.025, 4 per cent of F; a bias of 5
+  per cent of the continuum is then 1.2 sigma, a chi2 of 1.5 shared among
+  the 12-13 windows of the forest. Each window feels about 1/12 of the
+  derivative, an effective sigma of some 50 per cent on its own
+  continuum: the data of the window win. The final mean (the ratio of the
+  sums) sits where the fallback leaves it (`r8900` 0.565 with Becker,
+  0.566 with the oracle, true 0.539; `base_z4.5` 0.383 and 0.375, true
+  0.343).
+- *Narrowed to sigma / 4 (0.006) on the true transmission*, the mean comes
+  closer (`r8900` 0.553) and the median bias of the two mocks at R 8900
+  goes from -5.2 to -3.7, its scatter from 5.4 to 6.7: the level moves a
+  little, the shape gets worse. The error of the forest at R 8900 is in
+  the shape of the continuum from window to window (half its 16-84
+  interval is 5.4 per cent against a median of -4.5), which one number,
+  the mean over the forest, cannot fix even when it is exact.
+- *A probe of the shape* (by hand, not in the measure: `KNOTS_KMS` of the
+  forest and of the Ly-b region at 8000 km/s instead of 4000, the fallback
+  without the prior, the two mocks at R 8900): the median bias goes to
+  zero (-4.5 to +0.9, -6.0 to 0.0), but the scatter doubles (5.4 to 11.7,
+  5.5 to 8.2) and the Ly-b region goes to +25 per cent. A stiffer spline
+  trades the bias for the scatter; it says that the level is held on the
+  scale of 8000 km/s and the shape is what the windows get wrong.
+
+### 10.4 The windows of 7e.0
+
+The nine forest windows (and the six at S/N 100 with the errors scaled),
+each a spectrum of its own: there the prior is one stretch of the forest,
+sigma 0.046 (0.011 with sigma / 4); the robustness mocks of 7e.0 at z 4.07
+are at 0.398, Becker et al. at 0.396 (F187), the windows themselves 0.35-
+0.47 (the scatter between stretches). The continuum (median bias, per cent):
+
+| R | S/N | seed | true T | fallback | prior (Becker) | sigma / 4 | FG08 |
+|---|---|---|---|---|---|---|---|
+| 8900 | 30 | 0 | 0.371 | +8.07 | -3.32 | -4.04 | +8.26 |
+| 8900 | 30 | 1 | 0.390 | -8.72 | -8.77 | -7.49 | -8.67 |
+| 8900 | 30 | 2 | 0.467 | -9.09 | -8.89 | -0.29 | -8.87 |
+| 45000 | 30 | 0 | 0.461 | -1.67 | -2.41 | -2.01 | -1.49 |
+| 45000 | 30 | 1 | 0.447 | +0.15 | +0.82 | -0.61 | +6.09 |
+| 45000 | 30 | 2 | 0.359 | +3.28 | -5.52 | -5.12 | -4.62 |
+| 45000 | 100 | 0 | 0.345 | +1.32 | +0.29 | +0.23 | +1.85 |
+| 45000 | 100 | 1 | 0.382 | +2.61 | +2.97 | +3.77 | +3.37 |
+| 45000 | 100 | 2 | 0.415 | -0.67 | -0.27 | +0.21 | -0.73 |
+
+(true T: the mean of y over the true continuum on the window.) With the
+errors scaled by 0.8 and 1.25 at S/N 100 the prior moves the continuum by
+-1.0 to +1.5 per cent from the run without it (`--report`). At R 8900 the prior of
+one window moves one window of three (+8.1 to -3.3) and leaves the two at
+-9; at sigma / 4 two of three come within 4 per cent, but at R 45000 and
+S/N 30 the window whose own transmission is 0.037 below F(z) is pulled
+from +3.3 to -5.5 per cent, as the prior of one window did in 7e.0-bis
+(+15.9, F187): the level of one stretch is not known to better than its
+scatter, 12 per cent.
+
+### 10.5 Reading
+
+1. *The mean transmission over the whole forest is not enough* (decision
+   2, first step), and the measure says why: its sigma, set by the
+   literature and the scatter between stretches, is 4 per cent of F, the
+   same size as the bias; one residual spread over 13 windows does not
+   move any of them; and the bias at R 8900 is in the shape of the
+   continuum, which a mean does not see (with the exact mean and sigma / 4
+   the median moves by 1.5 per cent and the scatter grows). R 8900 and
+   z_em 4.5 do not improve; R 45000 does not worsen on the development set
+   (the mocks at z_em 2.5-3.5 within 0.5 per cent of the fallback, either
+   way), on one window of 7e.0 at S/N 30 it does (+3.3 to -5.5, the window
+   0.037 below F(z)).
+2. *The F(z) of the literature is off the mocks by more than the sigma of
+   the prior* (F192): the realistic mocks are 2-15 per cent below Becker et
+   al. once their metals and strong H I are in, so a measure with the F(z)
+   of the mocks was not optimistic but pessimistic, and it would be so on
+   real spectra too unless the strong H I (the DLAs and LLS found first,
+   7e.4) and the metals are divided out before the mean is taken.
+3. *The option stays in the prototype, off* (`forest_prior=None`, the
+   default): no number of `first_pass` changes. It is cheap to keep, and
+   it is the place where a prior on the shape would act (the residual and
+   its derivatives in the fits of the windows, the polish).
+4. *Next, by decision 2: the extrapolation from the red side or a PCA*
+   (4.3, item 3), a prior on the shape: one residual per knot of the
+   forest, each with the error of the prediction, so that every window
+   feels its own. On the mocks a power law with Gaussian emission lines
+   (7a.1-bis) is what the red side predicts exactly: such a measure is
+   optimistic, and needs either continua that a power law does not
+   predict (a PCA library, Paris et al. 2011 or similar, as the mocks of
+   7a.1-bis allow) or the real spectra (7a.3, 7a.4). A cheaper step to try
+   first: the prior on the second differences of the coefficients of the
+   forest (a stiffness tuned between 4000 and 8000 km/s, the probe above),
+   which needs nothing from outside. Both are for Guido to choose.
+5. *Found on the way*: the starting continuum of the forest is at the
+   level of the mean flux (10.2), harmless to the result; the mean of y /
+   C pixel by pixel is a poor statistic for a prior (10.1); the resume of
+   `first_pass_step1.py` never skipped a point of the development set (its
+   key held fields that only the records have): fixed.
