@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+## [2.9.3] - 2026-12-10
+
+A release on 2.9.2 from the 2.8.x line (`release/2.8.x`) with #874 cherry-picked from master (no phase 7).
+
+**Numerical results.** Unchanged: the new code runs only when `λ` is the target of *Apply Expression*.
+
+### Added
+- **Apply Expression transforms the axis** (#874, reported by Guido). With `λ` as the target, *Edit > Apply Expression...* (`edit.apply_expression`) changes the values of the axis in its own unit (e.g. `λ * (1 + v / 299792.458)`, a correction from air to vacuum): the same expression gives `λmin` and `λmax`, with `λ` standing for each, and the new axis must be finite, increasing and within the edges of its pixels. Before, the axis was refused with a message that pointed to `x_convert`, which has no entry in the menus (F127). `λmin` and `λmax` alone stay refused, and so is the axis for *Mask by Expression* and *Smooth Column*. The tutorial says how to run `x_convert` and `y_convert` (scripts, the Script Console): it named menu entries that do not exist. No number changes unless `λ` is the target.
+
+### Fixed
+- **The buttons of the columns in the expression dialogs** (#874). In *Apply Expression*, *Mask by Expression* and *Split* a button of a column always wrote in the field of the expression, also with the target column selected; now a column replaces the target when that field has the focus, and the expression is built at its cursor (it was always appended at the end).
+
 ## [2.9.2] - 2026-12-03
 
 A bug-fix release on 2.9.1, made from the 2.8.x line (`release/2.8.x`) with the fixes of master cherry-picked (no phase 7). On this line the failure of the identification on V1 sessions did not occur (the identification is stored in the metadata only from phase 7); the fix is here as a defence and so that the metadata are a `dict` in every release.

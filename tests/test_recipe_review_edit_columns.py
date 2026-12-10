@@ -141,13 +141,20 @@ def test_apply_expression_refuses_a_name_no_expression_can_use(session, name):
 
 @pytest.mark.parametrize("target", ["λ", "λmin", "λmax", "x", "lam"])
 @pytest.mark.parametrize("recipe,kw", [
-    ("apply_expression", {"expression": "λ * 0 + 1"}),
     ("mask_expression", {"expression": "λ > 400"}),
     ("smooth_column", {})])
 def test_the_axis_is_not_written(session, recipe, kw, target):
-    # Was: the axis replaced, masked (NaN) or smoothed (F127)
+    # Was: the axis masked (NaN) or smoothed (F127)
     with pytest.raises(InvalidParameter, match="is the axis"):
         getattr(session.edit, recipe)(target_col=target, **kw)
+
+
+@pytest.mark.parametrize("target", ["λmin", "λmax", "xmin", "lammax"])
+def test_apply_expression_does_not_write_the_edges_alone(session, target):
+    # Was (F127): λmin and λmax replaced without the axis; since #874 they
+    # follow λ
+    with pytest.raises(InvalidParameter, match="edge of the pixels"):
+        session.edit.apply_expression(target_col=target, expression="λ * 2")
 
 
 @pytest.mark.parametrize("recipe,kw", [
