@@ -136,6 +136,37 @@ two thresholds of a pair as a cheap pre-filter of the candidates, the
 injection of doublets into real spectra as a measure (the twins of 7a.3
 are the same idea).
 
+*PILOT* (Pistis, Fumagalli, Fossati et al. 2026, A&A, arXiv:2612.11632,
+read on 10 December 2026; code at github.com/Franstis/PILOT) is the
+closest published method to step 2 of block 7e (`design/whole_model.md`,
+5.5): the identification works on a list of lines rather than on pixels.
+Its chain: an autoencoder continuum (Pistis et al. 2025, below), a U-Net
+mask of the absorbed pixels (Mangola et al. 2026, A&A 715, A101: 90 per
+cent complete at S/N_line 3.9), one line per masked region (its
+1 - F weighted centroid and its EW), then a combinatorial match of the
+lines of a multiplet within a fixed tolerance of 150 km/s (tuned on the
+mocks by the balanced recall), with the EW ratio within 3 sigma of the
+optically thin and thick limits of the curve of growth; a score
+(1 - dz/z_tol) x (N_seen / N_expected); single lines at the z of the
+systems found; four hand-written corrections (CIV and SiIV recall each
+other; a "CIV" that is OI 1302 + SiII 1304 at the z of a CII or SiII
+system; a "MgII" that is SII at the z of a FeII system); a last check of
+the EW ratios. On WEAVE-like mocks (R 5000 and 20000, 15 ions) CIV,
+MgII, FeII and SiIV are 80 per cent complete (90 above S/N_line 7) with
+purity above 0.9, counted per line, the detection included; on DESI DR1
+2 x 10^5 CIV in 1.3 x 10^5 spectra in about 5 h on one core, whose f(W),
+corrected by injections into the real spectra, agrees with Cooksey et al.
+2013 and Hasan et al. 2020. What it confirms: the limit is the
+detection, not the classification (our F57). What it lacks for our
+spectra, by its own discussion: velocity structure (one centroid per
+region), a tolerance that scales with the resolution (it names the UVES
+spectra of SQUAD as the open case), a credibility (the score is not
+calibrated). What to reuse: the aliases between ions of the same
+separation as a doublet (F193); the confusion matrix per transition as a
+metric of the benchmark; the f(N) or f(W) corrected by injections as the
+physical check of the reference paper; the limits of the curve of growth
+as a cheap pre-filter where the fitted N and b are degenerate (R 8900).
+
 **Classifiers.** DLAs: Gaussian processes on the forest (Garnett et al.
 2017, MNRAS 472, 1850)(*), convolutional networks (Parks et al. 2018,
 MNRAS 476, 1151)(*); MgII and CIV: networks trained on the SDSS catalogues.
