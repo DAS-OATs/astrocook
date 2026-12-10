@@ -210,11 +210,11 @@ EDIT_RECIPES_SCHEMAS = {
         "brief": "Apply expression to columns.",
         "url": "tutorials/editing_data.html#arithmetic-on-columns",
         "menu": "Edit > Apply &Expression",
-        "details": "Evaluates an expression of the columns (NumExpr syntax; λ or lam, F, dF, cont, model, ...; e.g. 'F / cont') and writes it in a column, new or existing. The axis is not written: x_convert converts it.",
+        "details": "Evaluates an expression of the columns (NumExpr syntax; λ or lam, F, dF, cont, model, ...; e.g. 'F / cont') and writes it in a column, new or existing. With λ, it transforms the axis and its edges.",
         "params": [
             # Required (PR 8): with the defaults 'F' and 'F / dF' it
             # replaced the flux with its S/N
-            {"name": "target_col", "type": str, "default": "", "doc": "Column to write, e.g. 'snr': replaced if it exists, created otherwise; a name of letters, digits and _ (not the axis, λ, λmin, λmax).", "kind": "column"},
+            {"name": "target_col", "type": str, "default": "", "doc": "Column to write, e.g. 'snr': replaced if it exists, created otherwise; a name of letters, digits and _; λ transforms the axis (not λmin, λmax, which follow it).", "kind": "column"},
             {"name": "expression", "type": str, "default": "", "doc": "Expression of the columns, e.g. 'F / dF' or 'F / cont' (NumExpr: + - * / **, comparisons, sqrt, exp, log, log10, abs, sin, cos, where; sum, prod, min, max reduce a column to one number)."},
         ],
     },
@@ -400,10 +400,12 @@ class RecipeEdit:
             return name_str
         return internal_expression(name_str)
 
-    def _column_to_write(self, target_col: str, must_exist: bool) -> str:
+    def _column_to_write(self, target_col: str, must_exist: bool,
+                         axis: bool = False) -> str:
         """The name in the data of the column a recipe writes, checked
         (phase 6-quater, PR 8): a name usable in an expression, not the
-        axis (F127), and one of the spectrum if ``must_exist``.
+        axis (F127; with ``axis``, λ but not λmin and λmax, which follow
+        it: #874), and one of the spectrum if ``must_exist``.
         :class:`InvalidParameter` otherwise."""
         name = target_col.strip()
         internal = internal_column(name)
@@ -411,9 +413,14 @@ class RecipeEdit:
             # '' and 'a b' made columns that no expression could name
             raise InvalidParameter(f"target_col: {target_col!r} is not a name of a column "
                                    "(letters, digits and _, not starting with a digit)")
-        if is_axis_column(name):
+        if axis and is_axis_column(name) and internal != 'x':
+            raise InvalidParameter(f"target_col: {name} is an edge of the pixels, which "
+                                   "follows λ: write λ, and the expression transforms "
+                                   "λmin and λmax too")
+        if is_axis_column(name) and not axis:
             raise InvalidParameter(f"target_col: {name} is the axis, which this recipe "
-                                   "does not change (x_convert converts it)")
+                                   "does not change (apply_expression transforms it, "
+                                   "x_convert converts its unit)")
         colnames = spec_of(self._session).t.colnames
         if must_exist and internal not in colnames:
             raise InvalidParameter(f"target_col: there is no column {name}. The columns: "
@@ -784,7 +791,7 @@ class RecipeEdit:
             A new :class:`~astrocook.session.session.Session` with the computed column.
         """
         # The names of the GUI (or of the data) to those of the data
-        target_col = self._column_to_write(target_col, must_exist=False)
+        target_col = self._column_to_write(target_col, must_exist=False, axis=True)
         expression = self._translate_ui_names(expression.strip())
         if not expression:
             raise RecipeFailed("The expression is empty.")

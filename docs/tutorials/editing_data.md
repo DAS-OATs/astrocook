@@ -49,7 +49,9 @@ You can modify existing columns or create new ones.
 3.  **Expression:** Enter your formula (e.g., `F * 1e17`).
 4.  Click **Run**.
 
-The expressions are evaluated by [NumExpr](https://numexpr.readthedocs.io): the arithmetic operators, the comparisons, and its functions (`sqrt`, `exp`, `log`, `log10`, `abs`, `sin`, `cos`, `where`, and `sum`, `prod`, `min`, `max`, which reduce the whole column to one number). The axis (`λ`, `λmin`, `λmax`) cannot be the target: use **Convert X axis** to change its unit. A new column has no unit, whatever the expression.
+The expressions are evaluated by [NumExpr](https://numexpr.readthedocs.io): the arithmetic operators, the comparisons, and its functions (`sqrt`, `exp`, `log`, `log10`, `abs`, `sin`, `cos`, `where`, and `sum`, `prod`, `min`, `max`, which reduce the whole column to one number). A new column has no unit, whatever the expression.
+
+**The axis.** With `λ` as the target, the expression transforms the axis in its own unit, e.g. `λ * (1 + 30 / 299792.458)` to shift it by 30 km/s, or a correction from air to vacuum wavelengths. The same expression gives the edges of the pixels: it is evaluated again with `λ` standing for `λmin` and for `λmax` (the other columns as they are), so the pixels and their edges move together. The new axis must be finite and increasing, and each value must stay within the edges of its pixel; otherwise the recipe fails and the spectrum is left as it was. `λmin` and `λmax` cannot be the target on their own. The unit of the axis does not change: `λ * 10` gives the numbers of Ångström with the unit still nm, so a change of unit is **Convert X axis** (`x_convert`). The flux and the other columns are not resampled: each pixel keeps its values at its new position.
 
 :::{tip}
 The recipe dialog features **toolbars** above the input fields. Click buttons like `F`, `λ`, `log10`, or `sqrt` to instantly insert them into your expression syntax error-free.
