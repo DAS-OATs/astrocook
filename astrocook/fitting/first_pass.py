@@ -472,6 +472,27 @@ class GlobalSpline:
         #: The peak of each basis function (km/s)
         self.peak = np.array([float(np.mean(self.t[j + 1:j + 4])) for j in range(self.n)])
         self.c = np.zeros(self.n)
+        #: The coefficients j (1 <= j <= n - 2) whose second difference the
+        #: stiffness of the forest penalises: those with their peak in the
+        #: forest or in the Ly-b region (PR 7e.2-ter, section 11)
+        lam_peak = self.x[0] * np.exp(self.peak / C_KMS)
+        self.stiff_rows = np.array(
+            [j for j in range(1, self.n - 1) if zone_of(lam_peak[j], z_em) != "red"], dtype=int)
+
+    def stiffness_terms(self, c: np.ndarray, s: float, rows: Optional[np.ndarray] = None):
+        """The residuals of the stiffness (c[j-1] - 2 c[j] + c[j+1]) / (s
+        c[j]) for the coefficients ``rows`` (default: all those of the
+        forest and of the Ly-b region), and their derivatives by the
+        coefficients, a sparse matrix (n_rows, n)."""
+        j = self.stiff_rows if rows is None else rows
+        cj = np.where(np.abs(c[j]) > 1e-30, c[j], 1e-30)
+        d = c[j - 1] - 2.0 * c[j] + c[j + 1]
+        r = d / (s * cj)
+        k = np.arange(len(j))
+        vals = np.concatenate([1.0 / (s * cj), -2.0 / (s * cj) - d / (s * cj ** 2), 1.0 / (s * cj)])
+        jac = sparse.csr_matrix((vals, (np.tile(k, 3), np.concatenate([j - 1, j, j + 1]))),
+                                shape=(len(j), self.n))
+        return r, jac
 
     def __call__(self, rows=None) -> np.ndarray:
         b = self.basis if rows is None else self.basis[rows]
@@ -520,6 +541,7 @@ class WindowModel:
         self.kind = kind
         self.rows = rows
         self.core = core
+        self._spline = sp.spline
         self.x = sp.x[rows]
         self.y = sp.y[rows]
         self.dy = sp.dy[rows] * sp.scale
@@ -563,6 +585,30 @@ class WindowModel:
             n_tot = int(outside.sum() + inw.sum())
             target = (float(np.sum(pr.f_pix[outside])) + float(np.sum(pr.f_pix[rows][inw]))) / n_tot
             self.prior = (np.flatnonzero(inw), other, target, pr.sigma_of(n_tot))
+        # The stiffness of the continuum of the forest (PR 7e.2-ter): the
+        # rows of the second differences that touch a free coefficient, the
+        # others constant (the frozen coefficients at their value)
+        self.stiff = None
+        if sp.stiffness is not None and kind != "red" and self.n_c:
+            sps = sp.spline
+            touched = np.zeros(sps.n, bool)
+            for d in (-1, 0, 1):
+                touched[np.clip(free_cols + d, 0, sps.n - 1)] = True
+            jr = sps.stiff_rows[touched[sps.stiff_rows]]
+            if len(jr):
+                self.stiff = (jr, sps.c.copy(), float(sp.stiffness))
+
+    def stiff_term(self, c: np.ndarray):
+        """The residuals of the stiffness and their derivatives by the free
+        coefficients (rows, n_c), or None."""
+        if self.stiff is None:
+            return None
+        jr, c_all, s = self.stiff
+        c_all = c_all.copy()
+        c_all[self.free_cols] = c
+        sps_rows = jr
+        r, jac = self._spline.stiffness_terms(c_all, s, sps_rows)
+        return r, jac[:, self.free_cols].toarray()
 
     def prior_term(self, c: np.ndarray):
         """The residual of the prior on the forest and its derivatives by
@@ -624,6 +670,11 @@ class WindowModel:
             row = np.zeros((1, jac.shape[1]))
             row[0, 3 * n_lines:] = term[1]
             res, jac = np.append(res, term[0]), np.vstack([jac, row])
+        st = self.stiff_term(p[3 * n_lines:])
+        if st is not None:
+            block = np.zeros((len(st[0]), jac.shape[1]))
+            block[:, 3 * n_lines:] = st[1]
+            res, jac = np.append(res, st[0]), np.vstack([jac, block])
         return res, jac
 
     def line_r(self, p: np.ndarray, n_lines: int) -> np.ndarray:
@@ -755,6 +806,7 @@ class _State:
     z_em: float
     scale: float = 1.0
     prior: Optional[_PriorState] = None
+    stiffness: Optional[float] = None
     lines: List[List[float]] = dataclasses.field(default_factory=list)
     origin: List[int] = dataclasses.field(default_factory=list)
     errors: List[List[float]] = dataclasses.field(default_factory=list)
@@ -779,6 +831,8 @@ class FirstPassResult:
     #: The prior on the forest when on: its target (the mean of F(z)), sigma,
     #: the pixels, the ratio sum y / sum C T at the end and the residual
     forest_prior: Optional[dict] = None
+    #: The stiffness s of the continuum of the forest when on (None: off)
+    forest_stiffness: Optional[float] = None
 
     @property
     def lam_nm(self) -> np.ndarray:
@@ -844,6 +898,10 @@ class _Path:
         #: The square of the residual of the prior on the forest, in the
         #: criterion of the path (0 without it)
         self.prior2 = 0.0 if term is None else term[0] ** 2
+        # The stiffness enters the criterion of the path the same way
+        stiff = self.m.stiff_term(self.c)
+        if stiff is not None:
+            self.prior2 += float(np.sum(stiff[0] ** 2))
         self.value = self.chi2 + float(np.sum(self.costs)) + self.prior2
 
     def _covariance(self) -> np.ndarray:
@@ -1174,7 +1232,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       density: Optional[LineDensity] = None,
                       error_scale: Optional[float] = None,
                       polish: bool = True, settle: bool = True,
-                      forest_prior: Optional[ForestPrior] = None) -> FirstPassResult:
+                      forest_prior: Optional[ForestPrior] = None,
+                      forest_stiffness: Optional[float] = None) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
@@ -1183,7 +1242,12 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     (:func:`_polish`); ``settle`` fits each window again, without moves,
     after its zone. ``forest_prior`` (a :class:`ForestPrior`, None: off, the
     default) adds the prior on the mean transmission of the forest (section
-    4.3, item 2; PR 7e.2-bis). Returns a :class:`FirstPassResult`."""
+    4.3, item 2; PR 7e.2-bis). ``forest_stiffness`` (None: off, the default)
+    is the fractional curvature s allowed per knot to the continuum of the
+    forest and of the Ly-b region: a penalty on the second differences of
+    the coefficients of the spline with their peak there, (c[j-1] - 2 c[j] +
+    c[j+1]) / (s c[j]), in the fits of the windows and in the polish (PR
+    7e.2-ter, section 11). Returns a :class:`FirstPassResult`."""
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1197,6 +1261,10 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
     if forest_prior is not None:
         st.prior = _PriorState.build(forest_prior, x, z_em, good)
+    if forest_stiffness is not None:
+        if not forest_stiffness > 0:
+            raise ValueError("first_pass: forest_stiffness must be positive (or None)")
+        st.stiffness = float(forest_stiffness)
     if density is None and rule == "density":
         density = LineDensity(z_em)
     zone = zone_of(x, z_em)
@@ -1281,6 +1349,7 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         error_scale=dict(s0=s0["s0"], s0_by_lag=s0["by_lag"], n0=s0["n"], s1=s1, n1=n1,
                          used=used, red_rerun=rerun),
         windows=records, seconds=time.process_time() - t0,
+        forest_stiffness=st.stiffness,
         forest_prior=None if st.prior is None else dict(
             target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
             mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
@@ -1344,6 +1413,8 @@ def _polish(st: _State) -> np.ndarray:
         return model
     if st.prior is not None and "polish" in st.prior.prior.where:
         _prior_solve(st, a, rhs)
+    if st.stiffness is not None:
+        _stiffness_solve(st, a, rhs)
     return np.where(np.isfinite(f), sp() * f, np.nan)
 
 
@@ -1388,6 +1459,30 @@ def _prior_solve(st: _State, a: np.ndarray, rhs: np.ndarray, iterations: int = 5
         sp.c = c_new
         if done:
             return
+
+
+def _stiffness_solve(st: _State, a: np.ndarray, rhs: np.ndarray, iterations: int = 5) -> None:
+    """The whole spline refitted with the stiffness of the forest added to
+    the quadratic problem ``a c = rhs``: Gauss-Newton, the residuals of the
+    second differences linearised at each iteration (they are relative to
+    c[j]). Starts from the spline as it is (after the prior, if on)."""
+    sp = st.spline
+    assert st.stiffness is not None
+    if not len(sp.stiff_rows):
+        return
+    c = sp.c.copy()
+    for _ in range(iterations):
+        r, jac = sp.stiffness_terms(c, st.stiffness)
+        jd = jac.toarray()
+        try:
+            c_new = np.linalg.solve(a + jd.T @ jd, rhs + jd.T @ (jd @ c - r))
+        except np.linalg.LinAlgError:
+            return
+        done = np.max(np.abs(c_new - c)) < 1e-6 * max(float(np.max(np.abs(c))), 1e-30)
+        c = c_new
+        if done:
+            break
+    sp.c = c
 
 
 def _model_flux(st: _State) -> np.ndarray:

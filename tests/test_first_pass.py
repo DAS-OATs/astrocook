@@ -264,3 +264,44 @@ def test_first_pass_forest_prior_moves_the_continuum():
     mean_off = float(np.mean(spec.y.value / off.cont))
     assert abs(info["mean"] - 0.5) < abs(mean_off - 0.5)
     assert np.median(on.cont / off.cont) > 1.0
+
+
+def test_stiffness_terms_derivatives():
+    """The residuals of the stiffness (c[j-1] - 2 c[j] + c[j+1]) / (s c[j]):
+    zero on a straight line of coefficients, the analytic derivatives equal
+    the finite differences."""
+    truth, spec = _forest_mock()
+    sp = fp.GlobalSpline(spec.x.value, truth.z_em)
+    assert len(sp.stiff_rows) > 0
+    sp.c = 1.0 + 0.1 * np.arange(sp.n)
+    r, _ = sp.stiffness_terms(sp.c, 0.05)
+    assert np.allclose(r, 0.0, atol=1e-9)
+    rng = np.random.default_rng(1)
+    c = 1.0 + 0.2 * rng.random(sp.n)
+    r, jac = sp.stiffness_terms(c, 0.05)
+    num = np.zeros(jac.shape)
+    for k in range(sp.n):
+        dc = np.zeros(sp.n)
+        dc[k] = 1e-6
+        num[:, k] = (sp.stiffness_terms(c + dc, 0.05)[0] - r) / 1e-6
+    assert np.allclose(jac.toarray(), num, rtol=1e-4, atol=1e-4)
+
+
+def test_first_pass_forest_stiffness():
+    """Off: no change; on with a tight s: the continuum of the forest is
+    smoother (smaller second differences of the coefficients) and the
+    result records s."""
+    truth, spec = _forest_mock()
+    args = (spec.x.value, spec.xmin.value, spec.xmax.value, spec.y.value, spec.dy.value,
+            truth.resol, truth.z_em)
+    off = fp.first_pass_arrays(*args)
+    again = fp.first_pass_arrays(*args, forest_stiffness=None)
+    assert off.forest_stiffness is None
+    assert np.array_equal(off.cont, again.cont)
+    on = fp.first_pass_arrays(*args, forest_stiffness=0.002)
+    assert on.forest_stiffness == 0.002
+    assert np.all(np.isfinite(on.cont))
+    d2 = lambda c: float(np.sum(np.diff(c, 2) ** 2))  # noqa: E731
+    assert d2(on.cont) <= d2(off.cont) * 1.0001
+    with pytest.raises(ValueError):
+        fp.first_pass_arrays(*args, forest_stiffness=0.0)

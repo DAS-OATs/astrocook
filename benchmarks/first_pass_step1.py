@@ -83,13 +83,34 @@ PRIOR_VARIANTS = {
 #: realistic mocks are 2-15 per cent below Becker et al. 2013 there,
 #: section 10); with sigma as the default and a quarter of it
 ORACLE_SCALES = {"prior_true": 1.0, "prior_true_x4": 0.25}
+#: The stiffness of the continuum of the forest (PR 7e.2-ter, section 11):
+#: the fallback with the penalty on the second differences of the
+#: coefficients, s the fractional curvature allowed per knot; the grid run
+#: first (any other s by the name, ``fallback_stiff_<s>``)
+STIFF_GRID = ("0.05", "0.02", "0.01", "0.005")
 VARIANTS = ("fallback", "density", "density_lit",
-            *(f"fallback_{k}" for k in [*PRIOR_VARIANTS, *ORACLE_SCALES]))
+            *(f"fallback_{k}" for k in [*PRIOR_VARIANTS, *ORACLE_SCALES]),
+            *(f"fallback_stiff_{s}" for s in STIFF_GRID))
+
+
+def _variant(name):
+    """A variant of the list, or ``fallback_stiff_<s>`` for any s."""
+    if name in VARIANTS:
+        return name
+    if name.startswith("fallback_stiff_"):
+        try:
+            float(name[len("fallback_stiff_"):])
+            return name
+        except ValueError:
+            pass
+    raise argparse.ArgumentTypeError(f"unknown variant {name!r}")
 
 
 def _rule_args(variant, z_em, true_transmission=None):
     if variant == "density_lit":
         return dict(rule="density", density=fp.literature_density(z_em))
+    if variant.startswith("fallback_stiff_"):
+        return dict(rule="fallback", forest_stiffness=float(variant[len("fallback_stiff_"):]))
     if variant.startswith("fallback_"):
         key = variant[len("fallback_"):]
         if key in ORACLE_SCALES:
@@ -160,6 +181,7 @@ def run_window_point(pt, cache):
                continuum=h.continuum_bias(win, r.cont), lines=h.line_metrics(win, rec, tl),
                windows=[_window_rec(w) for w in r.windows], n_lines=len(r.lines),
                cap_reached=r.cap_reached, forest_prior=r.forest_prior,
+               forest_stiffness=r.forest_stiffness,
                true_mean=float(np.mean((a["y"][sel] / (win.cont_true * tell))[win.inner])))
     if pt["kind"] == "red":
         out["doublets"] = h.doublet_metrics(rec, truth, tl, win)
@@ -279,7 +301,8 @@ def run_dev_point(pt, cache):
                 zones=zones, n_lines=len(r.lines), cap_reached=r.cap_reached,
                 n_windows=len(r.windows), chi2_n_core_median=float(np.median(chi2_core)),
                 frac_in_band=float(np.mean(band)), seconds=r.seconds, wall=wall,
-                forest_prior=r.forest_prior, true_prior_transmission=t_true,
+                forest_prior=r.forest_prior, forest_stiffness=r.forest_stiffness,
+                true_prior_transmission=t_true,
                 windows=[_window_rec(w) for w in r.windows])
 
 
@@ -471,7 +494,7 @@ def prior_report(recs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--set", choices=("windows", "dev", "both"), default="both")
-    ap.add_argument("--rules", nargs="*", default=list(VARIANTS[:3]), choices=VARIANTS)
+    ap.add_argument("--rules", nargs="*", default=list(VARIANTS[:3]), type=_variant)
     ap.add_argument("--names", nargs="*", default=None, help="only these mocks of the dev set")
     ap.add_argument("--kinds", nargs="*", default=["red", "forest"], choices=("red", "forest"),
                     help="only these windows of 7e.0 (the prior on the forest: forest)")
