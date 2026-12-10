@@ -189,6 +189,9 @@ class ExpressionsMixin(HostBase):
         if extra_vars:
             local_dict.update(extra_vars)
 
+        if target_col == 'x':
+            return self._apply_axis_expression(expression, local_dict)
+
         # 2. Evaluate the expression (an error goes to the recipe, which
         #    logs it with the expression)
         new_values = ne.evaluate(expression,
@@ -240,6 +243,47 @@ class ExpressionsMixin(HostBase):
         new_history = self.history + [f"Apply: {target_col} = {expression}"]
         return self.__class__(data=new_data_core, history=new_history)
 
+    def _apply_axis_expression(self, expression: str,
+                               local_dict: Dict[str, np.ndarray]) -> Self:
+        """The axis transformed by ``expression`` (#874; refused before, F127).
+
+        The same expression gives the edges of the pixels: it is evaluated
+        three times, with ``x`` standing for ``x``, ``xmin`` and ``xmax``
+        (the other columns as they are), so that ``x * (1 + v/c)`` shifts
+        the pixels and their edges together. The unit of the axis is
+        kept: a change of unit is ``x_convert``. The new axis
+        must be finite and strictly increasing, with each value within the
+        edges of its pixel (a decreasing transformation swaps them);
+        :class:`ValueError` otherwise.
+        """
+        def evaluate(axis: np.ndarray) -> np.ndarray:
+            values = ne.evaluate(expression, global_dict=_NE_GLOBAL_DICT,
+                                 local_dict={**local_dict, 'x': axis})
+            return np.broadcast_to(np.asarray(values, dtype=float), axis.shape).copy()
+
+        x = evaluate(local_dict['x'])
+        xmin = evaluate(local_dict['xmin'])
+        xmax = evaluate(local_dict['xmax'])
+        if not (np.all(np.isfinite(x)) and np.all(np.isfinite(xmin))
+                and np.all(np.isfinite(xmax))):
+            raise ValueError("the new axis is not finite everywhere")
+        if np.any(np.diff(x) <= 0):
+            raise ValueError("the new axis is not strictly increasing")
+        if np.any(xmin > x) or np.any(xmax < x):
+            raise ValueError("the edges of the pixels (the expression of λmin and "
+                             "λmax) do not enclose the new axis")
+        unit = self._data.x.unit
+        new_data = SpectrumData(
+            x=DataColumn(x, unit), xmin=DataColumn(xmin, self._data.xmin.unit),
+            xmax=DataColumn(xmax, self._data.xmax.unit),
+            y=self._data.y, dy=self._data.dy,
+            aux_cols=deepcopy(self._data.aux_cols),
+            meta=deepcopy(self._data.meta),
+            z_em=self._data.z_em
+        )
+        new_history = self.history + [f"Apply: x = {expression}"]
+        return self.__class__(data=new_data, history=new_history)
+
     def mask_expression(self, target_col: str, expression: str, 
                         extra_vars: Optional[Dict[str, np.ndarray]] = None) -> Self: # <<< MODIFIED
         """
@@ -266,6 +310,9 @@ class ExpressionsMixin(HostBase):
         
         if extra_vars:
             local_dict.update(extra_vars)
+
+        if target_col == 'x':
+            return self._apply_axis_expression(expression, local_dict)
 
         # 2. Check that target column exists
         if target_col not in all_cols: 
