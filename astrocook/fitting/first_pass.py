@@ -97,7 +97,9 @@ LYA = ATOM_DATA["Ly_a"]
 LYA_NM = 121.567
 LYB_NM = 102.572
 #: The rules of the stop
-RULES = ("density", "fallback")
+#: The rules of the stop; ``fallback`` the default, chosen by Guido at the
+#: checkpoint of 7e.2 (10 December 2026, ``design/whole_model.md`` 9.6)
+RULES = ("fallback", "density")
 
 # --- The continuum (section 4.3) -----------------------------------------
 #: The spacing of the knots (km/s) by zone: the forest wants a stiff
@@ -989,7 +991,7 @@ def error_scale_s0(x: np.ndarray, y: np.ndarray, dy: np.ndarray, cont: np.ndarra
 
 
 def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.ndarray,
-                      dy: np.ndarray, resol, z_em: float, rule: str = "density",
+                      dy: np.ndarray, resol, z_em: float, rule: str = "fallback",
                       telluric: Optional[np.ndarray] = None,
                       density: Optional[LineDensity] = None,
                       error_scale: Optional[float] = None,
@@ -1192,7 +1194,7 @@ def literature_density(z_em: float) -> LineDensity:
     return LineDensity(z_em, other_metals=False, truncate=True)
 
 
-def first_pass(spec, rule: str = "density", **kwargs) -> FirstPassResult:
+def first_pass(spec, rule: str = "fallback", **kwargs) -> FirstPassResult:
     """The first pass on a :class:`~astrocook.core.spectrum.Spectrum`: its
     ``x``, ``xmin``, ``xmax``, ``y``, ``dy``, the column ``resol`` (or the
     keyword ``resol``), the column ``telluric`` when there is one, and its

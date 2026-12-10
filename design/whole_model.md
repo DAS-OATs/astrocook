@@ -1953,3 +1953,13 @@ What this does not say: the development set is one seed per case; the
 density was measured with the placeholder of the unidentified lines (10
 per unit z) and of the proximity zone as they are; `LOGN_MEASURED`
 approximate. The real spectra are the measure that decides point 2.
+
+### 9.6 Decided at the checkpoint (Guido, 10 December 2026)
+
+- *The stop of a window*: the fallback, BIC outside the forest and SpIC_H
+  in it, each on its own path (the default of `first_pass`). The density
+  of 5.3 stays an option of the prototype (`rule="density"`,
+  `literature_density`), to be measured again on the real spectra (F191).
+- *Decision 8*: unchanged. The comparison of hypotheses stays SpIC_H with
+  the evidence of 7c.4d-quater on the near-ties (decision 1 of 30 November
+  2026).
