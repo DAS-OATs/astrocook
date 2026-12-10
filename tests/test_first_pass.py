@@ -189,3 +189,78 @@ def _lams(comp):
     from astrocook.core.atomic_data import ATOM_DATA
     from astrocook.mocks.physics import transitions
     return [ATOM_DATA[t]["wave"] / 10.0 * (1 + comp.z) for t in transitions(comp.series)]
+
+
+# --- The prior on the forest (PR 7e.2-bis) ---------------------------------
+
+def test_mean_transmission_literature():
+    """F(z) of Becker et al. 2013 (eq. 5) and FG08: 0.40 and 0.35 at z 4.07
+    (F187: the mocks of the grid ``robustness`` 0.398 there)."""
+    assert float(fp.mean_transmission_becker13(4.07)) == pytest.approx(0.395, abs=0.005)
+    assert float(fp.mean_transmission_fg08(4.07)) == pytest.approx(0.353, abs=0.005)
+    assert float(fp.mean_transmission_becker13(2.5)) == pytest.approx(0.80, abs=0.02)
+
+
+def test_prior_state_pixels_and_sigma():
+    """The pixels of the prior are the forest less the proximity zone and
+    the blue edge; sigma from the length of the forest; the residual is 0
+    when the mean of y / C is the target."""
+    z_em = 3.5
+    x = np.exp(np.linspace(np.log(440.0), np.log(620.0), 40000))
+    good = np.ones(x.size, bool)
+    st = fp._PriorState.build(fp.ForestPrior(), x, z_em, good)
+    assert st is not None
+    xm = x[st.mask]
+    assert xm[0] > LYB * (1 + z_em) and xm[-1] < LYA * (1 + z_em)
+    assert C_KMS * math.log(LYA * (1 + z_em) / xm[-1]) == pytest.approx(fp.PRIOR_EDGE_KMS,
+                                                                        abs=10.0)
+    n = C_KMS * math.log(xm[-1] / xm[0]) / fp.PRIOR_STRETCH_KMS
+    assert st.sigma == pytest.approx(math.hypot(fp.PRIOR_SIGMA_LIT,
+                                                fp.PRIOR_SIGMA_STRETCH / math.sqrt(n)), rel=1e-3)
+    # One stretch: the scatter of one window; the whole forest: tighter
+    assert st.sigma_of(10) == pytest.approx(math.hypot(fp.PRIOR_SIGMA_LIT,
+                                                       fp.PRIOR_SIGMA_STRETCH))
+    assert st.sigma < st.sigma_of(10)
+    z = x / (fp.LYA["wave"] / 10.0) - 1.0
+    y = np.asarray(fp.mean_transmission_becker13(z))
+    assert st.residual(y, np.ones(x.size)) == pytest.approx(
+        (np.mean(y[st.mask]) - st.target) / st.sigma)
+    # The ratio of the sums: a continuum twice as high halves the mean
+    assert st.residual(y, 2 * np.ones(x.size)) == pytest.approx(
+        (np.mean(y[st.mask]) / 2 - st.target) / st.sigma)
+    assert st.residual(st.target * np.ones(x.size), np.ones(x.size)) == pytest.approx(0.0)
+    # A continuum 5 per cent low gives a positive residual
+    assert st.residual(y, 0.95 * np.ones(x.size)) > 0
+    strong = fp._PriorState.build(fp.ForestPrior(sigma=0.01, scale=0.5), x, z_em, good)
+    assert strong is not None and strong.sigma == pytest.approx(0.005)
+
+
+def _forest_mock(seed=4):
+    """A short forest at z_em 3, dense lines of known mean transmission."""
+    rng = np.random.default_rng(seed)
+    z_em = 3.0
+    lo, hi = 470.0, 482.0
+    zs = rng.uniform(lo / 121.567 - 1, hi / 121.567 - 1, 70)
+    comps = [MockComponent("Ly_a", float(z), float(rng.uniform(12.8, 14.2)),
+                           float(rng.uniform(20.0, 35.0))) for z in zs]
+    truth = MockTruth(components=comps, lam_min_nm=lo, lam_max_nm=hi, dv_kms=8.0,
+                      resol=8900.0, snr=30.0, z_em=z_em, seed=seed, oversample=3)
+    return truth, generate(truth)
+
+
+def test_first_pass_forest_prior_moves_the_continuum():
+    """The prior pulls the mean of y / C towards its target: a target far
+    from the data with a narrow sigma raises the continuum, everywhere it
+    acts (the windows, the polish); off, nothing changes."""
+    truth, spec = _forest_mock()
+    args = (spec.x.value, spec.xmin.value, spec.xmax.value, spec.y.value, spec.dy.value,
+            truth.resol, truth.z_em)
+    off = fp.first_pass_arrays(*args)
+    assert off.forest_prior is None
+    prior = fp.ForestPrior(transmission=lambda z: np.full(np.shape(z), 0.5), sigma=0.005)
+    on = fp.first_pass_arrays(*args, forest_prior=prior)
+    info = on.forest_prior
+    assert info is not None and info["target"] == pytest.approx(0.5)
+    mean_off = float(np.mean(spec.y.value / off.cont))
+    assert abs(info["mean"] - 0.5) < abs(mean_off - 0.5)
+    assert np.median(on.cont / off.cont) > 1.0
