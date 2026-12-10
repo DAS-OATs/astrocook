@@ -1270,6 +1270,7 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                 y=np.where(good, y, np.nan), dy=np.where(good, dy, np.inf),
                 resol=resol_arr, telluric=None if telluric is None else np.asarray(telluric, float),
                 v=_dv(x, x[0]), spline=GlobalSpline(x, z_em), z_em=float(z_em))
+    st.coef_done = np.zeros(st.spline.n, bool)
     st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
     if forest_prior is not None:
         st.prior = _PriorState.build(forest_prior, x, z_em, good)
@@ -1278,7 +1279,6 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
             raise ValueError("first_pass: forest_stiffness must be positive (or None)")
         st.stiffness = float(forest_stiffness)
         st.stiffness_fitted_only = stiffness_fitted_only
-        st.coef_done = np.zeros(st.spline.n, bool)
     if density is None and rule == "density":
         density = LineDensity(z_em)
     zone = zone_of(x, z_em)
