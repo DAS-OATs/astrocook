@@ -400,62 +400,72 @@ def report(path):
 def prior_report(recs):
     """The prior on the forest (PR 7e.2-bis): per mock (and per window of
     7e.0) the continuum of the forest under the fallback and under each
-    variant of the prior, and the mean of y / (C T) against the target."""
-    variants = sorted({r["rule"] for r in recs if r["rule"].startswith("fallback_prior")})
-    if not variants:
-        return
-    cols = ["fallback", *variants]
-    dev = [r for r in recs if r["set"] == "dev" and r["rule"] in cols]
-    if dev:
-        print("\n## The prior on the forest: the development set\n")
-        print("Forest continuum bias % (scatter %); the last columns the true mean "
-              "transmission over the pixels of the prior and the target of Becker et al.\n")
-        print("| mock | " + " | ".join(cols) + " | true T | Becker |")
-        print("|---|" + "---|" * (len(cols) + 2))
-        names = [c["name"] for c in rb.DEV_SET]
-        for name in names:
-            g = {r["rule"]: r for r in dev if r["name"] == name}
-            if len(g) < 2:
-                continue
-            cells = []
-            for c in cols:
-                f = g.get(c, {}).get("zones", {}).get("forest")
-                cells.append("-" if not f else f"{100 * f['continuum']['bias']:+.1f} "
-                             f"({100 * f['continuum']['scatter']:.1f})")
-            t_true = next((r.get("true_prior_transmission") for r in g.values()
-                           if r.get("true_prior_transmission") is not None), None)
-            tgt = g.get("fallback_prior", {}).get("forest_prior") or {}
-            print(f"| {name} | " + " | ".join(cells) + f" | {_fmt(t_true)} | "
-                  f"{_fmt(tgt.get('target'))} |")
-        print("\nPooled (medians over the mocks with every variant; Ly-a >= 13 found; red "
-              "spurious):")
-        common = [n for n in names if all(any(r["name"] == n and r["rule"] == c for r in dev)
-                                          for c in cols)]
-        for c in cols:
-            g = [r for r in dev if r["rule"] == c and r["name"] in common]
-            fo = [r["zones"]["forest"] for r in g if r["zones"].get("forest")]
-            ly = [r["zones"]["lyb"]["continuum"]["bias"] for r in g if r["zones"].get("lyb")]
-            red = [r["zones"]["red"] for r in g if r["zones"].get("red")]
-            print(f"- {c} ({len(g)} mocks): forest bias "
-                  f"{100 * np.median([f['continuum']['bias'] for f in fo]):+.2f}%, "
-                  f"|bias| {100 * np.median([abs(f['continuum']['bias']) for f in fo]):.2f}%, "
-                  f"scatter {100 * np.median([f['continuum']['scatter'] for f in fo]):.2f}%; "
-                  f"Ly-a >= 13 {np.median([f.get('found_lya_logN13', np.nan) for f in fo]):.3f}; "
-                  f"Ly-b {100 * np.median(ly):+.2f}%; red spurious "
-                  f"{sum(z['n_spurious'] for z in red)}/{sum(z['n_fit'] for z in red)}; "
-                  f"time {np.median([r['seconds'] for r in g]) / 60:.1f} min")
-    win = [r for r in recs if r["set"] == "windows" and r["kind"] == "forest"
-           and r["rule"] in cols]
-    if win:
-        print("\n## The prior on the forest: the windows of 7e.0\n")
-        print("| R | S/N | escale | seed | " + " | ".join(cols) + " | true T |")
-        print("|---|---|---|---|" + "---|" * (len(cols) + 1))
-        keys = sorted({(r["resol"], r["snr"], r["escale"], r["seed"]) for r in win})
-        for k in keys:
-            g = {r["rule"]: r for r in win if (r["resol"], r["snr"], r["escale"], r["seed"]) == k}
-            cells = [_fmt(g[c]["continuum"]["pct"], 2) if c in g else "-" for c in cols]
-            print(f"| {int(k[0])} | {int(k[1])} | {k[2]} | {k[3]} | " + " | ".join(cells) + " | "
-                  f"{_fmt(next((r.get('true_mean') for r in g.values()), None))} |")
+    variant of the prior that was run on that set, the true mean
+    transmission and the target of Becker et al.; pooled, each variant
+    against the fallback on the same mocks."""
+    for which in ("dev", "windows"):
+        rs = [r for r in recs if r["set"] == which and r["rule"].startswith("fallback")
+              and (which == "dev" or r["kind"] == "forest")]
+        variants = sorted({r["rule"] for r in rs if r["rule"].startswith("fallback_prior")})
+        if not variants:
+            continue
+        cols = ["fallback", *variants]
+        if which == "dev":
+            print("\n## The prior on the forest: the development set\n")
+            print("Forest continuum bias % (scatter %); true T the true mean transmission "
+                  "over the pixels of the prior, Becker its target under Becker et al.\n")
+            print("| mock | " + " | ".join(cols) + " | true T | Becker |")
+            print("|---|" + "---|" * (len(cols) + 2))
+            for name in [c["name"] for c in rb.DEV_SET]:
+                g = {r["rule"]: r for r in rs if r["name"] == name}
+                if len(g) < 2:
+                    continue
+                cells = []
+                for c in cols:
+                    f = g.get(c, {}).get("zones", {}).get("forest")
+                    cells.append("-" if not f else f"{100 * f['continuum']['bias']:+.1f} "
+                                 f"({100 * f['continuum']['scatter']:.1f})")
+                t_true = next((r["true_prior_transmission"] for r in g.values()
+                               if r.get("true_prior_transmission") is not None), None)
+                tgt = (g.get("fallback_prior", {}).get("forest_prior") or {}).get("target")
+                print(f"| {name} | " + " | ".join(cells) + f" | {_fmt(t_true)} | {_fmt(tgt)} |")
+            print("\nEach variant against the fallback on the same mocks (medians):\n")
+            for c in variants:
+                names = {r["name"] for r in rs if r["rule"] == c}
+                g = [r for r in rs if r["rule"] == c]
+                b = {r["name"]: r for r in rs if r["rule"] == "fallback" and r["name"] in names}
+                fo = [r["zones"]["forest"] for r in g]
+                fb = [b[r["name"]]["zones"]["forest"] for r in g]
+
+                def med(zs, key):
+                    return 100 * float(np.median([key(z) for z in zs]))
+                red = [r["zones"]["red"] for r in g]
+                redb = [b[r["name"]]["zones"]["red"] for r in g]
+                print(f"- {c} ({len(g)} mocks): forest bias "
+                      f"{med(fb, lambda z: z['continuum']['bias']):+.2f} -> "
+                      f"{med(fo, lambda z: z['continuum']['bias']):+.2f}%, |bias| "
+                      f"{med(fb, lambda z: abs(z['continuum']['bias'])):.2f} -> "
+                      f"{med(fo, lambda z: abs(z['continuum']['bias'])):.2f}%, scatter "
+                      f"{med(fb, lambda z: z['continuum']['scatter']):.2f} -> "
+                      f"{med(fo, lambda z: z['continuum']['scatter']):.2f}%; Ly-a >= 13 "
+                      f"{np.median([z.get('found_lya_logN13', np.nan) for z in fb]):.3f} -> "
+                      f"{np.median([z.get('found_lya_logN13', np.nan) for z in fo]):.3f}; red "
+                      f"spurious {sum(z['n_spurious'] for z in redb)}/"
+                      f"{sum(z['n_fit'] for z in redb)} -> {sum(z['n_spurious'] for z in red)}/"
+                      f"{sum(z['n_fit'] for z in red)}")
+        else:
+            print("\n## The prior on the forest: the windows of 7e.0\n")
+            print("| R | S/N | escale | seed | " + " | ".join(cols) + " | true T |")
+            print("|---|---|---|---|" + "---|" * (len(cols) + 1))
+            keys = sorted({(r["resol"], r["snr"], r["escale"], r["seed"]) for r in rs})
+            for k in keys:
+                g = {r["rule"]: r for r in rs
+                     if (r["resol"], r["snr"], r["escale"], r["seed"]) == k}
+                cells = [f"{g[c]['continuum']['pct']:+.2f}" if c in g else "-" for c in cols]
+                t_true = next((r["true_mean"] for r in g.values() if r.get("true_mean") is not None),
+                              None)
+                print(f"| {int(k[0])} | {int(k[1])} | {k[2]} | {k[3]} | " + " | ".join(cells)
+                      + f" | {_fmt(t_true)} |")
 
 
 def main():
@@ -487,10 +497,13 @@ def main():
     done = []
     if partial.exists():
         done = [json.loads(line) for line in partial.read_text().splitlines() if line.strip()]
-    key_names = ("set", "name", "snr", "resol", "seed", "kind", "rule", "escale")
+    # The fields of a point by set (a record of the dev set also carries
+    # the snr, resol and seed of its case: a key on them never matched)
+    key_names = {"dev": ("set", "name", "rule"),
+                 "windows": ("set", "snr", "resol", "seed", "kind", "rule", "escale")}
 
     def key(p):
-        return tuple(p.get(k) for k in key_names)
+        return tuple(p.get(k) for k in key_names[p["set"]])
     seen = {key(r) for r in done if "error" not in r}
     done = [r for r in done if "error" not in r]
     jobs = [(p, args.cache if p["set"] == "windows" else rb.CACHE_DIR) for p in pts
