@@ -951,6 +951,22 @@ its *shape* over many windows, not its level in one. Proposed, in order:
    the coefficients of the spline of the forest with the error of the
    prediction (from the paper of the PCA chosen). Needs realistic continua
    (the mocks have a power law with Gaussians: 7a.1-bis) to be measured.
+   A candidate predictor besides a PCA: the autoencoder of Pistis et al.
+   (2025, A&A 698, A292, arXiv:2505.10976; weights on Zenodo,
+   doi:10.5281/zenodo.24500565), trained on WEAVE-like mocks whose continua
+   are drawn from the BOSS PCA of Paris et al., fine-tuned on DESI DR1
+   (PILOT, arXiv:2612.11632, read on 10 December 2026). What that paper
+   gives of it: input the flux normalised at 1450 A in the rest frame;
+   the error of the continuum level against a reference, eps, from 3 per
+   cent at S/N 0.5 per pixel to 0.5 per cent above S/N 13; on the stack of
+   DESI a median bias of 0.3 per cent, with peaks on the emission lines.
+   Whether that eps holds in the forest, at z 4 and on spectra
+   resampled from R 45000, is not said there (the paper of 2025 not read:
+   arXiv not reachable from the session). A continuum is smooth, so a
+   predictor trained at R 5000 transfers to UVES better than a line
+   detector does; it would be an optional extra (a trained network is a
+   heavy dependency), measured on the twins and the development spectra,
+   not on our mocks (a power law is what it predicts trivially).
 The prior is an option of the model with its sources, off by default
 until a measure shows it helps where the data do not hold the continuum
 (R 8900, low S/N). Item 2 measured in PR 7e.2-bis (section 10): not enough (its
