@@ -2201,3 +2201,97 @@ scatter, 12 per cent.
    C pixel by pixel is a poor statistic for a prior (10.1); the resume of
    `first_pass_step1.py` never skipped a point of the development set (its
    key held fields that only the records have): fixed.
+
+## 11. The stiffness of the continuum of the forest (PR 7e.2-ter, 10 December 2026)
+
+Asked by 10.5, item 4: the cheaper prior on the shape, which needs nothing
+from outside. *Result: no s helps; the option stays in the prototype, off.*
+
+### 11.1 What is in it
+
+`first_pass(..., forest_stiffness=s)` (None, the default: off, and no number
+changes; checked by a test and by the `fallback` records, deterministic).
+For each coefficient j of the spline with its peak in the forest or in the
+Ly-b region, one residual
+
+    (c[j-1] - 2 c[j] + c[j+1]) / (s c[j])
+
+(s the fractional curvature allowed per knot; the knots stay at 4000 km/s),
+with the derivatives by the three coefficients (checked against finite
+differences). In the fits of the windows the rows that touch a free
+coefficient, the others being constants (the frozen coefficients at their
+value); it enters the criterion of the path as the prior of 7e.2-bis does.
+In the polish, Gauss-Newton beside its weak smoothing (if the prior of
+7e.2-bis is also on, the polish does not add its term to the stiffness
+solve: the two are not combined in any variant). Variants of
+`benchmarks/first_pass_step1.py`: `fallback_stiff_<s>` (the design of the
+row), `fallback_stiffdone_<s>` (11.3, a diagnostic).
+
+### 11.2 The grid as designed
+
+`r8900` and `crowded_r8900` (forest continuum, median bias and scatter
+(half the 16-84 interval), per cent; Ly-b region in brackets):
+
+| variant | r8900 | crowded_r8900 |
+|---|---|---|
+| fallback | -4.5 / 5.4 (-3.4 / 4.1) | -6.0 / 5.5 (-4.0 / 3.3) |
+| s 0.05 | -4.9 / 26.4 (+43 / 26) | -10.7 / 29.1 (+47 / 27) |
+| s 0.02 | LinAlgError (SVD did not converge) | -22.6 / 17.7 (-6.0 / 10.8) |
+| s 0.01 | -28.4 / 17.8 (+0.5 / 32) | -28.9 / 18.8 (+0.3 / 32) |
+| s 0.005 | -32.2 / 28.9 (-27.5 / 45) | -33.1 / 13.4 (-26.7 / 20) |
+
+Every s is worse than the fallback, the stiffer the worse: the bias goes
+to -30 per cent, the scatter to 18-29, the Ly-b region is not spared; the
+runs also take longer (the grid, with the number of lines in the forest
+falling from 434 to 114-186 at the smallest s). The one run at s 0.02 on
+`r8900` failed in the fit of a window (a LinAlgError of `least_squares`,
+not caught: a finding of this PR, the window's Jacobian with the
+penalty rows).
+
+*Why (the diagnosis)*: the rows that touch a free coefficient also touch
+its neighbours in the windows not yet fitted, which sit at the starting
+continuum, at the level of the mean flux (10.2: -66 to -83 per cent). The
+first window blueward of the Ly-a is pulled towards it, then the next
+towards that. The rule of the row ("the others fixed") is the cause, not
+s.
+
+### 11.3 The diagnostic: only rows with every coefficient free or fitted
+
+`stiffness_fitted_only=True` drops the rows with a coefficient not yet
+fitted (the windows go blueward from the Ly-a emission, so one row at the
+blue edge of each window). `r8900` alone:
+
+| variant | forest bias / scatter | Ly-b region | lines in the forest |
+|---|---|---|---|
+| fallback | -4.5 / 5.4 | -3.4 / 4.1 | 434 |
+| s 0.05 | -2.7 / 12.8 | +3.4 / 5.7 | 454 |
+| s 0.02 | +26.1 / 80.8 | +12.2 / 9.3 | 478 |
+| s 0.01 | +15.0 / 12.2 | +28.6 / 6.8 | 462 |
+
+The diagnosis is confirmed in part: the pull to -30 per cent is gone. What
+is left is the trade of the probe of 10.3: at s 0.05 the median bias goes
+from -4.5 to -2.7 and the scatter more than doubles (5.4 to 12.8); tighter,
+the bias changes sign (+15, +26) and the scatter grows (up to 81), the
+extra spurious lines of the forest (32, 28 against 11) among them. A
+stiffer spline of 4000 km/s knots does not hold the shape that the
+windows get wrong: it moves the error from the level to the scatter.
+
+### 11.4 Reading
+
+1. *No s helps*, as designed (11.2) and with the diagnostic (11.3): none
+   brings the median bias at R 8900 down without a larger scatter, so the
+   full development set, the windows of 7e.0 and R 45000 were not run (the
+   criterion fails on the two mocks where the effect was to appear).
+2. The error of the forest at R 8900 is not an excess of curvature of the
+   fitted continuum that a penalty on the second differences removes: with
+   the same knots, penalising the curvature trades the bias for the scatter
+   as the 8000 km/s knots did.
+3. What 10.5 item 4 leaves: the prior on the shape from outside (the
+   extrapolation from the red side, a PCA library), chosen by Guido. The
+   option stays, off, as the place where a penalty on the shape acts.
+4. Open for Guido: whether the rule of the row ("rows that touch a free
+   coefficient") should become the one of 11.3 (a change of the design,
+   not made here); the numbers say it would not change the conclusion.
+5. Found on the way: the `LinAlgError` of 11.2 (an uncaught exception of
+   `least_squares` in a window with the stiffness rows), for the findings
+   register.
