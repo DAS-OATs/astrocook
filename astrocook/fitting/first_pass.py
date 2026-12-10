@@ -595,6 +595,11 @@ class WindowModel:
             for d in (-1, 0, 1):
                 touched[np.clip(free_cols + d, 0, sps.n - 1)] = True
             jr = sps.stiff_rows[touched[sps.stiff_rows]]
+            if sp.stiffness_fitted_only and len(jr):
+                ok = np.zeros(sps.n, bool)
+                ok[free_cols] = True
+                ok |= sp.coef_done
+                jr = jr[ok[jr - 1] & ok[jr] & ok[jr + 1]]
             if len(jr):
                 self.stiff = (jr, sps.c.copy(), float(sp.stiffness))
 
@@ -807,6 +812,10 @@ class _State:
     scale: float = 1.0
     prior: Optional[_PriorState] = None
     stiffness: Optional[float] = None
+    #: Only the rows whose coefficients are all free or already fitted (the
+    #: diagnostic of section 11.2); the coefficients already fitted
+    stiffness_fitted_only: bool = False
+    coef_done: np.ndarray = dataclasses.field(default_factory=lambda: np.zeros(0, bool))
     lines: List[List[float]] = dataclasses.field(default_factory=list)
     origin: List[int] = dataclasses.field(default_factory=list)
     errors: List[List[float]] = dataclasses.field(default_factory=list)
@@ -1147,6 +1156,7 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
         st.origin = [st.origin[i] for i in keep] + list(path.origin)
         st.errors = [st.errors[i] for i in keep] + [list(e) for e in path.errors]
         sp.c[free_cols] = path.c
+        st.coef_done[free_cols] = True
         return None
     # Seeds on the flux normalised by the starting model (with the lines
     # already there)
@@ -1193,6 +1203,7 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     st.origin = [st.origin[i] for i in keep] + best["origin"]
     st.errors = [st.errors[i] for i in keep] + best["errors"]
     sp.c[free_cols] = best["c"]
+    st.coef_done[free_cols] = True
     if st.prior is not None:
         st.prior.done[rows] = True
     k = 3 * best["n_lines"] + model.n_c
@@ -1233,7 +1244,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       error_scale: Optional[float] = None,
                       polish: bool = True, settle: bool = True,
                       forest_prior: Optional[ForestPrior] = None,
-                      forest_stiffness: Optional[float] = None) -> FirstPassResult:
+                      forest_stiffness: Optional[float] = None,
+                      stiffness_fitted_only: bool = False) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
@@ -1265,6 +1277,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         if not forest_stiffness > 0:
             raise ValueError("first_pass: forest_stiffness must be positive (or None)")
         st.stiffness = float(forest_stiffness)
+        st.stiffness_fitted_only = stiffness_fitted_only
+        st.coef_done = np.zeros(st.spline.n, bool)
     if density is None and rule == "density":
         density = LineDensity(z_em)
     zone = zone_of(x, z_em)

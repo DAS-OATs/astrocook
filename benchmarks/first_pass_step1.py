@@ -97,18 +97,22 @@ def _variant(name):
     """A variant of the list, or ``fallback_stiff_<s>`` for any s."""
     if name in VARIANTS:
         return name
-    if name.startswith("fallback_stiff_"):
-        try:
-            float(name[len("fallback_stiff_"):])
-            return name
-        except ValueError:
-            pass
+    for pre in ("fallback_stiffdone_", "fallback_stiff_"):
+        if name.startswith(pre):
+            try:
+                float(name[len(pre):])
+                return name
+            except ValueError:
+                pass
     raise argparse.ArgumentTypeError(f"unknown variant {name!r}")
 
 
 def _rule_args(variant, z_em, true_transmission=None):
     if variant == "density_lit":
         return dict(rule="density", density=fp.literature_density(z_em))
+    if variant.startswith("fallback_stiffdone_"):
+        return dict(rule="fallback", forest_stiffness=float(variant[len("fallback_stiffdone_"):]),
+                    stiffness_fitted_only=True)
     if variant.startswith("fallback_stiff_"):
         return dict(rule="fallback", forest_stiffness=float(variant[len("fallback_stiff_"):]))
     if variant.startswith("fallback_"):
