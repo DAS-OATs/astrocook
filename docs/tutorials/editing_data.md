@@ -20,7 +20,7 @@ Before running complex algorithms, ensure your session metadata is correct. Many
     * **Name:** The label used in the list (it cannot be empty).
     * **Object:** The target name (often from the FITS header).
     * **Emission Redshift ($z_\mathrm{em}$):** Set this carefully!
-    * **Flux unit (*yunit*):** The unit of the flux, declared without changing the values: a flux density per unit wavelength (e.g. `erg/(Angstrom s cm^2)`, `1e-17 erg/(Angstrom s cm^2)`), or `arb_flux` for arbitrary units. It is given to the flux, its error, the continuum and the model. Use it when the file did not say the unit (see [the unit of the flux](#getting-started-flux-unit)); to *convert* a flux that has a unit, use **Convert Y axis**.
+    * **Flux unit (*yunit*):** The unit of the flux, declared without changing the values: a flux density per unit wavelength (e.g. `erg/(Angstrom s cm^2)`, `1e-17 erg/(Angstrom s cm^2)`), or `arb_flux` for arbitrary units. It is given to the flux, its error, the continuum and the model. Use it when the file did not say the unit (see [the unit of the flux](#getting-started-flux-unit)); to *convert* a flux that has a unit, use `y_convert` (see [Converting the Axes](#editing-axes)).
     * **Telluric correction (*telluric_corrected*):** Whether the flux is already corrected for the telluric absorption. `no` (as for every spectrum that does not say otherwise): the fits normalize the flux by the continuum times the telluric transmission, the `telluric` column, when the spectrum has one. `yes`: the tellurics are already divided out of the flux, and the normalization is the continuum alone; the `telluric` column is kept, as a record of where the correction was made. The choice is kept in the archive (the flag `TELLURIC_CORRECTED` of the metadata).
     * **Resolution ($R$):** You can enter a resolving power (e.g., `50000`) or a pixel width (e.g., `3px`, with the x axis in wavelength). The resolution is stored in the `resol` column of the spectrum, one value per pixel, and the fits use the value of each pixel. If the resolution varies with wavelength (e.g. after co-adding spectra of different resolution), the field is left empty, with the median as a hint, and the column is kept: if you type a value there, Astrocook asks whether to replace the column with it.
 
@@ -40,6 +40,7 @@ Astrocook allows you to perform mathematical operations on **any** data column (
 **The names of the columns.** Everywhere a column is named (expressions, the fields of the recipes, scripts, the MCP server) the names are those of the table of the GUI: `λ`, `λmin`, `λmax`, `F`, `dF`, and the other columns by their own name (`cont`, `model`, `resol`, ...). Where a plain ASCII name is handier, `λ` can be written `lam` (`lammin`, `lammax`). The names that the data have in the archives (and had in the CSV files of *Export ASCII* before version 2.7), `x`, `xmin`, `xmax`, `y`, `dy`, are accepted too, so the logs and the scripts written with them still work.
 :::
 
+(editing-general-arithmetic)=
 ### General Arithmetic
 
 You can modify existing columns or create new ones.
@@ -51,7 +52,7 @@ You can modify existing columns or create new ones.
 
 The expressions are evaluated by [NumExpr](https://numexpr.readthedocs.io): the arithmetic operators, the comparisons, and its functions (`sqrt`, `exp`, `log`, `log10`, `abs`, `sin`, `cos`, `where`, and `sum`, `prod`, `min`, `max`, which reduce the whole column to one number). A new column has no unit, whatever the expression.
 
-**The axis.** With `λ` as the target, the expression transforms the axis in its own unit, e.g. `λ * (1 + 30 / 299792.458)` to shift it by 30 km/s, or a correction from air to vacuum wavelengths. The same expression gives the edges of the pixels: it is evaluated again with `λ` standing for `λmin` and for `λmax` (the other columns as they are), so the pixels and their edges move together. The new axis must be finite and increasing, and each value must stay within the edges of its pixel; otherwise the recipe fails and the spectrum is left as it was. `λmin` and `λmax` cannot be the target on their own. The unit of the axis does not change: `λ * 10` gives the numbers of Ångström with the unit still nm, so a change of unit is **Convert X axis** (`x_convert`). The flux and the other columns are not resampled: each pixel keeps its values at its new position.
+**The axis.** With `λ` as the target, the expression transforms the axis in its own unit, e.g. `λ * (1 + 30 / 299792.458)` to shift it by 30 km/s, or a correction from air to vacuum wavelengths. The same expression gives the edges of the pixels: it is evaluated again with `λ` standing for `λmin` and for `λmax` (the other columns as they are), so the pixels and their edges move together. The new axis must be finite and increasing, and each value must stay within the edges of its pixel; otherwise the recipe fails and the spectrum is left as it was. `λmin` and `λmax` cannot be the target on their own. The unit of the axis does not change: `λ * 10` gives the numbers of Ångström with the unit still nm, so a change of unit is `x_convert` (see [Converting the Axes](#editing-axes)). The flux and the other columns are not resampled: each pixel keeps its values at its new position.
 
 :::{tip}
 The recipe dialog features **toolbars** above the input fields. Click buttons like `F`, `λ`, `log10`, or `sqrt` to instantly insert them into your expression syntax error-free.
@@ -82,18 +83,29 @@ To exclude bad data points (e.g., dead pixels or negative errors) without deleti
 3.  **Expression:** A boolean condition (e.g., `dF <= 0` or `λ < 350`).
 4.  Values satisfying this condition will be set to `NaN`.
 
+(editing-axes)=
 ### Converting the Axes
 
-* **Edit > Convert X axis...**: converts the axis to another unit of wavelength (`nm`, `Angstrom`) or to velocity (`km/s`). The zero of the velocity is the Lyman-α emission at the reference redshift, 121.567 nm × (1 + `z_ref`); `z_ref` is $z_\mathrm{em}$ if left at `_current_`. The spectrum keeps the `z_ref` of the conversion (in the session, in its undo history and in the `.acs2` archive), and the conversions back use it:
+The **λ unit** of the *View* panel changes only the unit in which the plot shows the axis: the data stay as they are. The units of the data are converted by two recipes that have no entry in the menus: run them from a script (see [Using Astrocook from Python](scripting.md)) or from **View > View Script Console**, which shows the result in a new tab:
+
+```python
+s = app.get_active_session()
+v = app.run_recipe(s, 'edit', 'x_convert', xunit='km/s')   # or 'Angstrom', 'nm'
+app.create_tab(v, 'in velocity')
+```
+
+To change the values of the axis in its own unit (a velocity shift, a correction from air to vacuum), use **Apply Expression** with `λ` as the target (see [General Arithmetic](#editing-general-arithmetic)).
+
+* **`x_convert`** converts the axis to another unit of wavelength (`nm`, `Angstrom`) or to velocity (`km/s`). The zero of the velocity is the Lyman-α emission at the reference redshift, 121.567 nm × (1 + `z_ref`); `z_ref` is $z_\mathrm{em}$ if left at `_current_`. The spectrum keeps the `z_ref` of the conversion (in the session, in its undo history and in the `.acs2` archive), and the conversions back use it:
     * back to wavelength, the axis is converted at that `z_ref`, whatever $z_\mathrm{em}$ is now (leave `z_ref` at `_current_`; another value is refused);
     * to velocity again, the axis is re-centred at the new `z_ref` (at `_current_` only the unit changes, e.g. `km/s` to `m/s`);
     * the ticks of the systems on the plot are drawn at that `z_ref`.
 
     An axis loaded in velocity, or saved in velocity by an earlier version (2.7.0 or before), has no `z_ref`: $z_\mathrm{em}$ is used, with a warning in the log, unless a `z_ref` is given to convert it back to wavelength.
-* **Edit > Convert Y axis...**: converts the flux, its error and the columns in the same unit (`cont`, `model`, ...) to another unit of flux density per unit wavelength, e.g. `erg/(Angstrom s cm^2)`. A unit per frequency (`Jy`) is not converted. A continuum or a model without a unit (in archives saved by earlier versions) is taken in the unit of the flux and converted with it. A flux in arbitrary units cannot be converted: declare its unit with **Set Properties**, or calibrate it.
+* **`y_convert`** (parameter `yunit`) converts the flux, its error and the columns in the same unit (`cont`, `model`, ...) to another unit of flux density per unit wavelength, e.g. `erg/(Angstrom s cm^2)`. A unit per frequency (`Jy`) is not converted. A continuum or a model without a unit (in archives saved by earlier versions) is taken in the unit of the flux and converted with it. A flux in arbitrary units cannot be converted: declare its unit with **Set Properties**, or calibrate it.
 
 :::{note}
-Most recipes need an axis in wavelength (the continuum, the identification, *Rebin*, *Resample*, *Split*): convert the axis back before running them.
+Most recipes need an axis in wavelength (the continuum, the identification, *Rebin*, *Resample*, *Split*): convert the axis back (`x_convert` with `xunit='nm'`) before running them.
 :::
 
 ### Smoothing Single Columns
@@ -148,7 +160,7 @@ If you have multiple exposures of the same object, you can combine them directly
 
 The recipes that combine sessions name the other sessions by the names of the Session List, separated by commas; a name that is not that of an open session stops the recipe. In a Python script, where no other session is open, give the sessions themselves (e.g. `session.edit.stitch([red, nir])`, `session.edit.coadd([session, other])`); the session log records their names.
 
-**Units.** The sessions are combined in the units of one of them, the *reference* (this session for *Stitch*, the bluest arm for *Equalize and Stitch*, the first session listed for *Co-add*): the others are converted to the unit of its axis (e.g. Å to nm) and of its flux (e.g. erg cm⁻² s⁻¹ nm⁻¹ to erg cm⁻² s⁻¹ Å⁻¹) before they are scaled or joined. A flux in arbitrary units (`arb_flux`, see [Setting Session Properties](#editing-properties)) cannot be converted to a physical one: it is combined with it only when it is scaled to it (by *Equalize and Stitch*, or by *Co-add* with `equalize_order` not None), and then takes its unit. A normalized flux (no unit) is never combined with one that is not. An axis in velocity is converted to wavelengths first with *Convert X axis*; two axes in velocity are combined only if they have the same `z_ref`.
+**Units.** The sessions are combined in the units of one of them, the *reference* (this session for *Stitch*, the bluest arm for *Equalize and Stitch*, the first session listed for *Co-add*): the others are converted to the unit of its axis (e.g. Å to nm) and of its flux (e.g. erg cm⁻² s⁻¹ nm⁻¹ to erg cm⁻² s⁻¹ Å⁻¹) before they are scaled or joined. A flux in arbitrary units (`arb_flux`, see [Setting Session Properties](#editing-properties)) cannot be converted to a physical one: it is combined with it only when it is scaled to it (by *Equalize and Stitch*, or by *Co-add* with `equalize_order` not None), and then takes its unit. A normalized flux (no unit) is never combined with one that is not. An axis in velocity is converted to wavelengths first with `x_convert`; two axes in velocity are combined only if they have the same `z_ref`.
 
 ### Co-adding Spectra
 
