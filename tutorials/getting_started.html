@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting Started &#8212; Astrocook 2.9.2 documentation</title>
+    <title>Getting Started &#8212; Astrocook 2.9.3 documentation</title>
   
   
   
@@ -26,20 +26,20 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../static/css/custom.css?v=e8a3a7b7" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../static/documentation_options.js?v=8baa6ad3"></script>
+    <script src="../static/documentation_options.js?v=2fd2eeca"></script>
     <script src="../static/doctools.js?v=fd6eb6e6"></script>
     <script src="../static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
@@ -47,9 +47,9 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/getting_started';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.9.2" />
+  <meta name="docsearch:version" content="2.9.3" />
   
     
     <script src="../static/searchtools.js"></script>
@@ -526,7 +526,7 @@
 <p>Let’s begin by loading some data. Astrocook supports various formats, including standard FITS files and its own archive formats (<code class="docutils literal notranslate"><span class="pre">.acs</span></code>, <code class="docutils literal notranslate"><span class="pre">.acs2</span></code>). A <code class="docutils literal notranslate"><span class="pre">.csv</span></code> file written by <strong>File &gt; Export to ASCII…</strong> is read back with its columns and units (see <a class="reference internal" href="#getting-started-export">below</a>); any other <code class="docutils literal notranslate"><span class="pre">.csv</span></code> file is read as three columns, by position: wavelength (nm), flux and its error, with or without a line of names on top, and further columns are ignored. A text table with other separators (spaces, tabs) is read by the names of its columns, from a line on top, also commented (<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">x</span> <span class="pre">xmin</span> <span class="pre">xmax</span> <span class="pre">y</span> <span class="pre">dy</span></code>; the names <code class="docutils literal notranslate"><span class="pre">lam</span></code>, <code class="docutils literal notranslate"><span class="pre">F</span></code>, <code class="docutils literal notranslate"><span class="pre">dF</span></code> and <code class="docutils literal notranslate"><span class="pre">wave</span></code>, <code class="docutils literal notranslate"><span class="pre">flux</span></code>, <code class="docutils literal notranslate"><span class="pre">err</span></code> are understood too), the further columns kept; without names, by position as a <code class="docutils literal notranslate"><span class="pre">.csv</span></code> file.</p>
 <div class="admonition note" id="getting-started-flux-unit">
 <p class="admonition-title">Note</p>
-<p><strong>The unit of the flux.</strong> A spectrum gets a physical unit of the flux only when the file says it: the <code class="docutils literal notranslate"><span class="pre">BUNIT</span></code> or <code class="docutils literal notranslate"><span class="pre">TUNIT</span></code> keyword of a FITS file (e.g. <code class="docutils literal notranslate"><span class="pre">erg</span> <span class="pre">cm**(-2)</span> <span class="pre">s**(-1)</span> <span class="pre">angstrom**(-1)</span></code> in an ESO X-Shooter product, unless its <code class="docutils literal notranslate"><span class="pre">FLUXCAL</span></code> is <code class="docutils literal notranslate"><span class="pre">UNCALIBRATED</span></code>), the units of an exported CSV file, or the archives. Otherwise the flux is in <strong>arbitrary units</strong>, the unit <code class="docutils literal notranslate"><span class="pre">arb_flux</span></code> of Astrocook: the plot says “arbitrary units”, the iso-magnitude grid is not drawn, and <strong>Convert Y axis</strong> refuses to convert it. If you know the unit, declare it with <strong>Edit &gt; Set Properties…</strong> (the field <em>yunit</em>, e.g. <code class="docutils literal notranslate"><span class="pre">1e-17</span> <span class="pre">erg/(Angstrom</span> <span class="pre">s</span> <span class="pre">cm^2)</span></code>): the values are not changed. <strong>Flux &gt; Calibrate from Magnitudes</strong> gives the flux a physical unit by calibrating it. The archives of Astrocook 1 and the archives whose flux has no unit open in arbitrary units; an archive with a unit keeps it.</p>
+<p><strong>The unit of the flux.</strong> A spectrum gets a physical unit of the flux only when the file says it: the <code class="docutils literal notranslate"><span class="pre">BUNIT</span></code> or <code class="docutils literal notranslate"><span class="pre">TUNIT</span></code> keyword of a FITS file (e.g. <code class="docutils literal notranslate"><span class="pre">erg</span> <span class="pre">cm**(-2)</span> <span class="pre">s**(-1)</span> <span class="pre">angstrom**(-1)</span></code> in an ESO X-Shooter product, unless its <code class="docutils literal notranslate"><span class="pre">FLUXCAL</span></code> is <code class="docutils literal notranslate"><span class="pre">UNCALIBRATED</span></code>), the units of an exported CSV file, or the archives. Otherwise the flux is in <strong>arbitrary units</strong>, the unit <code class="docutils literal notranslate"><span class="pre">arb_flux</span></code> of Astrocook: the plot says “arbitrary units”, the iso-magnitude grid is not drawn, and <code class="docutils literal notranslate"><span class="pre">y_convert</span></code> refuses to convert it. If you know the unit, declare it with <strong>Edit &gt; Set Properties…</strong> (the field <em>yunit</em>, e.g. <code class="docutils literal notranslate"><span class="pre">1e-17</span> <span class="pre">erg/(Angstrom</span> <span class="pre">s</span> <span class="pre">cm^2)</span></code>): the values are not changed. <strong>Flux &gt; Calibrate from Magnitudes</strong> gives the flux a physical unit by calibrating it. The archives of Astrocook 1 and the archives whose flux has no unit open in arbitrary units; an archive with a unit keeps it.</p>
 </div>
 <div class="admonition note" id="getting-started-telluric">
 <p class="admonition-title">Note</p>
@@ -887,8 +887,8 @@ so for those steps.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -921,7 +921,7 @@ so for those steps.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

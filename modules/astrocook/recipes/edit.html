@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>astrocook.recipes.edit &#8212; Astrocook 2.9.2 documentation</title>
+    <title>astrocook.recipes.edit &#8212; Astrocook 2.9.3 documentation</title>
   
   
   
@@ -25,28 +25,28 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../static/css/custom.css?v=e8a3a7b7" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../static/documentation_options.js?v=8baa6ad3"></script>
+    <script src="../../../static/documentation_options.js?v=2fd2eeca"></script>
     <script src="../../../static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'modules/astrocook/recipes/edit';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.9.2" />
+  <meta name="docsearch:version" content="2.9.3" />
   
     
     <script src="../../../static/searchtools.js"></script>
@@ -695,11 +695,11 @@
         <span class="s2">"brief"</span><span class="p">:</span> <span class="s2">"Apply expression to columns."</span><span class="p">,</span>
         <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"tutorials/editing_data.html#arithmetic-on-columns"</span><span class="p">,</span>
         <span class="s2">"menu"</span><span class="p">:</span> <span class="s2">"Edit &gt; Apply &amp;Expression"</span><span class="p">,</span>
-        <span class="s2">"details"</span><span class="p">:</span> <span class="s2">"Evaluates an expression of the columns (NumExpr: + - * / **, comparisons, sqrt, exp, log, log10, abs, where, sum, min, max, ...) and writes it in a column, new or existing. The columns are named as in the GUI: λ (or lam), F, dF, cont, model, ...; e.g. 'F / cont', 'F * 2.0', 'log10(F)'. The axis (λ, λmin, λmax) is not written: x_convert converts it."</span><span class="p">,</span>
+        <span class="s2">"details"</span><span class="p">:</span> <span class="s2">"Evaluates an expression of the columns (NumExpr: + - * / **, comparisons, sqrt, exp, log, log10, abs, where, sum, min, max, ...) and writes it in a column, new or existing. The columns are named as in the GUI: λ (or lam), F, dF, cont, model, ...; e.g. 'F / cont', 'F * 2.0', 'log10(F)'. With λ, it transforms the axis and its edges in their unit (x_convert changes the unit)."</span><span class="p">,</span>
         <span class="s2">"params"</span><span class="p">:</span> <span class="p">[</span>
             <span class="c1"># Required (PR 8): with the defaults 'F' and 'F / dF' it</span>
             <span class="c1"># replaced the flux with its S/N</span>
-            <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"target_col"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="s2">"Column to write, e.g. 'snr': replaced if it exists, created otherwise; a name of letters, digits and _ (not the axis, λ, λmin, λmax)."</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"column"</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"target_col"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="s2">"Column to write, e.g. 'snr': replaced if it exists, created otherwise; a name of letters, digits and _; λ transforms the axis (not λmin, λmax, which follow it)."</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"column"</span><span class="p">},</span>
             <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"expression"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"default"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="s2">"Expression of the columns, e.g. 'F / dF' or 'F / cont'."</span><span class="p">},</span>
         <span class="p">],</span>
     <span class="p">},</span>
@@ -890,10 +890,12 @@
             <span class="k">return</span> <span class="n">name_str</span>
         <span class="k">return</span> <span class="n">internal_expression</span><span class="p">(</span><span class="n">name_str</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_column_to_write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_col</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">must_exist</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_column_to_write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_col</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">must_exist</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+                         <span class="n">axis</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The name in the data of the column a recipe writes, checked</span>
 <span class="sd">        (phase 6-quater, PR 8): a name usable in an expression, not the</span>
-<span class="sd">        axis (F127), and one of the spectrum if ``must_exist``.</span>
+<span class="sd">        axis (F127; with ``axis``, λ but not λmin and λmax, which follow</span>
+<span class="sd">        it: #874), and one of the spectrum if ``must_exist``.</span>
 <span class="sd">        :class:`InvalidParameter` otherwise."""</span>
         <span class="n">name</span> <span class="o">=</span> <span class="n">target_col</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
         <span class="n">internal</span> <span class="o">=</span> <span class="n">internal_column</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
@@ -901,9 +903,14 @@
             <span class="c1"># '' and 'a b' made columns that no expression could name</span>
             <span class="k">raise</span> <span class="n">InvalidParameter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"target_col: </span><span class="si">{</span><span class="n">target_col</span><span class="si">!r}</span><span class="s2"> is not a name of a column "</span>
                                    <span class="s2">"(letters, digits and _, not starting with a digit)"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">is_axis_column</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">axis</span> <span class="ow">and</span> <span class="n">is_axis_column</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">and</span> <span class="n">internal</span> <span class="o">!=</span> <span class="s1">'x'</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">InvalidParameter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"target_col: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is an edge of the pixels, which "</span>
+                                   <span class="s2">"follows λ: write λ, and the expression transforms "</span>
+                                   <span class="s2">"λmin and λmax too"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">is_axis_column</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">axis</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">InvalidParameter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"target_col: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is the axis, which this recipe "</span>
-                                   <span class="s2">"does not change (x_convert converts it)"</span><span class="p">)</span>
+                                   <span class="s2">"does not change (apply_expression transforms it, "</span>
+                                   <span class="s2">"x_convert converts its unit)"</span><span class="p">)</span>
         <span class="n">colnames</span> <span class="o">=</span> <span class="n">spec_of</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="p">)</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">colnames</span>
         <span class="k">if</span> <span class="n">must_exist</span> <span class="ow">and</span> <span class="n">internal</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">colnames</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">InvalidParameter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"target_col: there is no column </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">. The columns: "</span>
@@ -1268,7 +1275,7 @@
 <span class="sd">            A new :class:`~astrocook.session.session.Session` with the computed column.</span>
 <span class="sd">        """</span>
         <span class="c1"># The names of the GUI (or of the data) to those of the data</span>
-        <span class="n">target_col</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_column_to_write</span><span class="p">(</span><span class="n">target_col</span><span class="p">,</span> <span class="n">must_exist</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">target_col</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_column_to_write</span><span class="p">(</span><span class="n">target_col</span><span class="p">,</span> <span class="n">must_exist</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">expression</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_translate_ui_names</span><span class="p">(</span><span class="n">expression</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">expression</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">RecipeFailed</span><span class="p">(</span><span class="s2">"The expression is empty."</span><span class="p">)</span>
@@ -2189,8 +2196,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -2223,7 +2230,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
