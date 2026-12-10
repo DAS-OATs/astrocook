@@ -1685,3 +1685,281 @@ a lognormal around 25 km/s, not Hu et al. The sources added here
 (Boksenberg & Sargent 2015, Songaila 2001 Table 1, Churchill et al. 2003)
 are new to the priors; if 7a.1-bis takes its column ratios or its b from
 Boksenberg & Sargent 2015, the overlap is that paper.
+
+## 9. The prototype of step 1 (PR 7e.2, 9-10 December 2026)
+
+The first pass of 5.2 in the package, `astrocook/fitting/first_pass.py`
+(`first_pass(spec, rule=...)`, `first_pass_arrays(...)`), with the two
+rules of the stop of 5.3, each on its own path; measured by
+`benchmarks/first_pass_step1.py` on the nine windows of 7e.0 and on the
+development set of 7a.1-ter (16 realistic mocks, whole spectra). A
+prototype: nothing of the package calls it, no recipe, no number of the
+pipelines changed (the recipe `absorbers.first_pass` is in the chain of
+7e.5). `python benchmarks/first_pass_step1.py --report FILE` prints the
+tables below; the aggregate is `benchmarks/results/first_pass_step1.json`.
+
+### 9.1 What is in it, and what was learnt building it
+
+As written in 4.1-4.3 and 5.2, with these choices and corrections (each
+found on the first runs, each with its reason next to the code):
+
+- *The tellurics*: only layer 1 of 4.7, the column `telluric` when the
+  spectrum has one, applied *after* the LSF (the column is the observed
+  transmission, already at the resolution of the spectrum: interpolated on
+  the fine grid and convolved again it left residuals of 50 sigma in the B
+  band). Layers 2 and 3 are 7e.3; on telluric pixels a line costs T = 2
+  more, the stand-in of part (1) of the cycle rule. On the windows of 7e.0
+  the transmission of the mock is given as the column (exact, as the
+  template of 7e.0 was).
+- *The starting continuum* divides the flux by the telluric column and
+  holds the intervals without pixels (a gap, a clipped trough) by a weak
+  smoothing of the second differences of the coefficients: without it the
+  coefficients under the B band oscillated by 50 per cent.
+- *Lines in the whole window*: the seeds and the added lines are placed
+  anywhere in the window, not only in its core; an absorption of the
+  overlap left without a line was taken by the continuum and by lines at
+  b = 60 km/s (the continuum 8 per cent off over 4 nm). Every line born on
+  the path of a window is tested for its removal wherever it is (the seeds
+  in the overlap with a window already done were never tested: 7 spurious
+  seeds out of 21 lines on one red window at S/N 30).
+- *The settling sweep and the polish*: a window frees the coefficients
+  with their peak inside it (their support is four knot intervals, 16000
+  km/s in the forest) and the lines of its overlap, which reach the core of
+  the window before it. Each window stopped at chi2_nu 0.5 but the cores
+  of the forest ended at chi2 / N 4-39 under the final model. After each
+  zone every window is fitted once more, without moves, with its
+  neighbours in place, and the whole spline is refitted with the lines
+  fixed (a linear least squares); the two red windows next to the Ly-a
+  emission, which share the coefficients of its peak with the forest, are
+  settled again after it. With both the cores of the forest are at 0.5-0.8
+  (the errors of that mock 25 per cent high). A rule that kept free only
+  the lines whose whole profile is on the pixels of the window was tried
+  and was worse (chi2 / N up to 230): reverted.
+- *s_1* is the median over the cores of the red windows of the median of
+  the squared residuals of their unabsorbed pixels (over 0.455): the mean
+  of the squares, and even one median over all the pixels, was driven by
+  the window at the peak of the Ly-a emission (1.21 on a mock whose true
+  scale is 0.8).
+- *The density of 5.3 as written* (`rule="density"`): the populations of
+  `evidence.py` at the position of the line, both lines of each doublet,
+  the Lyman series to Ly-e, the other metals of the placeholder at the rate
+  of the SiIV, the unidentified lines at 10 per unit z (a free parameter),
+  the proximity zone a linear ramp to 0.3 over 3000 km/s (a placeholder),
+  the edge at z_em smoothed by 500 km/s. The cost of a line is -2 ln(1 -
+  exp(-mu)), mu the expected number of lines within its posterior volume
+  (lambda g(b) sqrt(det 2 pi Sigma)): -2 ln mu, the form of 5.3, when mu is
+  small, and 0 when a line there is certain (the Laplace form alone goes
+  negative for a poorly constrained line in a dense zone, and then any
+  line is free). Sigma is the marginal posterior covariance of the line,
+  with the weak curvature of `WEAK_WIDTHS`.
+- *The order of magnitude of 5.3 was wrong on the red side.* Computed with
+  the populations as they are after 7e.1-bis, the density of the lines at
+  720 nm (z_em 4.5) at the column of a weak line (log N 12.5 as Ly-a) is
+  4 times below that of the forest at z 4, not 85: the incidence of the CIV
+  was raised by 4 in 7e.1-bis (F182), both lines of a doublet count, and
+  the placeholder metals (AlII and MgI above all, whose strong lines put a
+  weak free line at a low column, where a slope of 1.8 is steep) add twice
+  the CIV, SiIV and MgII together. A weak line on the red side costs about
+  8, not 20. Hence a third variant, measured next to the two of the plan:
+  `density_lit` (`literature_density`), the H I, CIV, SiIV and MgII only,
+  their f(N) flat below the columns where the slopes were measured
+  (`LOGN_MEASURED`: the H I from 12.3, the metals from about 12; to be
+  verified on the articles).
+
+### 9.2 The windows of 7e.0
+
+The nine windows (red and forest, R 45000 at S/N 30 and 100, R 8900 at
+S/N 30, seeds 0-2), each run as a spectrum of its own (the spline and the
+windows of the prototype on its pixels: one or two windows), the telluric
+transmission of the mock as the column. Pooled by point (the medians of
+the continuum over the three seeds, its scatter between them, the spurious
+lines over the lines fitted):
+
+| window | R | S/N | rule | continuum % | scatter % | spurious | completeness min | log N >= 13 found |
+|---|---|---|---|---|---|---|---|---|
+| red | 45000 | 30 | fallback | +0.02 | 0.06 | 0/33 | 1.00 | |
+| red | 45000 | 30 | density | +0.08 | 0.08 | 0.42 | 1.00 | |
+| red | 45000 | 30 | density_lit | +0.02 | 0.05 | 0.11 | 1.00 | |
+| red | 45000 | 100 | fallback | -0.01 | 0.01 | 0/30 | 1.00 | |
+| red | 45000 | 100 | density | +0.02 | 0.03 | 0.42 | 1.00 | |
+| red | 45000 | 100 | density_lit | -0.00 | 0.01 | 0.09 | 1.00 | |
+| red | 8900 | 30 | fallback | -0.11 | 0.06 | 0/21 | 0.83 | |
+| red | 8900 | 30 | density | -0.03 | 0.10 | 0.25 | 0.83 | |
+| red | 8900 | 30 | density_lit | -0.09 | 0.11 | 0.19 | 0.83 | |
+| forest | 45000 | 30 | fallback | +0.15 | 2.04 | 0.012 | 0.67 | 0.77 |
+| forest | 45000 | 30 | density | -1.92 | 2.13 | 0.012 | 0.67 | 0.77 |
+| forest | 45000 | 30 | density_lit | -0.91 | 0.63 | 0.016 | 0.66 | 0.77 |
+| forest | 45000 | 100 | fallback | +1.32 | 1.35 | 0.031 | 0.67 | 0.82 |
+| forest | 45000 | 100 | density | +0.68 | 1.77 | 0.017 | 0.69 | 0.81 |
+| forest | 45000 | 100 | density_lit | +1.14 | 2.35 | 0.027 | 0.66 | 0.81 |
+| forest | 8900 | 30 | fallback | -8.72 | 8.01 | 0.006 | 0.54 | 0.66 |
+| forest | 8900 | 30 | density | -7.86 | 7.63 | 0.006 | 0.54 | 0.65 |
+| forest | 8900 | 30 | density_lit | -8.04 | 7.78 | 0.006 | 0.54 | 0.66 |
+
+Against 7e.0-bis (section 2): on the red side the fallback (BIC) has no
+spurious line at all (0.06, 0.09, 0 there) at a completeness of 1, the
+continuum at the floor (|bias| <= 0.03 per cent at R 45000); the doublets
+from the fitted wavelengths (the test of 7e.0) 43 of the 54 true doublets
+with both lines fitted (0.80; 0.91 in 7e.0), no false pair. In the forest at R 45000 the
+continuum is as in 7e.0-bis under SpIC_H (-1.75 / +0.37 there), one window
+of three at S/N 100 off by 4 per cent as there; at R 8900 it fails as it
+did (-8.7 per cent, scatter 8). *The errors* (F29), each window at S/N 100
+with dy times 0.8 and 1.25: on the red side s_1 finds 1.23-1.29 and
+0.78-0.82 (the truth 1.25 and 0.8) and the stop uses it: the lines are the
+same as with the right errors under the fallback (no spurious line either
+way; in 7e.0-bis +30 lines in the H2O window at 0.8); the forest windows
+alone have no red side and no s_1 (in a whole spectrum they take that of
+the red side: 9.3).
+
+### 9.3 The development set
+
+The 16 mocks of 7a.1-ter, whole spectra (441-765 nm at z_em 3.5), the z_em
+perturbed by 500 km/s as the benchmark; 48 runs, 4.1 hours on 4 cores.
+Per mock, the red side (the completeness of the detectable metal lines,
+>= 3 sigma, and the spurious lines: fitted with no true line of >= 1 sigma
+within 20 km/s), the forest (the median of the continuum over the true one
+and half its 16-84 interval; the Ly-a of 13 <= log N < 17.2 found), the
+Ly-b region, the scale found against the true one (the inverse of the
+injected `error_scale`):
+
+| mock | rule | red: metals | red: spurious | forest: cont % (scatter) | Ly-a >= 13 | Ly-b: cont % | s (true) | min |
+|---|---|---|---|---|---|---|---|---|
+| base_z2.5 | fallback | 0.88 | 6/238 | +0.22 (1.6) | 0.98 | -1.0 | 1.00 (1.00) | 11 |
+| base_z2.5 | density | 0.90 | 53/309 | +0.07 (2.1) | 0.96 | -1.1 | 1.00 | 11 |
+| base_z2.5 | density_lit | 0.89 | 19/264 | +0.26 (1.8) | 0.97 | -1.3 | 1.00 | 14 |
+| base_z3.5_snr100 | fallback | 0.95 | 13/464 | +0.00 (2.0) | 0.92 | -1.1 | 0.80 (0.80) | 51 |
+| base_z3.5_snr100 | density | 0.95 | 89/564 | +0.56 (4.0) | 0.93 | -0.8 | 0.79 | 37 |
+| base_z3.5_snr100 | density_lit | 0.95 | 44/502 | +0.25 (1.7) | 0.92 | -1.1 | 0.79 | 35 |
+| base_z4.5 | fallback | 0.91 | 10/428 | -6.1 (4.8) | 0.74 | -10.1 | 1.00 | 24 |
+| base_z4.5 | density | 0.92 | 42/509 | -7.1 (6.6) | 0.73 | -5.9 | 1.00 | 28 |
+| r8900 | fallback | 0.67 | 4/119 | -4.5 (5.4) | 0.74 | -3.4 | 1.00 | 5 |
+| r8900 | density | 0.72 | 19/149 | -4.4 (5.4) | 0.73 | -4.7 | 1.00 | 4 |
+| snr10 | fallback | 0.78 | 1/142 | -3.3 (2.9) | 0.84 | -2.1 | 1.00 | 7 |
+| snr10 | density | 0.86 | 40/222 | -3.5 (3.3) | 0.82 | -4.6 | 1.00 | 7 |
+| dla | fallback | 0.84 | 1/270 | -1.4 (7.7) | 0.88 | -2.2 | 1.00 | 17 |
+| subdla_lls | fallback | 0.91 | 10/433 | -10.4 (6.1) | 0.73 | -17.4 | 1.00 | 20 |
+| crowded_r45000 | fallback | 0.84 | 1/303 | -0.7 (3.5) | 0.89 | -2.0 | 1.00 | 17 |
+| crowded_r8900 | fallback | 0.63 | 6/141 | -6.0 (5.5) | 0.75 | -4.0 | 1.00 | 5 |
+| forest_metals | fallback | 0.83 | 1/279 | -0.5 (4.2) | 0.90 | -1.7 | 1.00 | 17 |
+| telluric | fallback | 0.88 | 252/704 | -6.7 (6.4) | 0.72 | -14.0 | 1.13 (1.00) | 22 |
+| telluric_column | fallback | 0.84 | 10/411 | -6.5 (6.5) | 0.74 | -12.6 | 1.00 | 21 |
+| proximity | fallback | 0.84 | 6/274 | -1.3 (1.8) | 0.90 | -2.3 | 1.00 | 25 |
+| bal | fallback | 0.77 | 64/314 | -1.4 (9.3) | 0.89 | -1.7 | 1.00 | 17 |
+| emission | fallback | 0.87 | 5/237 | +0.3 (3.4) | 0.96 | -0.9 | 1.00 | 12 |
+| control | fallback | 1.00 | 2/45 | +0.2 (4.2) | 0.90 | -1.4 | 1.00 | 11 |
+| control | density | 1.00 | 71/114 | -0.1 (2.2) | 0.90 | -0.8 | 1.00 | 11 |
+| control | density_lit | 1.00 | 33/76 | -0.8 (1.4) | 0.90 | -1.3 | 1.00 | 11 |
+
+(The rows of every rule for every mock: `--report`.) Pooled over the 16
+mocks:
+
+| rule | red: spurious | metals: median (min) | forest: bias, scatter (medians) | cores in the chi2 band | windows at the cap | time (median) |
+|---|---|---|---|---|---|---|
+| fallback | 392/4802 = 0.082 | 0.84 (0.63) | -1.4 %, 4.5 % | 0.60 | 1/542 | 17 min |
+| density | 1178/6108 = 0.193 | 0.88 (0.72) | -1.4 %, 4.6 % | 0.68 | 3/542 | 18 min |
+| density_lit | 672/5416 = 0.124 | 0.87 (0.67) | -1.6 %, 4.1 % | 0.71 | 0/542 | 18 min |
+
+Without the two cases that step 1 does not yet cover (`telluric`, a
+combined spectrum with no column: layers 2 and 3 of 4.7, 7e.3; `bal`, the
+trough fitted with free lines: 7e.4), the fallback leaves 76/3784 = 0.020
+spurious lines on the red side, the density 0.13, the literature 0.07. The
+spurious lines of the density are noise and not tellurics (5 of 1178 on
+telluric pixels): the `control` mock, isolated metals on a clean red side,
+gets 71 spurious lines out of 114 under the density, 2 out of 45 under
+the fallback.
+
+### 9.4 Against the thresholds
+
+- *The spurious lines of the red side at a completeness >= 0.9* (5 per
+  cent, met by BIC in 7e.0-bis): met by the fallback (0 on the windows, 2
+  per cent on the development set without the cases of 7e.3 and 7e.4);
+  not by the density (0.42 and 0.19) nor by its literature variant (0.09-
+  0.19 and 0.07-0.12). The completeness of the metals: 1.00 on the windows
+  at R 45000 for every rule; on the development set 0.84 under the
+  fallback against 0.88 under the density (the density keeps the weakest
+  true lines too, with five times the spurious ones), below 0.9 in most
+  mocks for every rule (the realistic mocks count every line of >= 3 sigma
+  of the equivalent width, the blends and the lines in the gaps and at the
+  edges included; at R 8900 0.63-0.72).
+- *The continuum of the forest* (the -5.5 per cent of BIC at S/N 30 in
+  7e.0-bis against the -1.75 of SpIC_H): the three rules alike, the
+  fallback +0.15 / +1.32 per cent at R 45000 on the windows, -1.4 per cent
+  (scatter 4.5) on the development set. Not met at R 8900 (-4 to -9 per
+  cent, every rule) and at z_em 4.5 (-6 to -10 per cent): the forest of the
+  mocks at z 4 (F187, recalibrated in 7a.1-bis) is the hard case of 7e.0
+  again. Decision 2: the prior on the shape of the continuum of the forest
+  is needed at R 8900; it was not added here (a PR of its own, the plan
+  allows it, after this checkpoint).
+- *The chi2 band* (cores within 1 +- 3 sqrt(2 / N)): 0.60-0.71 of the cores.
+  Two thirds of those outside are below (146 against 69 under the
+  fallback: the free lines describe some noise exactly; the band is
+  narrow, +-0.08 on a core of 3000 pixels); the median chi2 / N of the
+  cores is 0.93-1.04 in every mock but `telluric` (0.82, its errors scaled
+  by 1.13).
+- *The errors* (F29): found within 0.01-0.04 of the truth on the windows
+  and on the mock with the errors 25 per cent high (0.79-0.80 for 0.80),
+  used by the stop, and the lines then the same as with the right errors.
+  The `telluric` mock (no column) gives 1.11-1.13: its telluric residuals
+  on the red side, which the 5 per cent margin does not absorb; with the
+  column, 1.00. s_0 is reported but not used: on the rebinned noise of the
+  realistic mocks it is 0.78-0.89 at lag 1 and close to s_1 at lags 2-3, the
+  correlation of the pixels predicted in 4.2.
+- *The cycle rule*: 1 window of 542 at the cap under the fallback, 3 under
+  the density (7e.0-bis: 10 of 120 paths, on telluric residuals).
+- *The time*: 17-18 minutes per spectrum on one core (median; 5 minutes at
+  R 8900, 50 at S/N 100), 34 windows; under an hour as asked.
+
+### 9.5 Reading, for the checkpoint with Guido
+
+1. *The stop of a window: the fallback.* BIC outside the forest and SpIC_H
+   in it, each on its own path, meets every threshold that the density
+   rule meets and the one that decides, the spurious lines of the red side
+   (0-2 per cent against 13-42). In the forest the three rules give the
+   same continuum and the same lines: the choice there costs nothing.
+2. *The density rule of 5.3 does not hold on the red side, and the reason
+   is the prior, not the form.* With the populations of `evidence.py` as
+   they are after 7e.1-bis, the density of weak lines (log N 11.5-12 as a
+   Ly-a) on the red side is a quarter of that of the forest at z 4 (9.1),
+   not 1/85 as 5.3 estimated: a weak line costs about 8 and noise peaks of
+   3-3.5 sigma pass. Even with the populations of the literature only and
+   their f(N) not continued below the measured columns, a weak line costs
+   about 11-12 (the SpIC_H of 7e.0-bis, with the same excess). The Laplace
+   form is right if the prior is: the prior says that a red side has tens
+   of weak metal lines per window below log N 12, which the mocks do not
+   have (their metals start at log N 12: the measure on the mocks counts
+   those lines as spurious by construction, and a real spectrum may well
+   have them). So the question the mocks cannot answer is whether the
+   weak lines that the density keeps on a real red side are real; the
+   twins and the development spectra (7a.3, 7a.4) can. What the density
+   would need to compete: a density of the weak metal lines measured below
+   log N 12 (not extrapolated), or a cost for the trials (the
+   look-elsewhere of 2.6) that a density per km/s does not carry.
+3. *Decision 8* (the comparison of hypotheses in the same form): follows
+   from 1. With the fallback chosen, decision 1 of 30 November 2026 stays:
+   SpIC_H with the evidence on the near-ties; the density stays an option
+   of the prototype (`rule="density"`, and `literature_density`), for the
+   real spectra.
+4. *What step 1 leaves to the next PRs*: the forest at R 8900 and at z 4.5
+   (the prior on the shape, decision 2, its own PR); the Ly-b region (-1 to
+   -17 per cent: its density of lines is that of two series and its
+   continuum is the extrapolation of the forest, 4.3 item 3); a combined
+   spectrum without the column (36 per cent spurious lines on the red
+   side: 7e.3); the BAL trough (20 per cent, the scatter of the forest 9:
+   7e.4); the DLA and the sub-DLA (the forest -1 to -10 per cent: 7e.4).
+   The fixes of 9.1 (the settling sweep, the polish, the seeds tested in
+   the overlap) belong in the design of 5.2.
+
+What this does not say: the development set is one seed per case; the
+density was measured with the placeholder of the unidentified lines (10
+per unit z) and of the proximity zone as they are; `LOGN_MEASURED`
+approximate. The real spectra are the measure that decides point 2.
+
+### 9.6 Decided at the checkpoint (Guido, 10 December 2026)
+
+- *The stop of a window*: the fallback, BIC outside the forest and SpIC_H
+  in it, each on its own path (the default of `first_pass`). The density
+  of 5.3 stays an option of the prototype (`rule="density"`,
+  `literature_density`), to be measured again on the real spectra (F191).
+- *Decision 8*: unchanged. The comparison of hypotheses stays SpIC_H with
+  the evidence of 7c.4d-quater on the near-ties (decision 1 of 30 November
+  2026).

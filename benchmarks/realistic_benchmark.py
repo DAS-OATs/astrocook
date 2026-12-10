@@ -606,14 +606,16 @@ def forest_continuum(truth, spec, true_cont):
 
 
 def error_scale_estimate(session):
-    """The scale of the errors found by the chain (7e.2, F29); None until
-    the chain has one."""
+    """The scale of the errors found by the chain (F29); None until the
+    chain has one (the chain of 7e.5: the prototype of 7e.2 is measured on
+    the development set by ``first_pass_step1.py``, not by this module)."""
     return None
 
 
 def spurious_at_completeness(session, truth):
     """The spurious lines at completeness >= 0.9 of the free lines of step
-    1 (7e.0-bis; 7e.2); None until the chain has free lines."""
+    1 (7e.0-bis); None until the chain has free lines (7e.5: the prototype
+    of 7e.2 is measured by ``first_pass_step1.py``)."""
     return None
 
 
