@@ -18,8 +18,9 @@ the names of the file and, where the file says it, a unit:
 
 The columns are found by name with :func:`find_column` (exact name first,
 then ignoring the case). The axis (:func:`axis_of`) is in the unit of the
-file, or without one in nm for a text file (as the ASCII loaders) and by
-the rule of the FITS loaders for a FITS file (Å above 3000, nm below).
+file, or without one by :func:`default_axis_unit` (Å above 3000, nm below),
+for a text file as for a FITS file (F195: a text file was in nm whatever its
+values, and a Molecfit table in Å was read ten times too red).
 
 Used by ``import_model`` and by the loader of the ASCII spectra with named
 columns (FT2), which share the names below.
@@ -248,13 +249,21 @@ def read_table(path: str, wanted: Sequence[str] = ()) -> Table:
     return _read_text(path)
 
 
+def default_axis_unit(x) -> au.UnitBase:
+    """The unit of an axis whose file gives none: Å if its median is above
+    3000, nm below (the rule of the FITS loaders; F195 for the text files).
+    The threshold separates the optical and near-infrared spectra in Å
+    (above 3000) from those in nm (below 3000, up to 3 micron); a spectrum
+    in Å bluer than 3000 (the ultraviolet) needs a unit in its file."""
+    return au.Angstrom if np.nanmedian(np.asarray(x, dtype=float)) > 3000 else au.nm
+
+
 def axis_of(table: Table):
     """The axis of a table and the edges of its pixels, as quantities:
     ``x``, ``xmin``, ``xmax`` (the edges halfway between the centres if the
     table has none); the first column of a text table without a header;
     ValueError without an axis. The unit is that of the
-    file; without one, nm for a text file and the rule of the FITS loaders
-    for a FITS file (Å above 3000, nm below)."""
+    file; without one, :func:`default_axis_unit` (Å above 3000, nm below)."""
     name = find_column(table, AXIS_NAMES)
     if name is None and table.colnames and table.colnames[0] == 'col1':
         name = 'col1'  # a text table without a header: the first column
@@ -264,10 +273,7 @@ def axis_of(table: Table):
     x = np.asarray(table[name], dtype=float)
     unit = known_unit(table[name].unit)
     if unit is None or unit == au.dimensionless_unscaled:
-        if table.meta.get(FORMAT_KEY) == 'fits' and np.nanmedian(x) > 3000:
-            unit = au.Angstrom
-        else:
-            unit = au.nm
+        unit = default_axis_unit(x)
     lo_name = find_column(table, XMIN_NAMES, exclude=(name,))
     hi_name = find_column(table, XMAX_NAMES, exclude=(name,))
     if lo_name is not None and hi_name is not None:
