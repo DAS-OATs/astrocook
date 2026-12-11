@@ -115,6 +115,12 @@ def detect_file_format(file_path: str) -> str:
                any(w in ext_names for w in ['WAVEDATA_VAC_BARY', 'WAVEDATA_AIR']):
                 return "espresso_s2d_fits"
 
+            # 3.5 ESPRESSO 1D product corrected for the tellurics by Molecfit
+            # (F195: the generic loader took the TELLURIC_DATA extension,
+            # its wavelength in micron as Å, its flux not corrected, no error)
+            if _is_espresso_telluric_corr(hdul):
+                return "espresso_telluric_corr"
+
             # 4. X-Shooter Binary Table (Standard ESO)
             instrume = hdul[0].header.get('INSTRUME', '').upper()
             if ('XSHOOTER' in instrume) and 'BinTableHDU' in str(type(hdul[-1])):
@@ -571,9 +577,10 @@ def load_simple_csv(file_path: str, **kwargs) -> SpectrumData:
       the units assumed).
     - A file whose header names ``x``, ``y`` and ``dy`` (written by
       ``export_ascii`` before PR 8-bis): the columns by name, the axis in
-      nm, the flux in arbitrary units (F129: by position, so the file of the
+      nm (Å above 3000, F195), the flux in arbitrary units (F129: by position, so the file of the
       whole spectrum, ``x,xmin,xmax,y,dy,...``, gave ``xmin`` as the flux).
-    - Any other: the first three columns are x (nm), y and dy, by position,
+    - Any other: the first three columns are x (nm; Å above 3000, F195),
+      y and dy, by position,
       with a header of any names or without one (F100: the first line was
       always taken as the names, and a file of numbers only did not open);
       the flux in arbitrary units (PR 8-bis: erg/(Angstrom s cm2) was
@@ -595,7 +602,9 @@ def load_simple_csv(file_path: str, **kwargs) -> SpectrumData:
     # 1. Extract raw numpy arrays
     x, y, dy = (np.asarray(data[name], dtype=float) for name in data.colnames[:3])
 
-    # 2. Define Units (You can pass these in kwargs if dynamic)
+    # 2. Define Units: the axis by the rule of the files without a unit, in
+    # nm (F195: always nm, and an axis in Å was read ten times too red)
+    x = x * (1 * tables.default_axis_unit(x)).to_value(au.nm)
     x_unit = au.nm
     y_unit = ARBITRARY_FLUX  # PR 8-bis: erg/(Angstrom s cm2) was assumed
 
@@ -621,7 +630,8 @@ def load_simple_csv(file_path: str, **kwargs) -> SpectrumData:
 
 def _load_named_csv(table: Table, file_path: str) -> SpectrumData:
     """A CSV file whose columns are known by name (see :func:`load_simple_csv`):
-    without a unit, the axis is in nm and the flux in arbitrary units."""
+    without a unit, the axis is in Å above 3000 and in nm below (F195) and
+    the flux in arbitrary units."""
     return spectrum_from_table(table, file_path, 'simple_csv_loader')
 
 
@@ -637,7 +647,9 @@ def spectrum_from_table(table: Table, file_path: str, origin: str) -> SpectrumDa
     :mod:`astrocook.io.tables`: ``x``/``lam``/``wave``, ``y``/``F``/``flux``,
     ``dy``/``dF``/``err``, the edges ``xmin``/``lammin`` and
     ``xmax``/``lammax``); the other columns are auxiliary. Without a unit,
-    the axis is in nm and the flux in arbitrary units; a flux column
+    the axis is in Å above 3000 and in nm below
+    (:func:`astrocook.io.tables.default_axis_unit`, F195) and the flux in
+    arbitrary units; a flux column
     (``cont``, ``model``) without a unit is in the unit of the flux, any
     other dimensionless. A telluric transmission (``trans_molecfit``,
     ``mtrans``, ``TELLURIC``) goes to ``telluric`` (phase 7-ter, T2;
@@ -670,15 +682,25 @@ def spectrum_from_table(table: Table, file_path: str, origin: str) -> SpectrumDa
         return np.asarray(table[name], dtype=float), known_unit(table[name].unit)
 
     x, x_unit = values_unit(x_name)
-    x_unit = x_unit if x_unit is not None and x_unit != au.dimensionless_unscaled else au.nm
+    # Without a unit, the axis by the rule of the files without one, in nm as
+    # the FITS loaders (F195: always nm, and an axis in Å read ten times too
+    # red); edges without a unit are in the unit of the axis
+    scale = 1.0
+    if x_unit is None or x_unit == au.dimensionless_unscaled:
+        scale = (1 * tables.default_axis_unit(x)).to_value(au.nm)
+        x, x_unit = x * scale, au.nm
     y, y_unit = values_unit(y_name)
     y_unit = y_unit if y_unit is not None and y_unit != au.dimensionless_unscaled \
         else ARBITRARY_FLUX
     dy, dy_unit = values_unit(dy_name)
     x_col = DataColumn(x, x_unit, "Wavelength")
     if lo_name is not None and hi_name is not None:
-        xmin_col = DataColumn(values_unit(lo_name)[0], values_unit(lo_name)[1] or x_unit)
-        xmax_col = DataColumn(values_unit(hi_name)[0], values_unit(hi_name)[1] or x_unit)
+        def edge(name):
+            values, unit = values_unit(name)
+            if unit is None or unit == au.dimensionless_unscaled:
+                return DataColumn(values * scale, x_unit)
+            return DataColumn(values, unit)
+        xmin_col, xmax_col = edge(lo_name), edge(hi_name)
     else:
         if lo_name is not None:
             used.remove(lo_name)
@@ -721,8 +743,8 @@ def load_ascii_table(file_path: str, **kwargs) -> SpectrumData:
     spaces, tabs or commas, named by a header line, also commented
     (``# x xmin xmax y dy``), read by :func:`astrocook.io.tables.read_table`
     and taken by name (:func:`spectrum_from_table`). Without a header, the
-    first three columns are x (nm), y and dy, by position, as for the CSV
-    files. A file with a telluric model and no flux (e.g. the Molecfit
+    first three columns are x, y and dy, by position, as for the CSV
+    files (x in Å above 3000, nm below, F195). A file with a telluric model and no flux (e.g. the Molecfit
     models ``# x xmin xmax trans_molecfit dy``) is refused, with a message
     that points to *File > Import Model...* (FT1: the loader of
     ``TRANS_MOLECFIT`` files read the columns wave, flux, error separated by
@@ -951,6 +973,78 @@ def load_espresso_s2d_fits(file_path: str, **kwargs) -> SpectrumData:
         )
 
     
+def _is_espresso_telluric_corr(hdul) -> bool:
+    """Whether a FITS file is a 1D product of the ESPRESSO pipeline corrected
+    for the tellurics by Molecfit (``PRO CATG = SCIENCE_TELLURIC_CORR``): the
+    first extension a table with ``wavelength`` and ``flux_cal``, and the
+    Molecfit extension ``TELLURIC_DATA``."""
+    if len(hdul) < 2 or not isinstance(hdul[1], fits.BinTableHDU):
+        return False
+    names = {h.name.upper() for h in hdul}
+    cols = {c.name.lower() for c in hdul[1].columns}
+    return 'TELLURIC_DATA' in names and {'wavelength', 'flux_cal', 'error_cal'} <= cols
+
+
+@register_loader("espresso_telluric_corr")
+def load_espresso_telluric_corr(file_path: str, **kwargs) -> SpectrumData:
+    """
+    Loader of the 1D products of the ESPRESSO pipeline corrected for the
+    tellurics by Molecfit (``*_SCIENCE_TELLURIC_CORR*.fits``, F195).
+
+    The first extension holds the spectrum: ``wavelength`` (Å, the frame of
+    the science product), ``flux_cal`` and ``error_cal`` (with their
+    ``TUNIT``); ``WAVE_TV`` is the wavelength in the frame of the tellurics
+    (topocentric), not read. The flux is already corrected: on the file of
+    F195 ``flux_cal`` is the ``cflux`` of ``TELLURIC_DATA``, which is its
+    ``flux`` divided by ``mtrans``; so the spectrum has the flag
+    ``TELLURIC_CORRECTED``. The Molecfit transmission ``mtrans`` of
+    ``TELLURIC_DATA`` (one row per pixel, the same order) goes to the column
+    ``telluric``, for the identification and the masks; it is not read if
+    its length differs.
+    """
+    with fits.open(file_path) as hdul:
+        header = hdul[0].header
+        table = tables._hdu_table(hdul[1])
+        mtrans = None
+        tell = hdul['TELLURIC_DATA'].data
+        if tell is not None and 'mtrans' in tell.columns.names:
+            mtrans = np.asarray(tell['mtrans'], dtype=float).reshape(-1)
+
+        wave = table['wavelength']
+        x_file_unit = known_unit(wave.unit) or au.Angstrom
+        x = (np.asarray(wave, dtype=float) * x_file_unit).to_value(au.nm)
+        y = np.asarray(table['flux_cal'], dtype=float)
+        dy = np.asarray(table['error_cal'], dtype=float)
+        y_unit = _flux_unit(hdul[1].columns['flux_cal'].unit, "the TUNIT of flux_cal")
+
+        aux_cols = {}
+        if mtrans is not None and len(mtrans) == len(x):
+            aux_cols[TELLURIC_COLUMN] = DataColumn(
+                mtrans, au.dimensionless_unscaled, "Telluric Model Transmission")
+        elif mtrans is not None:
+            logger.warning(f"The telluric transmission (mtrans) of {file_path} has "
+                           f"{len(mtrans)} pixels, the spectrum {len(x)}: not read.")
+
+        order = np.argsort(x, kind='stable')
+        x, y, dy = x[order], y[order], dy[order]
+        aux_cols = {k: DataColumn(c.values[order], c.unit, c.description)
+                    for k, c in aux_cols.items()}
+
+        x_col = DataColumn(x, au.nm, "Wavelength")
+        xmin_col, xmax_col = _auto_limits(x, au.nm)
+        meta = dict(header)
+        meta['ORIGIN'] = 'espresso_telluric_corr_loader'
+        meta['FILENAME'] = file_path
+        meta[TELLURIC_CORRECTED] = True
+
+        return SpectrumData(
+            x=x_col, xmin=xmin_col, xmax=xmax_col,
+            y=DataColumn(y, y_unit, "Flux"), dy=DataColumn(dy, y_unit, "Error"),
+            aux_cols=aux_cols,
+            meta=meta
+        )
+
+
 @register_loader("xshooter_fits")
 def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
     """
@@ -1178,8 +1272,9 @@ def load_generic_spectrum(file_path: str, **kwargs) -> SpectrumData:
         cols = {c.name.upper(): c.name for c in data.columns}
 
         # -- Wavelength --
-        if 'WAVE' in cols: x = data[cols['WAVE']]
-        elif 'LAMBDA' in cols: x = data[cols['LAMBDA']]
+        x_name = None
+        if 'WAVE' in cols: x_name = cols['WAVE']; x = data[x_name]
+        elif 'LAMBDA' in cols: x_name = cols['LAMBDA']; x = data[x_name]
         elif 'LOGLAM' in cols: 
             x = 10**data[cols['LOGLAM']] # SDSS style
         else:
@@ -1218,8 +1313,13 @@ def load_generic_spectrum(file_path: str, **kwargs) -> SpectrumData:
         x, y, dy = x[valid_mask], y[valid_mask], dy[valid_mask]
 
         # 5. Units & Sort
-        # Heuristic: Angstroms vs nm
-        x, x_unit = _x_unit_heuristics(x)
+        # The unit of the file (TUNIT), in nm; without one, the heuristic
+        # (F195: the TUNIT was ignored, and an axis in micron was read as Å)
+        file_unit = tables._fits_unit(data.columns[x_name].unit) if x_name else None
+        if file_unit is not None and file_unit.physical_type == 'length':
+            x, x_unit = (np.asarray(x, dtype=float) * file_unit).to_value(au.nm), au.nm
+        else:
+            x, x_unit = _x_unit_heuristics(x)
 
         # Sort by wavelength (crucial for Astrocook)
         sort_idx = np.argsort(x)
