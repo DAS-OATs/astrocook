@@ -506,7 +506,8 @@ def identification_metrics(truth, systems, spec):
                     if min(_dv(z, c.z) for c in s["components"]) <= MATCH_KMS]
             if not hits:
                 false += 1
-                false_associated += any(c.series == species and _dv(z, c.z) <= MATCH_KMS
+                false_associated += any(rb.species_of(c.series) == species
+                                        and _dv(z, c.z) <= MATCH_KMS
                                         for c in truth.components)
             elif hits[0] in found:
                 duplicates += 1
@@ -543,7 +544,7 @@ def _true_systems(truth):
     out = {}
     by_kind = {}
     for c in truth.components:
-        kind = "HI" if _is_lyman(c.series.split(",")[0]) else c.series
+        kind = rb.species_of(c.series)  # F194: a list of transitions by its ion
         by_kind.setdefault(kind, []).append(c)
     for kind, comps in by_kind.items():
         comps = sorted(comps, key=lambda c: c.z)
@@ -1155,7 +1156,7 @@ def _is_default_lya(cand):
 def _matches_truth(cand, truth):
     """A metal candidate with a true component of its series within
     MATCH_KMS (associated absorbers included)."""
-    return any(c.series == cand["series"] and _dv(cand["z"], c.z) <= MATCH_KMS
+    return any(rb.species_of(c.series) == cand["series"] and _dv(cand["z"], c.z) <= MATCH_KMS
                for c in truth.components)
 
 
@@ -1364,6 +1365,9 @@ def run_realistic_point(case):
     realistic = rb.realistic_metrics(mock, added, tmap, cont.spec, fitted, true,
                                      match_components(fitted, true), MATCH_KMS, systems,
                                      detectable, fit)
+    realistic["transitions"] = rb.transition_metrics(
+        truth, tmap, spec, systems, _candidates(ident.spec), MATCH_KMS,
+        equivalent_width_ang)
     times["metrics"] = time.time() - t0
     damped = [s for s in mock.systems if s["kind"] == "damped"]
     return dict(
@@ -1728,6 +1732,30 @@ def compare_realistic(summary, reference):
         print(f"{key:32s}{fmt(old):>12s}{fmt(value):>12s}{mark}")
 
 
+def print_transitions(tr):
+    """Print the metric per transition of 7a.6: the completeness of each
+    line and the purity of the candidates by W / sigma_W, and the
+    confusion between species."""
+    if not tr:
+        return
+    labels = rb.snr_bin_labels()
+    fmt = (lambda c: f"{c['fraction']:.2f} ({c['n']})" if c["fraction"] is not None
+           else "-")
+    print("per transition, by W / sigma_W " + " | ".join(labels))
+    for sp, ranks in tr["completeness"].items():
+        for rank, sides in ranks.items():
+            for side, cells in sides.items():
+                print(f"  completeness {sp:5s} {rank:6s} {side:6s} "
+                      + " | ".join(fmt(c) for c in cells))
+    for sp, sides in tr["purity"].items():
+        for side, cells in sides.items():
+            print(f"  purity       {sp:5s} {'':6s} {side:6s} "
+                  + " | ".join(fmt(c) for c in cells))
+    for sp, row in tr["confusion"].items():
+        print(f"  confusion {sp}: " + ", ".join(f"{k} {v}" for k, v in row.items())
+              + f"; missed {tr['missed'][sp]} of {tr['n_systems'][sp]} systems")
+
+
 def print_realistic(summary):
     """Print the key numbers of the metrics of 7a.1-ter."""
     r = summary.get("realistic")
@@ -1761,6 +1789,7 @@ def print_realistic(summary):
           f"{fmt(sat['frac_flagged'])} of the fitted; on the matched pairs true "
           f"{fmt(sat['frac_true_matched'])}, flagged {fmt(sat['frac_flagged_matched'])} "
           f"{sat['matched']}")
+    print_transitions(r.get("transitions"))
     print("forest transmission (z: true, forest alone, estimated, Becker et al. 2013): "
           + ", ".join(
         f"{z}: {v['t_true']:.3f} {v['t_forest']:.3f} {v['t_est']:.3f} {v['t_ref']:.3f}"

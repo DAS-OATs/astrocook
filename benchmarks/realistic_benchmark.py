@@ -53,6 +53,12 @@ al. (2013); the metrics of step 1 of 7e.0-bis that the current chain has
 (the bias and scatter of the continuum of the forest, chi2_nu; the
 spurious lines at completeness >= 0.9 and the ``error_scale`` found wait
 for the chain of 7e.2: ``None`` until then, the injected scale recorded).
+Since PR 7a.6, the metric per transition, as PILOT's (Pistis et al. 2026,
+`design/identification.md` section 2; :func:`transition_metrics`,
+``realistic.transitions``): the completeness of each line of the true
+systems and the purity of the candidates by W / sigma_W, the red side and
+the forest apart, and the confusion between species; and a component is
+of a species by :func:`species_of` (F194: the MgII of the low phase).
 """
 import dataclasses
 import hashlib
@@ -104,6 +110,12 @@ ISOLATION_B = 3.0
 SATURATED_TAU = 3.0
 #: The bins of the redshift of the Ly-a forest for its mean transmission
 TRANSMISSION_DZ = 0.25
+#: The edges of the bins of W / sigma_W of the metric per transition (PR
+#: 7a.6, after PILOT, `design/identification.md` section 2): a choice
+LINE_SNR_BINS = (0.0, 3.0, 5.0, 7.0, 10.0, 20.0, float("inf"))
+#: The b (km/s) of the window of the W measured at a candidate, combined
+#: with the instrumental FWHM: a choice (the b of the candidate is unknown)
+CANDIDATE_B_KMS = 10.0
 
 
 # --- The sets ------------------------------------------------------------
@@ -366,14 +378,33 @@ def _system_z(components):
     return float(np.sum(w * [c.z for c in metals]) / w.sum())
 
 
+def species_of(series):
+    """The species of a series: ``"HI"`` for the Lyman series, otherwise the
+    ion of its first transition (``"MgII"`` for both ``"MgII"`` and
+    ``"MgII_1025,...,MgII_2803"``, F194)."""
+    first = series.split(",")[0]
+    return "HI" if first.startswith("Ly") else first.split("_")[0]
+
+
+def _same_component(a, b):
+    """``b`` is ``a`` or its copy by :func:`species_systems`."""
+    return a is b or (a.z == b.z and a.logN == b.logN and a.b == b.b
+                      and species_of(a.series) == species_of(b.series))
+
+
 def species_systems(mock):
     """The metal systems of a realistic mock split by species, as the
     systems of ``validate_mocks`` (``species``, ``z``, ``components``, and
-    ``kind``): one per system and fitted species present in it."""
+    ``kind``): one per system and fitted species present in it. A
+    component is of a species by :func:`species_of` (F194: the low ions
+    have the list of all their transitions as their series); in the system
+    it is a copy with the species as its series (the doublet that the chain
+    fits)."""
     out = []
     for s in mock.systems:
         for species in FIT_SPECIES:
-            comps = [c for c in s["components"] if c.series == species]
+            comps = [c if c.series == species else dataclasses.replace(c, series=species)
+                     for c in s["components"] if species_of(c.series) == species]
             if comps:
                 w = np.array([10**c.logN for c in comps])
                 out.append(dict(species=species, kind=s["kind"], components=comps,
@@ -458,7 +489,7 @@ def isolated_components(truth, tmap, comps):
             tau = np.zeros_like(lam)
             for k in np.nonzero(dv <= half + reach_all)[0]:
                 c, _, tk = others[k]
-                if c is comp:
+                if _same_component(c, comp):
                     continue
                 tau += optical_depth(lam * 10.0, tk, c.z, c.logN, c.b, c.btur)
             in_map = (tmap.x_nm >= lam[0]) & (tmap.x_nm <= lam[-1])
@@ -619,6 +650,146 @@ def spurious_at_completeness(session, truth):
     return None
 
 
+# --- The metric per transition (PR 7a.6) ------------------------------------
+
+def _snr_bin(snr):
+    """The index of the bin of LINE_SNR_BINS of a W / sigma_W."""
+    return int(np.clip(np.searchsorted(LINE_SNR_BINS, snr, side="right") - 1,
+                       0, len(LINE_SNR_BINS) - 2))
+
+
+def snr_bin_labels():
+    """The labels of the bins of LINE_SNR_BINS (``"3-5"``, ``">20"``)."""
+    e = LINE_SNR_BINS
+    return [f"{e[i]:g}-{e[i + 1]:g}" if np.isfinite(e[i + 1]) else f">{e[i]:g}"
+            for i in range(len(e) - 1)]
+
+
+def _ranked(species):
+    """The transitions of a species, the stronger (f lambda) first."""
+    return sorted(transitions(species),
+                  key=lambda t: -ATOM_DATA[t]["f"] * ATOM_DATA[t]["wave"])
+
+
+def _line_w(x, y_norm, dy_norm, lam0, half_kms):
+    """The W and sigma_W (Angstrom) over +-half_kms of lam0 (nm) on the
+    normalised flux and errors; None if the window has fewer than two
+    pixels with finite errors (a gap, the edge)."""
+    sel = np.abs(np.log(x / lam0)) * C_KMS <= half_kms
+    sel &= np.isfinite(dy_norm) & np.isfinite(y_norm)
+    if sel.sum() < 2:
+        return None
+    dlam = np.gradient(x)[sel] * 10.0
+    return (float(np.sum((1.0 - y_norm[sel]) * dlam)),
+            float(np.sqrt(np.sum((dlam * dy_norm[sel]) ** 2))))
+
+
+def _true_label(truth, tmap, lam0, lines, match_kms):
+    """What truly absorbs at lam0 (nm): the species of the strongest true
+    line (N f lambda) within match_kms + its b, else ``"telluric"`` if the
+    tellurics of the truth map absorb there by more than ISOLATION_DEPTH,
+    else ``"none"``."""
+    comps, lam, strength = lines
+    dv = np.abs(np.log(lam / lam0)) * C_KMS
+    near = np.nonzero(dv <= match_kms + np.array([c.b for c in comps]))[0]
+    if near.size:
+        return species_of(comps[near[np.argmax(strength[near])]].series)
+    k = int(np.argmin(np.abs(tmap.x_nm - lam0)))
+    return "telluric" if tmap.depth["telluric"][k] > ISOLATION_DEPTH else "none"
+
+
+def transition_metrics(truth, tmap, spec, species_sys, candidates, match_kms, ew):
+    """The completeness and purity per transition, as PILOT's (Pistis et al.
+    2026; `design/identification.md` section 2), and the confusion between
+    species, of one mock.
+
+    *Completeness*: each line of each true system of FIT_SPECIES in the
+    window, by its W / sigma_W (W of the truth summed over the components,
+    ``ew(transition, z, logN, b)`` as ``validate_mocks.is_detectable``;
+    sigma_W from the error column over the true continuum, over +-FWHM, the
+    FWHM of ``is_detectable``), its rank in the multiplet (``strong``,
+    ``weak``) and its side (``red`` of the Ly-a emission, or ``forest``):
+    found if a candidate of the species is within match_kms of a component
+    of the system (``validate_mocks.identification_metrics``; the chain
+    identifies a multiplet, so its lines are found together).
+    *Purity*: each metal candidate by the W / sigma_W measured on the
+    spectrum at its stronger line (over the true continuum, +-the FWHM of
+    the instrument and of CANDIDATE_B_KMS) and its side: correct if a true
+    component of its species is within match_kms (a duplicate counts as
+    correct). *Confusion*: each candidate by its species and what truly
+    absorbs at its stronger line (:func:`_true_label`); ``missed`` the true
+    systems not found, by species.
+
+    Counts: ``completeness[species][rank][side]`` and
+    ``purity[species][side]``, lists of [n, n_found or n_correct] per bin of
+    LINE_SNR_BINS; ``confusion[species][label]``; ``missed[species]``.
+    """
+    x, y, dy = spec.x.value, spec.y.value, spec.dy.value
+    from astrocook.mocks import continuum
+    cont = continuum(truth, x)
+    y_norm, dy_norm = y / cont, dy / cont
+    lya_red = LYA_NM * (1 + truth.z_em)
+    nbin = len(LINE_SNR_BINS) - 1
+    fwhm = C_KMS / truth.resol
+
+    def side(lam0):
+        return "red" if lam0 > lya_red else "forest"
+
+    def empty():
+        return {sd: [[0, 0] for _ in range(nbin)] for sd in ("red", "forest")}
+
+    completeness = {sp: {r: empty() for r in ("strong", "weak")} for sp in FIT_SPECIES}
+    purity = {sp: empty() for sp in FIT_SPECIES}
+    confusion = {sp: {} for sp in FIT_SPECIES}
+    missed = dict.fromkeys(FIT_SPECIES, 0)
+    metal_cands = [(sp, z) for sp, z in candidates if sp in FIT_SPECIES]
+    for system in species_sys:
+        sp, comps = system["species"], system["components"]
+        found = any(c_sp == sp and min(_dv_kms(z, c.z) for c in comps) <= match_kms
+                    for c_sp, z in metal_cands)
+        missed[sp] += not found
+        zs = [c.z for c in comps]
+        spread = (max(zs) - min(zs)) / (1 + system["z"]) * C_KMS
+        half = np.hypot(fwhm, 1.665 * max(c.b for c in comps)) + spread
+        for rank, t in zip(("strong", "weak"), _ranked(sp), strict=False):
+            lam0 = ATOM_DATA[t]["wave"] / 10.0 * (1 + system["z"])
+            if not truth.lam_min_nm <= lam0 <= truth.lam_max_nm:
+                continue
+            m = _line_w(x, y_norm, dy_norm, lam0, half)
+            if m is None or m[1] <= 0:
+                continue
+            w = sum(ew(t, c.z, c.logN, c.b) for c in comps)
+            cell = completeness[sp][rank][side(lam0)][_snr_bin(w / m[1])]
+            cell[0] += 1
+            cell[1] += found
+    lines = [(c, ATOM_DATA[t]["wave"] / 10.0 * (1 + c.z),
+              10**c.logN * ATOM_DATA[t]["f"] * ATOM_DATA[t]["wave"])
+             for c in truth.components for t in transitions(c.series)]
+    lines = ([c for c, _, _ in lines], np.array([lam for _, lam, _ in lines]),
+             np.array([st for _, _, st in lines]))
+    half_c = np.hypot(fwhm, 1.665 * CANDIDATE_B_KMS)
+    for sp, z in metal_cands:
+        lam0 = ATOM_DATA[_ranked(sp)[0]]["wave"] / 10.0 * (1 + z)
+        correct = any(species_of(c.series) == sp and _dv_kms(z, c.z) <= match_kms
+                      for c in truth.components)
+        label = sp if correct else _true_label(truth, tmap, lam0, lines, match_kms)
+        confusion[sp][label] = confusion[sp].get(label, 0) + 1
+        m = _line_w(x, y_norm, dy_norm, lam0, half_c)
+        if m is None or m[1] <= 0:
+            continue
+        cell = purity[sp][side(lam0)][_snr_bin(m[0] / m[1])]
+        cell[0] += 1
+        cell[1] += correct
+    return dict(completeness=completeness, purity=purity, confusion=confusion,
+                missed=missed, n_systems={sp: sum(1 for s in species_sys
+                                                  if s["species"] == sp)
+                                          for sp in FIT_SPECIES})
+
+
+def _dv_kms(z1, z2):
+    return abs(z1 - z2) / (1 + z2) * C_KMS
+
+
 def realistic_metrics(mock, extra, tmap, cont_spec, fitted, true, match, match_kms,
                       species_sys, detectable, fit_session=None):
     """The metrics of 7a.1-ter of one mock (the module): ``fitted`` and
@@ -713,6 +884,7 @@ def summarize_realistic(records, stats):
     scale = [(m["step1"]["error_scale_injected"], m["step1"]["error_scale_found"])
              for m in rs if m["step1"]["error_scale_found"] is not None]
     return dict(
+        transitions=summarize_transitions([m.get("transitions") for m in rs]),
         n_isolated=sum(m["n_isolated"] for m in rs),
         isolated_pulls=pulls, decomposition=decomposition_out,
         telluric_overlap=_sum_conf([m["telluric_overlap"] for m in rs]),
@@ -723,6 +895,41 @@ def summarize_realistic(records, stats):
             chi2_nu=float(np.median(chi2)) if chi2 else None,
             error_scale=([dict(injected=a, found=b) for a, b in scale] or None),
             spurious_at_completeness=None))
+
+
+def summarize_transitions(trs):
+    """Pool the metric per transition of the mocks: per cell ``n`` and
+    ``fraction`` (found or correct); the confusion and the missed summed
+    (None if no mock has the metric)."""
+    trs = [t for t in trs if t]
+    if not trs:
+        return None
+
+    def pool(cells_list):
+        out = []
+        for k in range(len(cells_list[0])):
+            n = sum(c[k][0] for c in cells_list)
+            ok = sum(c[k][1] for c in cells_list)
+            out.append(dict(n=n, n_ok=ok, fraction=ok / n if n else None))
+        return out
+
+    sides = ("red", "forest")
+    confusion = {sp: {} for sp in FIT_SPECIES}
+    for t in trs:
+        for sp, row in t["confusion"].items():
+            for k, v in row.items():
+                confusion[sp][k] = confusion[sp].get(k, 0) + v
+    return dict(
+        bins=snr_bin_labels(),
+        completeness={sp: {r: {sd: pool([t["completeness"][sp][r][sd] for t in trs])
+                               for sd in sides} for r in ("strong", "weak")}
+                      for sp in FIT_SPECIES},
+        purity={sp: {sd: pool([t["purity"][sp][sd] for t in trs]) for sd in sides}
+                for sp in FIT_SPECIES},
+        confusion={sp: dict(sorted(row.items(), key=lambda kv: -kv[1]))
+                   for sp, row in confusion.items()},
+        missed={sp: sum(t["missed"][sp] for t in trs) for sp in FIT_SPECIES},
+        n_systems={sp: sum(t["n_systems"][sp] for t in trs) for sp in FIT_SPECIES})
 
 
 def column_by_flag(records, stats):
@@ -765,6 +972,18 @@ def key_numbers_realistic(summary):
     out["chi2_nu"] = r["step1"]["chi2_nu"]
     for k, c in summary.get("column_by_flag", {}).items():
         out[f"col_pull_{k}_sigma"] = c["pull"]["sigma"] if c["pull"] else None
+    tr = r.get("transitions")
+    if tr:
+        # The weaker line on the red side, by its W / sigma_W, and the
+        # purity of the candidates of the red side above 5 (7a.6)
+        for sp in FIT_SPECIES:
+            for label, c in zip(tr["bins"], tr["completeness"][sp]["weak"]["red"],
+                                strict=True):
+                out[f"compl_{sp}_weak_red_{label}"] = c["fraction"]
+            cells = [c for label, c in zip(tr["bins"], tr["purity"][sp]["red"], strict=True)
+                     if label not in ("0-3", "3-5")]
+            n = sum(c["n"] for c in cells)
+            out[f"purity_{sp}_red_gt5"] = (sum(c["n_ok"] for c in cells) / n) if n else None
     return out
 
 
@@ -773,5 +992,6 @@ __all__ = [
     "cache_key", "column_by_flag", "decomposition", "forest_transmission",
     "isolated_components", "isolated_pulls", "key_numbers_realistic",
     "realistic_metrics", "realistic_points", "saturation", "spectrum_and_map",
-    "species_systems", "summarize_realistic", "telluric_confusion", "telluric_truth",
+    "species_of", "species_systems", "summarize_realistic", "summarize_transitions",
+    "telluric_confusion", "telluric_truth", "transition_metrics",
 ]
