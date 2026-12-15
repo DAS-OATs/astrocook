@@ -89,6 +89,8 @@ from scipy.special import ndtr
 from astrocook.core.atomic_data import ATOM_DATA
 from astrocook.core.line_detection import matched_filter_detection
 from astrocook.fitting import evidence as ev
+from astrocook.fitting.component_flags import TELLURIC_REACH, b_instrumental
+from astrocook.fitting import tellurics as tl
 from astrocook.fitting.lsf import C_KMS, PixelLSF
 from astrocook.fitting.voigt_fitter import voigt_optical_depth_derivatives
 
@@ -537,7 +539,8 @@ class WindowModel:
     tellurics, the frozen coefficients)."""
 
     def __init__(self, sp: "_State", rows: np.ndarray, kind: str, core: Tuple[float, float],
-                 free_cols: np.ndarray, fixed_lines: np.ndarray):
+                 free_cols: np.ndarray, fixed_lines: np.ndarray,
+                 fixed_nuisance: Optional[np.ndarray] = None):
         self.kind = kind
         self.rows = rows
         self.core = core
@@ -568,6 +571,15 @@ class WindowModel:
         #: the resolution of the spectrum: applied after the LSF)
         self.tell = (np.clip(sp.telluric[rows], 0.0, 1.0) if sp.telluric is not None
                      else np.ones(len(rows)))
+        #: The transmission of layers 1-2 alone (the telluric pixels of the
+        #: rules); ``tell`` holds also the nuisance components fixed here
+        #: (those of the neighbours, PR 7e.3)
+        self.tell_base = self.tell.copy()
+        if fixed_nuisance is not None and len(fixed_nuisance):
+            self.tell = self.tell * np.exp(-tl.nuisance_tau(self.v, fixed_nuisance))
+        #: The sigma of the prior on the optical depth of each free nuisance
+        #: component (set by the path before each fit)
+        self.nu_sigma = np.zeros(0)
         self.n_c = len(free_cols)
         # The prior on the mean transmission of the forest (PR 7e.2-bis): the
         # pixels of the window in it free, the others fixed at the current
@@ -610,10 +622,11 @@ class WindowModel:
             return None
         jr, c_all, s = self.stiff
         c_all = c_all.copy()
-        c_all[self.free_cols] = c
+        c_all[self.free_cols] = c[:self.n_c]
         sps_rows = jr
         r, jac = self._spline.stiffness_terms(c_all, s, sps_rows)
-        return r, jac[:, self.free_cols].toarray()
+        j = jac[:, self.free_cols].toarray()
+        return r, np.hstack([j, np.zeros((len(r), len(c) - self.n_c))])
 
     def prior_term(self, c: np.ndarray):
         """The residual of the prior on the forest and its derivatives by
@@ -625,15 +638,20 @@ class WindowModel:
         ratio = (y_other + float(np.sum(self.y[idx]))) / c_sum
         r = (ratio - target) / sigma
         d = -(ratio / c_sum) * (self.tell[idx] @ self.basis[idx]) / sigma
-        return r, d
+        return r, np.concatenate([d, np.zeros(len(c) - self.n_c)])
 
     @property
     def n(self) -> int:
         return len(self.rows)
 
     def continuum(self, c: np.ndarray) -> np.ndarray:
-        """The continuum times the telluric transmission of the pixels."""
-        return (self.s_fixed + self.basis @ c) * self.tell
+        """The continuum times the telluric transmission of the pixels;
+        ``c`` the free coefficients, then the parameters of the free
+        nuisance components (v0, a, sigma each; PR 7e.3)."""
+        out = (self.s_fixed + self.basis @ c[:self.n_c]) * self.tell
+        if len(c) > self.n_c:
+            out = out * np.exp(-tl.nuisance_tau(self.v, c[self.n_c:]))
+        return out
 
     def split(self, p: np.ndarray, n_lines: int):
         return p[:3 * n_lines].reshape(n_lines, 3), p[3 * n_lines:]
@@ -662,8 +680,12 @@ class WindowModel:
                 cols.append((self.lmat @ g).toarray() * s[:, None])
             else:
                 cols.append(np.zeros((self.n, 3 * n_lines)))
+        nu = c[self.n_c:]
+        nf = np.exp(-tl.nuisance_tau(self.v, nu)) if len(nu) else 1.0
         if self.n_c:
-            cols.append(self.basis * (flux * self.tell)[:, None])
+            cols.append(self.basis * (flux * self.tell * nf)[:, None])
+        if len(nu):
+            cols.append(-model[:, None] * tl.nuisance_derivatives(self.v, nu))
         return model, (np.hstack(cols) if cols else np.zeros((self.n, 0)))
 
     def residuals_and_jac(self, p: np.ndarray, n_lines: int):
@@ -680,7 +702,27 @@ class WindowModel:
             block = np.zeros((len(st[0]), jac.shape[1]))
             block[:, 3 * n_lines:] = st[1]
             res, jac = np.append(res, st[0]), np.vstack([jac, block])
+        nu_r = self.nuisance_prior(p[3 * n_lines + self.n_c:])
+        if len(nu_r):
+            k = len(nu_r)
+            block = np.zeros((k, jac.shape[1]))
+            block[np.arange(k), 3 * n_lines + self.n_c + 3 * np.arange(k) + 1] = 1.0 / self.nu_sigma
+            res, jac = np.append(res, nu_r), np.vstack([jac, block])
         return res, jac
+
+    def nuisance_prior(self, nu: np.ndarray) -> np.ndarray:
+        """The residuals of the prior on the optical depth of the free
+        nuisance components (a / sigma, PR 7e.3)."""
+        a = np.asarray(nu, dtype=float).reshape(-1, 3)[:, 1]
+        return a / self.nu_sigma if len(a) else np.zeros(0)
+
+    def nuisance_r(self, c: np.ndarray, k: int) -> float:
+        """R of the SpIC of the free nuisance component ``k`` (as
+        :meth:`line_r`: the sum over the pixels of its absorption, or
+        excess, over the error of the normalised flux)."""
+        comp = c[self.n_c + 3 * k:self.n_c + 3 * k + 3]
+        g = tl.nuisance_tau(self.v, comp)
+        return float(np.sum(np.abs(1.0 - np.exp(-g)) * self.continuum(c[:self.n_c]) / self.dy))
 
     def line_r(self, p: np.ndarray, n_lines: int) -> np.ndarray:
         """R_a of the SpIC of each line (as 7e.0-bis): sum over the pixels
@@ -819,6 +861,11 @@ class _State:
     lines: List[List[float]] = dataclasses.field(default_factory=list)
     origin: List[int] = dataclasses.field(default_factory=list)
     errors: List[List[float]] = dataclasses.field(default_factory=list)
+    #: Layer 3 (PR 7e.3): the places of the nuisance components (None:
+    #: off), the components (v0 km/s, a, sigma km/s) and the place of each
+    places: Optional["_Places"] = None
+    nuis: List[List[float]] = dataclasses.field(default_factory=list)
+    nuis_where: List[int] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass
@@ -842,6 +889,17 @@ class FirstPassResult:
     forest_prior: Optional[dict] = None
     #: The stiffness s of the continuum of the forest when on (None: off)
     forest_stiffness: Optional[float] = None
+    #: The tellurics (PR 7e.3) when ``tellurics`` is on: the layer of T (1
+    #: the column, 2 the template model), the record of the fit of the
+    #: template, the places and the nuisance components (wavelength nm, a,
+    #: sigma km/s); None: off
+    tellurics: Optional[dict] = None
+    #: The telluric transmission of the model on the pixels (layers 1-2 and
+    #: the nuisance components; None without tellurics)
+    telluric: Optional[np.ndarray] = None
+    #: Each line on a telluric absorption, by the criterion of the flag
+    #: ``telluric_overlap`` (1 - T above 0.05 within +-2 max(b, b_inst))
+    on_telluric: Optional[np.ndarray] = None
 
     @property
     def lam_nm(self) -> np.ndarray:
@@ -853,12 +911,109 @@ class FirstPassResult:
         return sum(1 for w in self.windows if w["cap_reached"])
 
 
+# --- Layer 3: the nuisance components (PR 7e.3) ----------------------------
+
+#: The largest optical depth of a nuisance component (an absorption the
+#: template does not have at all is a free line)
+NUISANCE_A_MAX = 5.0
+
+
+@dataclasses.dataclass
+class _Places:
+    """The lines of the template that can hold a nuisance component, in
+    km/s from the first pixel: the range of the centre, the optical depth at
+    the resolution (the scale of the prior), the width bounds."""
+    v_lo: np.ndarray
+    v_hi: np.ndarray
+    v_mid: np.ndarray
+    tau: np.ndarray
+    sigma_min: np.ndarray
+    sigma_max: np.ndarray
+    frac: float
+
+    @classmethod
+    def build(cls, lines: tl.TemplateLines, x0: float, frac: float) -> "_Places":
+        return cls(v_lo=_dv(lines.lo_nm, x0), v_hi=_dv(lines.hi_nm, x0),
+                   v_mid=0.5 * (_dv(lines.lo_nm, x0) + _dv(lines.hi_nm, x0)), tau=lines.tau,
+                   sigma_min=lines.sigma_min, sigma_max=lines.sigma_max, frac=float(frac))
+
+    def __len__(self) -> int:
+        return len(self.v_lo)
+
+
+class _NuisanceSet:
+    """The free nuisance components of a window: their parameters (v0 km/s
+    from the first pixel, a, sigma km/s) and the place (the template line)
+    of each; the places taken by the components of the other windows."""
+
+    def __init__(self, places: _Places, comps, where, taken):
+        self.places = places
+        self.comps = [list(map(float, c)) for c in comps]
+        self.where = [int(w) for w in where]
+        self.taken = set(taken)
+
+    def __len__(self) -> int:
+        return len(self.comps)
+
+    def copy(self) -> "_NuisanceSet":
+        return _NuisanceSet(self.places, self.comps, self.where, self.taken)
+
+    def flat(self) -> np.ndarray:
+        return np.ravel(self.comps) if self.comps else np.zeros(0)
+
+    def set_flat(self, q: np.ndarray) -> None:
+        self.comps = [list(map(float, c)) for c in np.asarray(q, dtype=float).reshape(-1, 3)]
+
+    def bounds(self):
+        pl = self.places
+        lo, hi = [], []
+        for w in self.where:
+            lo += [pl.v_lo[w], -min(float(pl.tau[w]), NUISANCE_A_MAX), pl.sigma_min[w]]
+            hi += [pl.v_hi[w], NUISANCE_A_MAX, pl.sigma_max[w]]
+        return np.array(lo, dtype=float), np.array(hi, dtype=float)
+
+    def sigma(self) -> np.ndarray:
+        return np.array([tl.depth_prior_sigma(self.places.tau[w], self.places.frac)
+                         for w in self.where], dtype=float)
+
+    def remove(self, k: int) -> None:
+        del self.comps[k]
+        del self.where[k]
+
+    def add_at(self, pk: dict, what: str, m: "WindowModel", step: int) -> bool:
+        """A nuisance component at the peak ``pk`` (an absorption, ``add``,
+        or an excess, ``split``) when it is on a telluric pixel and a place
+        of the template within reach is free; False otherwise."""
+        t = float(np.interp(pk["lam"], m.x, m.tell_base))
+        if 1.0 - t <= TELLURIC_DEPTH:
+            return False
+        v = float(_dv(pk["lam"], m.x[0])) + float(m.v[0])
+        pl = self.places
+        cand = [int(w) for w in np.flatnonzero((pl.v_lo <= v) & (pl.v_hi >= v))
+                if int(w) not in self.taken and int(w) not in self.where]
+        if not cand:
+            return False
+        w = min(cand, key=lambda k: abs(pl.v_mid[k] - v))
+        depth = float(pk["depth"])
+        a0 = -math.log(1.0 - depth) if what == "add" else -math.log1p(depth)
+        a0 = float(np.clip(a0, -min(float(pl.tau[w]), NUISANCE_A_MAX) * 0.9, NUISANCE_A_MAX))
+        s0 = float(np.clip(1.2 * pl.sigma_min[w], pl.sigma_min[w], pl.sigma_max[w]))
+        self.comps.append([float(np.clip(v, pl.v_lo[w], pl.v_hi[w])), a0, s0])
+        self.where.append(w)
+        return True
+
+
 class _Path:
     """The path of one window under one rule."""
 
     def __init__(self, model: WindowModel, rule: str, density: Optional[LineDensity],
-                 lines: List[List[float]], origin: List[int], c0: np.ndarray):
+                 lines: List[List[float]], origin: List[int], c0: np.ndarray,
+                 nuisance: Optional["_NuisanceSet"] = None):
         self.m = model
+        #: The nuisance components free in this window (PR 7e.3): their
+        #: parameters (v0 km/s from the first pixel, a, sigma km/s), the
+        #: template line of each, and the places (None: layer 3 off)
+        self.nus = nuisance
         self.rule = rule
         self.density = density
         self.lines = [list(map(float, ln)) for ln in lines]
@@ -877,10 +1032,32 @@ class _Path:
         v = float(_dv(_lam_nm(z), self.m.x[0])) + float(self.m.v[0])
         return self.m.core[0] <= v < self.m.core[1]
 
+    @property
+    def cq(self) -> np.ndarray:
+        """The free coefficients and the parameters of the free nuisance
+        components, the second part of the parameters of the model."""
+        return self.c if self.nus is None else np.concatenate([self.c, self.nus.flat()])
+
+    def _bounds_c(self):
+        if self.nus is None:
+            return self.c_lo, self.c_hi
+        lo, hi = self.nus.bounds()
+        return np.concatenate([self.c_lo, lo]), np.concatenate([self.c_hi, hi])
+
+    def _take_cq(self, cq: np.ndarray) -> np.ndarray:
+        """The free coefficients of ``cq``; the nuisance components
+        updated from the rest."""
+        if self.nus is not None:
+            self.nus.set_flat(cq[self.m.n_c:])
+        return cq[:self.m.n_c]
+
     def fit(self):
         n = len(self.lines)
-        p = np.concatenate([np.ravel(self.lines) if n else np.zeros(0), self.c])
-        p, jac = _fit(self.m, p, self.lb, n, self.c_lo, self.c_hi)
+        if self.nus is not None:
+            self.m.nu_sigma = self.nus.sigma()
+        p = np.concatenate([np.ravel(self.lines) if n else np.zeros(0), self.cq])
+        c_lo, c_hi = self._bounds_c()
+        p, jac = _fit(self.m, p, self.lb, n, c_lo, c_hi)
         lines, c = self.m.split(p, n)
         drop = lines[:, 1] <= LOGN_DROP if n else np.zeros(0, bool)
         if np.any(drop):
@@ -891,10 +1068,10 @@ class _Path:
             self.new = [o for o, k in zip(self.new, keep, strict=True) if k]
             n = len(self.lines)
             p = np.concatenate([np.ravel(self.lines) if n else np.zeros(0), c])
-            p, jac = _fit(self.m, p, self.lb, n, self.c_lo, self.c_hi)
+            p, jac = _fit(self.m, p, self.lb, n, c_lo, c_hi)
             lines, c = self.m.split(p, n)
         self.lines = [list(v) for v in lines]
-        self.c = c
+        self.c = self._take_cq(c)
         self.p = p
         self.jac = jac
         model_flux, _ = self.m.evaluate(p, n, jac=False)
@@ -903,15 +1080,32 @@ class _Path:
         self.costs, self.errors = self._costs()
         core = np.array([self._in_core(ln[0]) for ln in self.lines], dtype=bool)
         self.core = core
-        term = self.m.prior_term(self.c)
+        term = self.m.prior_term(self.cq)
         #: The square of the residual of the prior on the forest, in the
         #: criterion of the path (0 without it)
         self.prior2 = 0.0 if term is None else term[0] ** 2
         # The stiffness enters the criterion of the path the same way
-        stiff = self.m.stiff_term(self.c)
+        stiff = self.m.stiff_term(self.cq)
         if stiff is not None:
             self.prior2 += float(np.sum(stiff[0] ** 2))
-        self.value = self.chi2 + float(np.sum(self.costs)) + self.prior2
+        # The nuisance components (PR 7e.3): the prior on their optical
+        # depth, and the cost of each as that of a free line in the window
+        # (BIC on the red side, SpIC_H in the forest), without the
+        # surcharge of a free line on a telluric pixel
+        self.nu_costs = self._nuisance_costs()
+        if self.nus is not None and len(self.nus):
+            self.prior2 += float(np.sum(self.m.nuisance_prior(self.nus.flat()) ** 2))
+        self.value = (self.chi2 + float(np.sum(self.costs)) + float(np.sum(self.nu_costs))
+                      + self.prior2)
+
+    def _nuisance_costs(self) -> np.ndarray:
+        if self.nus is None or not len(self.nus):
+            return np.zeros(0)
+        k = len(self.nus)
+        if self.m.kind == "red":
+            return np.full(k, 3.0 * math.log(self.m.n))
+        r = np.maximum([self.m.nuisance_r(self.cq, i) for i in range(k)], 5.0)
+        return 2 * SPIC_F * 3 * r / (r - 4) + (1 - SPIC_F) * 3 * np.log(r)
 
     def _covariance(self) -> np.ndarray:
         """The posterior covariance of the free parameters, the positions
@@ -962,7 +1156,7 @@ class _Path:
                 ln_mu = math.log(max(lam, 1e-300)) + (0.5 * logdet if sign > 0 else -50.0)
                 mu = math.exp(min(ln_mu, 50.0))
                 costs[i] = (-2.0 * ln_mu if mu < 1e-6 else -2.0 * math.log(-math.expm1(-mu)))
-        tell = np.interp(_lam_nm([ln[0] for ln in self.lines]), self.m.x, self.m.tell)
+        tell = np.interp(_lam_nm([ln[0] for ln in self.lines]), self.m.x, self.m.tell_base)
         costs = costs + TIE * ((1.0 - tell) > TELLURIC_DEPTH)
         return costs, errs
 
@@ -979,7 +1173,7 @@ class _Path:
         if not n:
             return []
         lines = np.asarray(self.lines)
-        s = m.continuum(self.c)
+        s = m.continuum(self.cq)
         out = _tau(m.lam_fine, lines)
         if out is None:
             return []
@@ -1074,7 +1268,7 @@ class _Path:
         """Lines added at the peaks of absorption, lines split at the peaks
         of excess (as 7e.0), not where a line was removed."""
         m = self.m
-        s_c = m.continuum(self.c)
+        s_c = m.continuum(self.cq)
         res_c = (m.y - self.model_flux) / s_c
         err_c = m.dy / s_c
         lit = self.model_flux > BLACK * s_c
@@ -1096,6 +1290,11 @@ class _Path:
                 break
             if not all(abs(float(_dv(pk["lam"], a))) > min_sep for a in added):
                 continue
+            # Layer 3 (the cycle rule, part 1): on a telluric pixel, a
+            # nuisance component at a free line of the template first
+            if self.nus is not None and self.nus.add_at(pk, what, m, step):
+                added.append(pk["lam"])
+                continue
             if what == "add":
                 new = [_seed(pk, m.resol)]
             else:
@@ -1116,11 +1315,33 @@ class _Path:
                 self.new.append(True)
         return len(added)
 
+    def removal_nuisance(self) -> int:
+        """Each free nuisance component taken out, the rest fixed; those
+        whose removal improves the criterion removed, the most favourable
+        first (one per step: they are few). Returns the number removed."""
+        if self.nus is None or not len(self.nus):
+            return 0
+        m = self.m
+        best = (0.0, -1)
+        prior = m.nuisance_prior(self.nus.flat())
+        for k in range(len(self.nus)):
+            g = tl.nuisance_tau(m.v, self.nus.comps[k])
+            mm = self.model_flux * np.exp(g)
+            d = (float(np.sum(((m.y - mm) / m.dy) ** 2)) - self.chi2 - float(self.nu_costs[k])
+                 - float(prior[k] ** 2))
+            if d < best[0]:
+                best = (d, k)
+        if best[1] < 0:
+            return 0
+        self.nus.remove(best[1])
+        return 1
+
     def snapshot(self) -> dict:
         return dict(lines=[list(v) for v in self.lines], origin=list(self.origin),
                     errors=[list(e) for e in self.errors], c=self.c.copy(), chi2=self.chi2,
                     value=self.value, n_lines=len(self.lines),
-                    n_core=int(np.sum(self.core)), costs=[float(c) for c in self.costs])
+                    n_core=int(np.sum(self.core)), costs=[float(c) for c in self.costs],
+                    nuisance=None if self.nus is None else self.nus.copy())
 
 
 def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[float, float],
@@ -1143,11 +1364,31 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     inside = (v_all >= v_lo) & (v_all < v_hi)
     reach = 3 * all_lines[:, 2] + 5 * C_KMS / float(np.median(st.resol[rows])) + 200.0
     near = (~inside) & (v_all + reach >= v_lo) & (v_all - reach < v_hi)
-    model = WindowModel(st, rows, kind, core, free_cols, all_lines[near])
+    # The nuisance components (PR 7e.3): free those with the centre inside
+    # the window, fixed those of the neighbours within reach
+    nus = None
+    fixed_nu = None
+    nu_in = np.zeros(0, bool)
+    if st.places is not None:
+        comps = np.asarray(st.nuis, dtype=float).reshape(-1, 3)
+        nu_in = (comps[:, 0] >= v_lo) & (comps[:, 0] < v_hi)
+        nu_near = (~nu_in) & (comps[:, 0] + 5 * comps[:, 2] >= v_lo) & \
+            (comps[:, 0] - 5 * comps[:, 2] < v_hi)
+        fixed_nu = comps[nu_near]
+        nus = _NuisanceSet(st.places, comps[nu_in], [st.nuis_where[i] for i in np.flatnonzero(nu_in)],
+                           [st.nuis_where[i] for i in np.flatnonzero(~nu_in)])
+    model = WindowModel(st, rows, kind, core, free_cols, all_lines[near], fixed_nu)
     idx_in = np.flatnonzero(inside)
     path = _Path(model, rule, density, [st.lines[i] for i in idx_in],
-                 [st.origin[i] for i in idx_in], sp.c[free_cols])
+                 [st.origin[i] for i in idx_in], sp.c[free_cols], nus)
     path.fit()
+
+    def write_nuisance(ns):
+        if st.places is None or ns is None:
+            return
+        out = [i for i in range(len(st.nuis)) if not nu_in[i]]
+        st.nuis = [st.nuis[i] for i in out] + [list(c) for c in ns.comps]
+        st.nuis_where = [st.nuis_where[i] for i in out] + list(ns.where)
     if settle:
         # The settling sweep: one fit of the window with its neighbours in
         # place, no move
@@ -1157,6 +1398,7 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
         st.errors = [st.errors[i] for i in keep] + [list(e) for e in path.errors]
         sp.c[free_cols] = path.c
         st.coef_done[free_cols] = True
+        write_nuisance(path.nus)
         return None
     # Seeds on the flux normalised by the starting model (with the lines
     # already there)
@@ -1183,6 +1425,9 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
             tabu.extend(gone)
             moves["remove"] += len(gone)
             path.fit()
+        if path.removal_nuisance():
+            moves["remove_nuisance"] = moves.get("remove_nuisance", 0) + 1
+            path.fit()
         snap = path.snapshot()
         history.append(path.value)
         if best is None or path.value < best["value"]:
@@ -1204,16 +1449,18 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     st.errors = [st.errors[i] for i in keep] + best["errors"]
     sp.c[free_cols] = best["c"]
     st.coef_done[free_cols] = True
+    write_nuisance(best["nuisance"])
     if st.prior is not None:
         st.prior.done[rows] = True
-    k = 3 * best["n_lines"] + model.n_c
+    n_nu = 0 if best["nuisance"] is None else len(best["nuisance"])
+    k = 3 * best["n_lines"] + model.n_c + 3 * n_nu
     return dict(kind=kind, v_lo=float(v_lo), v_hi=float(v_hi), core=core,
                 lam_lo=float(st.x[rows[0]]), lam_hi=float(st.x[rows[-1]]),
                 n_pix=int(rows.size), n_steps=len(history), cap_reached=cap,
                 n_seeds=len(seeds), n_lines=best["n_lines"], n_core=best["n_core"],
                 chi2=best["chi2"], nu=int(rows.size - k),
                 chi2_nu=best["chi2"] / max(rows.size - k, 1), value=best["value"],
-                path=[float(h) for h in history], moves=moves,
+                path=[float(h) for h in history], moves=moves, n_nuisance=n_nu,
                 seconds=time.process_time() - t0)
 
 
@@ -1245,7 +1492,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       polish: bool = True, settle: bool = True,
                       forest_prior: Optional[ForestPrior] = None,
                       forest_stiffness: Optional[float] = None,
-                      stiffness_fitted_only: bool = False) -> FirstPassResult:
+                      stiffness_fitted_only: bool = False,
+                      tellurics: Optional[tl.TelluricOptions] = None) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
@@ -1259,7 +1507,13 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     forest and of the Ly-b region: a penalty on the second differences of
     the coefficients of the spline with their peak there, (c[j-1] - 2 c[j] +
     c[j+1]) / (s c[j]), in the fits of the windows and in the polish (PR
-    7e.2-ter, section 11). Returns a :class:`FirstPassResult`."""
+    7e.2-ter, section 11). ``tellurics`` (a
+    :class:`~astrocook.fitting.tellurics.TelluricOptions`, None: off, the
+    default, only the column ``telluric`` when there is one) adds the layers
+    2 and 3 of 4.7 (PR 7e.3, section 12): without the column, the template
+    model fitted on the red side with the starting continuum and then fixed
+    as the column; with ``nuisance``, the nuisance components on top of the
+    column or of the template. Returns a :class:`FirstPassResult`."""
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1272,6 +1526,7 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                 v=_dv(x, x[0]), spline=GlobalSpline(x, z_em), z_em=float(z_em))
     st.coef_done = np.zeros(st.spline.n, bool)
     st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
+    tell_rec = _tellurics_start(st, good, tellurics) if tellurics is not None else None
     if forest_prior is not None:
         st.prior = _PriorState.build(forest_prior, x, z_em, good)
     if forest_stiffness is not None:
@@ -1356,6 +1611,16 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         rec["chi2_n_core"] = float(np.mean(r2[core])) if core.any() else None
     lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
     order = np.argsort(lines[:, 0]) if len(lines) else np.zeros(0, int)
+    t_final, on_tell = None, None
+    if st.telluric is not None:
+        t_final = np.clip(st.telluric, 0.0, 1.0)
+        if st.nuis:
+            t_final = t_final * np.exp(-tl.nuisance_tau(st.v, st.nuis))
+        on_tell = on_telluric(x, t_final, lines[order], resol_arr)
+    if tell_rec is not None:
+        tell_rec["n_nuisance"] = len(st.nuis)
+        tell_rec["nuisance"] = [[float(x[0] * math.exp(c[0] / C_KMS)), float(c[1]), float(c[2])]
+                                for c in sorted(st.nuis)]
     return FirstPassResult(
         rule=rule, cont=st.spline(), model=model_flux, lines=lines[order],
         errors=np.asarray(st.errors, dtype=float).reshape(-1, 3)[order],
@@ -1363,11 +1628,67 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         error_scale=dict(s0=s0["s0"], s0_by_lag=s0["by_lag"], n0=s0["n"], s1=s1, n1=n1,
                          used=used, red_rerun=rerun),
         windows=records, seconds=time.process_time() - t0,
-        forest_stiffness=st.stiffness,
+        forest_stiffness=st.stiffness, tellurics=tell_rec, telluric=t_final,
+        on_telluric=on_tell,
         forest_prior=None if st.prior is None else dict(
             target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
             mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
             residual=st.prior.residual(st.y, _cont_t(st))))
+
+
+#: The passes of the template model and the starting continuum (each
+#: fitted with the other fixed)
+TELLURIC_PASSES = 2
+
+
+def _tellurics_start(st: _State, good: np.ndarray, opts: tl.TelluricOptions) -> dict:
+    """The layers 2 and 3 of 4.7 before the windows (PR 7e.3): without a
+    column, the template model fitted on the red side with the starting
+    continuum, which is fitted again with it (``TELLURIC_PASSES``), and then
+    fixed as the column; with ``nuisance``, the places of the nuisance
+    components from the transmission. Returns the record."""
+    rec: dict = dict(layer=1 if st.telluric is not None else 0, fit=None, n_places=0)
+    shifts = np.asarray(opts.shifts_kms if opts.shifts_kms else (0.0,), dtype=float)
+    if st.telluric is None and opts.template:
+        tm = tl.TelluricTemplate(st.x, st.xmin, st.xmax, st.resol, opts)
+        red = good & (zone_of(st.x, st.z_em) == "red")
+        # The starting continuum first with the template at its nominal
+        # depths: fitted to the flux alone, it follows the bands down (the A
+        # band is 7000 km/s wide, the knots 2000), and the template fitted
+        # on it then finds no O2 (seen on the first run, section 12)
+        st.spline.start(np.where(good, st.y, 0.0), np.where(good, st.dy, 1.0), good,
+                        1.0 - tm.nominal_depth())
+        fit = None
+        for _ in range(TELLURIC_PASSES):
+            fit = tm.fit(st.y, st.dy, st.spline(), red)
+            st.spline.start(np.where(good, st.y, 0.0), np.where(good, st.dy, 1.0), good,
+                            fit.transmission)
+        assert fit is not None
+        st.telluric = fit.transmission
+        shifts = fit.shifts_kms + fit.shift_kms
+        rec.update(layer=2, fit=fit.record())
+    if opts.nuisance and st.telluric is not None:
+        lines = tl.template_lines(st.x, st.telluric, st.resol, shifts)
+        st.places = _Places.build(lines, float(st.x[0]), opts.nuisance_prior)
+        rec["n_places"] = len(lines)
+    return rec
+
+
+def on_telluric(x: np.ndarray, telluric: np.ndarray, lines: np.ndarray, resol) -> np.ndarray:
+    """Whether each line (z, log N, b as Ly-a) falls on a telluric
+    absorption: 1 - T above ``TELLURIC_DEPTH`` within +-2 max(b, b_inst) of
+    its centre (the criterion of the flag ``telluric_overlap``, 7d.2)."""
+    out = np.zeros(len(lines), bool)
+    resol = np.broadcast_to(np.asarray(resol, dtype=float), np.shape(x))
+    deep = (1.0 - telluric) > TELLURIC_DEPTH
+    for i, (z, _logn, b) in enumerate(np.asarray(lines, dtype=float).reshape(-1, 3)):
+        lam = float(_lam_nm(z))
+        k = min(int(np.searchsorted(x, lam)), len(x) - 1)
+        half = TELLURIC_REACH * max(b, b_instrumental(float(resol[k])))
+        lo = np.searchsorted(x, lam * math.exp(-half / C_KMS))
+        hi = np.searchsorted(x, lam * math.exp(half / C_KMS), side="right")
+        out[i] = bool(np.any(deep[lo:hi]))
+    return out
 
 
 def _tiling(v: np.ndarray, z_em: float, x0: float):
@@ -1524,6 +1845,8 @@ def _model_flux(st: _State) -> np.ndarray:
         flux = lsf.apply(np.exp(-tau), resol if np.ptp(resol) > 0 else float(resol[0]))
         if st.telluric is not None:
             flux = flux * np.clip(st.telluric[rows], 0.0, 1.0)
+        if st.nuis:
+            flux = flux * np.exp(-tl.nuisance_tau(st.v[rows], st.nuis))
         out[rows] = cont[rows] * flux
     return out
 

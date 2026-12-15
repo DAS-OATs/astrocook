@@ -3,7 +3,7 @@
 Reads ``sky_telluric.fits``, the ESO SkyCalc sky model of the pre-release
 ``data-telluric-2026`` of the repository (also in the git history, commit
 9740b65c, ``astrocook/data/sky_telluric.fits``), and writes
-``astrocook/mocks/data/telluric_paranal.npz``: the optical depth
+``astrocook/data/telluric_paranal.npz``: the optical depth
 tau = -ln(trans_ma) of the molecular absorption, between 550 and 1000 nm
 on the native grid of the model (0.005 nm, vacuum wavelengths), in
 float32, with tau below ``TAU_FLOOR`` set to zero (a transmission changed
@@ -24,7 +24,7 @@ import numpy as np
 from astropy.io import fits
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "astrocook" / "mocks" / "data" / "telluric_paranal.npz"
+OUT = ROOT / "astrocook" / "data" / "telluric_paranal.npz"
 LAM_RANGE_NM = (550.0, 1000.0)
 #: Optical depths below this are set to zero
 TAU_FLOOR = 1e-5

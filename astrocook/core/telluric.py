@@ -25,8 +25,11 @@ scripts) gives the same column:
 from __future__ import annotations
 
 import dataclasses
+import functools
+import json
 import logging
-from typing import Mapping, Optional
+from importlib import resources
+from typing import Mapping, Optional, Tuple
 
 import numpy as np
 
@@ -108,3 +111,47 @@ def migrate_telluric(data):
         return data
     new_cols = {renames.get(name, name): col for name, col in cols.items()}
     return dataclasses.replace(data, aux_cols=new_cols)
+
+
+# --- The telluric template (phase 7, PR 7e.3) ------------------------------
+#
+# Read here, in the core, by the mocks (:mod:`astrocook.mocks.telluric`) and
+# by the telluric model of the fit (:mod:`astrocook.fitting.tellurics`),
+# neither of which imports the other. Moved from ``astrocook/mocks/data`` in
+# PR 7e.3, the file unchanged.
+
+#: The O2 bands (nm, vacuum): gamma, B and A. The optical depth of the
+#: template is split by wavelength into an O2 part (within them) and an H2O
+#: part (the rest): an approximation (PR 7a.1), the H2O lines within the O2
+#: bands counted as O2 and the weak O2 lines outside them as H2O
+O2_BANDS_NM = ((627.0, 634.0), (686.0, 697.0), (759.0, 772.0))
+#: Airmass and PWV (mm) of the template
+TEMPLATE_AIRMASS = 1.1
+TEMPLATE_PWV_MM = 2.5
+#: The molecules of the template, in the order of their parts
+MOLECULES = ("O2", "H2O")
+
+
+@functools.lru_cache(maxsize=1)
+def telluric_template() -> Tuple[np.ndarray, np.ndarray, dict]:
+    """Wavelengths (nm, vacuum), optical depth and metadata of the telluric
+    template: the molecular absorption (``trans_ma``) of an ESO SkyCalc sky
+    model for Paranal at airmass 1.1 and PWV 2.5 mm, without a line spread
+    function, 550-1000 nm on its native grid of 0.005 nm
+    (``astrocook/data/telluric_paranal.npz``; its metadata say where it
+    comes from, ``benchmarks/make_telluric_template.py`` makes it)."""
+    path = resources.files("astrocook").joinpath("data/telluric_paranal.npz")
+    with resources.as_file(path) as p, np.load(p, allow_pickle=False) as data:
+        tau = data["tau"].astype(float)
+        lam = float(data["lam_start_nm"]) + float(data["lam_step_nm"]) * np.arange(len(tau))
+        meta = json.loads(str(data["meta"]))
+    return lam, tau, meta
+
+
+def is_o2(lam_nm) -> np.ndarray:
+    """True within the O2 bands of :data:`O2_BANDS_NM`."""
+    lam = np.asarray(lam_nm, dtype=float)
+    out = np.zeros(lam.shape, dtype=bool)
+    for lo, hi in O2_BANDS_NM:
+        out |= (lam >= lo) & (lam <= hi)
+    return out
