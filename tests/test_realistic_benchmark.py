@@ -145,6 +145,26 @@ def test_species_systems():
     assert sum(s["kind"] == "crowded" and s["species"] == "CIV" for s in systems) == 3
 
 
+def test_species_systems_low_phase_mgii():
+    """F194: the MgII of the low phase (the list of all its transitions as
+    its series) is among the true MgII systems, as a copy with the series
+    of the doublet; the isolation sees the copy as its original."""
+    from astrocook.mocks.systems import ION_SERIES
+    assert rb.species_of(ION_SERIES["MgII"]) == "MgII"
+    assert rb.species_of("CIV") == "CIV"
+    assert rb.species_of("Ly_ab") == "HI"
+    low = MockComponent(ION_SERIES["MgII"], 1.9, 12.5, 6.0)
+    mock = type("M", (), dict(systems=[dict(kind="civ", components=[
+        MockComponent("CIV", 1.9, 13.0, 10.0), low])]))()
+    systems = rb.species_systems(mock)
+    assert [s["species"] for s in systems] == ["CIV", "MgII"]
+    copy = systems[1]["components"][0]
+    assert copy.series == "MgII" and copy.z == low.z and copy.logN == low.logN
+    truth = MockTruth([low], 780.0, 830.0, 2.6, resol=45000.0, snr=30.0, z_em=2.5)
+    x = np.linspace(780.0, 830.0, 20000)
+    assert rb.isolated_components(truth, _tmap(x), [copy]) == [True]
+
+
 # --- The cache --------------------------------------------------------------
 
 def test_cache(tmp_path):
@@ -180,6 +200,38 @@ def test_isolated_components():
     lam = 154.8204 * 2.9
     tell = np.where(np.abs(x - lam) < 0.01, 0.2, 0.0)
     assert rb.isolated_components(_truth([a]), _tmap(x, telluric=tell), [a]) == [False]
+
+
+def test_transition_metrics():
+    """The completeness per line by W / sigma_W, the purity of the
+    candidates and the confusion (7a.6) on a mock of two CIV systems, one
+    found and one missed, a false CIV on a SiIV line and one on nothing."""
+    from astrocook.mocks import generate
+    z_a, z_b = 2.0, 2.1
+    a = MockComponent("CIV", z_a, 13.5, 10.0)
+    b = MockComponent("CIV", z_b, 12.0, 10.0)
+    # A SiIV line where a CIV 1548 at z_s would be
+    z_s = 2.05
+    si = MockComponent("SiIV", (154.8204 * (1 + z_s)) / 139.3755 - 1, 13.5, 10.0)
+    truth = MockTruth([a, b, si], 440.0, 500.0, 2.6, resol=45000.0, snr=50.0,
+                      z_em=2.5, seed=3)
+    spec = generate(truth, truth_columns=False)
+    systems = [dict(species="CIV", kind="civ", z=c.z, components=[c]) for c in (a, b)]
+    cands = [("CIV", z_a), ("CIV", z_s), ("CIV", 2.15), ("Ly_a", 2.0)]
+    out = rb.transition_metrics(truth, _tmap(spec.x.value), spec, systems, cands,
+                                vm.MATCH_KMS, vm.equivalent_width_ang)
+    assert out["missed"] == {"CIV": 1, "SiIV": 0, "MgII": 0}
+    strong = out["completeness"]["CIV"]["strong"]["red"]
+    assert sum(c[0] for c in strong) == 2 and sum(c[1] for c in strong) == 1
+    # The strong system in a high bin, the weak one in a low one, found and not
+    assert strong[-1] == [1, 1]
+    assert sum(c[0] for c in strong[:3]) == 1
+    assert out["confusion"]["CIV"] == {"CIV": 1, "SiIV": 1, "none": 1}
+    purity = out["purity"]["CIV"]["red"]
+    assert sum(c[0] for c in purity) == 3 and sum(c[1] for c in purity) == 1
+    pooled = rb.summarize_transitions([out, out, None])
+    assert pooled["missed"]["CIV"] == 2 and pooled["confusion"]["CIV"]["CIV"] == 2
+    assert pooled["bins"] == ["0-3", "3-5", "5-7", "7-10", "10-20", ">20"]
 
 
 def test_isolated_pulls():
