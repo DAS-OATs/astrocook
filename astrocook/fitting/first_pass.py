@@ -1336,6 +1336,70 @@ class _Path:
         self.nus.remove(best[1])
         return 1
 
+    def swap_nuisance(self, step: int) -> int:
+        """The evidence between the two explanations of a telluric pixel
+        (4.7): each nuisance component that absorbs (a > 0) replaced by a
+        free line at its place (seeded from it, fitted on the pixels it
+        reaches, the rest fixed); the swap kept when the line beats the
+        component by more than T (the line pays the surcharge of a telluric
+        pixel, the component its prior; their costs are the same), the most
+        favourable first, one per step. Without it the components, tried
+        first, took the true metal lines on the telluric pixels (section
+        12). Returns 1 if a component was swapped."""
+        if self.nus is None or not len(self.nus):
+            return 0
+        m = self.m
+        lines = np.asarray(self.lines, dtype=float).reshape(-1, 3)
+        tau_all = m.tau_bg.copy()
+        out = _tau(m.lam_fine, lines)
+        if out is not None:
+            tau_all = tau_all + out[0]
+        chi2_pix = ((m.y - self.model_flux) / m.dy) ** 2
+        prior = m.nuisance_prior(self.nus.flat())
+        best: Tuple[float, int, Optional[np.ndarray]] = (0.0, -1, None)
+        for k, (v0, a, sg) in enumerate(self.nus.comps):
+            if a <= 0:
+                continue
+            others = [c for i, c in enumerate(self.nus.comps) if i != k]
+            s_loc_all = (m.s_fixed + m.basis @ self.c) * m.tell
+            if others:
+                s_loc_all = s_loc_all * np.exp(-tl.nuisance_tau(m.v, np.ravel(others)))
+            rows = np.flatnonzero(np.abs(m.v - v0) <= 4.0 * sg + 2.0 * self.fwhm)
+            if rows.size < 5:
+                continue
+            lmat = m.lmat[rows]
+            cols = np.unique(lmat.indices)
+            lmat = lmat[:, cols]
+            lam_loc = m.lam_fine[cols]
+            bg = tau_all[cols]
+            y, dy, s_loc = m.y[rows], m.dy[rows], s_loc_all[rows]
+            lam0 = float(m.x[0] * math.exp((v0 - float(m.v[0])) / C_KMS))
+            pk = dict(lam=lam0, b=float(min(max(sg * math.sqrt(2.0), 2.0), B_MAX)),
+                      depth=float(np.clip(1.0 - math.exp(-a), 0.02, 0.95)))
+            q0 = np.array(_seed(pk, m.resol))
+            lo, hi = _line_bounds(q0[0])
+            q0 = np.clip(q0, lo, hi)
+
+            def resid(q, lam_loc=lam_loc, bg=bg, lmat=lmat, y=y, dy=dy, s_loc=s_loc):
+                o = _tau(lam_loc, q.reshape(1, 3))
+                tau = bg + (o[0] if o is not None else 0.0)
+                return (y - s_loc * (lmat @ np.exp(-tau))) / dy
+            res = least_squares(resid, q0, bounds=(lo, hi), x_scale="jac", max_nfev=LOCAL_NFEV,
+                                method="trf", ftol=FTOL)
+            d = (float(np.sum(res.fun ** 2)) - float(np.sum(chi2_pix[rows])) + TIE
+                 - float(prior[k] ** 2))
+            if d < best[0]:
+                best = (d, k, res.x)
+        if best[1] < 0 or best[2] is None:
+            return 0
+        self.nus.remove(best[1])
+        line = [float(v) for v in best[2]]
+        self.lines.append(line)
+        self.lb.append(_line_bounds(line[0]))
+        self.origin.append(step + 1)
+        self.new.append(True)
+        return 1
+
     def snapshot(self) -> dict:
         return dict(lines=[list(v) for v in self.lines], origin=list(self.origin),
                     errors=[list(e) for e in self.errors], c=self.c.copy(), chi2=self.chi2,
@@ -1427,6 +1491,9 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
             path.fit()
         if path.removal_nuisance():
             moves["remove_nuisance"] = moves.get("remove_nuisance", 0) + 1
+            path.fit()
+        if path.swap_nuisance(step):
+            moves["swap_nuisance"] = moves.get("swap_nuisance", 0) + 1
             path.fit()
         snap = path.snapshot()
         history.append(path.value)
