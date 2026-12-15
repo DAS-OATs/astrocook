@@ -38,6 +38,12 @@ What is measured, per object and summed over a split:
   spectrum, ``astrocook.mocks.twins``), where the list *is* the truth: the
   difference between the real and the twin is what the reference and the
   data add to the errors of the chain.
+* The chi2 and BIC per absorber (PR 7a.7): on the same pixels and with
+  the continuum of the chain, the chi2 of the two CIV-only models (the
+  published components and the fitted ones, not refitted), the pixels that
+  neither explains kept apart, the BIC with 3 parameters per component
+  and which decomposition it prefers, and the fitted components at the
+  bounds of b or log N (F196). A measure, not a change of the chain.
 * DLAs of the SQUAD catalogue (``DLAzabs``, ``DLAlogNHI``) whose Ly-a falls
   in the window: the nearest Lyman candidate of the identification and the
   components fitted within ``DLA_KMS``. The chain does not model damped
@@ -91,6 +97,24 @@ OMEGA_LOGN = (12.0, 15.0)
 LOGN_BINS = (11.5, 12.0, 12.5, 13.0, 13.5, 99.0)
 #: Velocity window of the DLA comparison
 DLA_KMS = 500.0
+#: The chi2 and BIC per absorber (PR 7a.7): half-width of the window around
+#: the CIV doublet (km/s), pixels around the absorbing ones, pixels that
+#: neither model explains (chi2 per pixel above this are kept apart),
+#: parameters per component (z, log N, b), sub-pixels of the model
+CHI2_PAD_KMS = 200.0
+CHI2_ON_FLUX = 0.995
+CHI2_ON_PAD = 3
+CHI2_UNEXPLAINED = 25.0
+BIC_PARAMS = 3
+BIC_TIE = 10.0
+SUBPIX = 5
+#: Components at the bounds of the fit (F196): b at the bounds of
+#: ``validate_mocks.B_BOUNDS`` within B_TOL km/s, and log N from
+#: LOGN_HIGH (the 3 components of F196, 15.56-17.43; the bound proper is 19)
+B_BOUNDS = (1.0, 50.0)
+B_TOL = 0.5
+LOGN_HIGH = 15.5
+CIV_DOUBLET_NM = (154.8204, 155.0781)
 #: Cosmology of the mass density: H0 (km/s/Mpc), Omega_m, Omega_Lambda
 COSMO = (70.0, 0.3, 0.7)
 
@@ -259,6 +283,111 @@ def compare_civ(pub, fit, path, cov=None):
         logN_pub=[float(v) for v in p["logN"]], logN_fit=[float(v) for v in f["logN"]],
         omega_pub=omega_civ(p["logN"], dx), omega_fit=omega_civ(f["logN"], dx))
 
+# --- chi2 and BIC per absorber (PR 7a.7) --------------------------------
+
+def group_redshifts(zs, kms=ABSORBER_KMS):
+    """Friends-of-friends groups of the redshifts: lists of indices."""
+    zs = np.asarray(zs, float)
+    if not len(zs):
+        return []
+    order = np.argsort(zs)
+    out, cur = [], [order[0]]
+    for a, b in zip(order[:-1], order[1:], strict=True):
+        if _dv(zs[b], zs[a]) <= kms:
+            cur.append(b)
+        else:
+            out.append(cur)
+            cur = [b]
+    out.append(cur)
+    return out
+
+
+def civ_transmission(xmin, xmax, resol, comps):
+    """Noiseless transmission of CIV-only components on the pixels
+    (``SUBPIX`` sub-pixels, convolved with the resolving power)."""
+    from astrocook.mocks.physics import convolve_velocity, optical_depth
+    f = (np.arange(SUBPIX) + 0.5) / SUBPIX
+    sub = (xmin[:, None] * (xmax / xmin)[:, None] ** f[None, :]).ravel()
+    tau = np.zeros_like(sub)
+    for c in comps:
+        tau += optical_depth(sub * 10, "CIV", c["z"], c["logN"], c["b"])
+    dv = float(np.median(np.log(xmax / xmin))) * C_KMS / SUBPIX
+    t = convolve_velocity(np.exp(-tau), dv, float(np.median(resol)))
+    return t.reshape(-1, SUBPIX).mean(axis=1)
+
+
+def absorber_chi2(spec, pub, fit, path):
+    """The two CIV-only models, published and fitted, on the same pixels and
+    with the continuum of the chain, per absorber.
+
+    ``pub`` and ``fit`` are dicts of arrays (``z``, ``logN``, ``b``); only
+    the components on ``path`` count. The components of the two sides are
+    grouped (``ABSORBER_KMS``); per group the pixels are those within
+    ``CHI2_PAD_KMS`` of both CIV lines where one of the models absorbs
+    (transmission < ``CHI2_ON_FLUX``) and ``CHI2_ON_PAD`` pixels around.
+    ``chi2_*`` are on all of them, ``c2_*`` (and ``bic_*``) without the
+    pixels that neither model explains (other ions, bad pixels), counted
+    in ``n_unexplained``. The BIC has ``BIC_PARAMS`` per component. The
+    published model is not refitted on the SQUAD spectrum."""
+    x, xmin, xmax = (spec.x.to_value("nm"), spec.xmin.to_value("nm"),
+                     spec.xmax.to_value("nm"))
+    y, dy, cont = spec.y.value, spec.dy.value, spec.get_column("cont").value
+    resol = spec.get_column("resol").value
+    lo, hi = path
+    comps = [dict(z=float(z), logN=float(n), b=float(b), who=w)
+             for w, d in (("pub", pub), ("fit", fit))
+             for z, n, b in zip(d["z"], d["logN"], d["b"], strict=True) if lo <= z <= hi]
+    good = np.isfinite(y) & (dy > 0) & np.isfinite(cont) & (cont > 0)
+    pad = CHI2_PAD_KMS / C_KMS
+    out = []
+    for g in group_redshifts([c["z"] for c in comps]):
+        cs = [comps[i] for i in g]
+        zlo, zhi = min(c["z"] for c in cs), max(c["z"] for c in cs)
+        sel = np.zeros(len(x), bool)
+        for lam in CIV_DOUBLET_NM:
+            sel |= (x > lam * (1 + zlo) * (1 - pad)) & (x < lam * (1 + zhi) * (1 + pad))
+        sel &= good
+        if sel.sum() < 10:
+            continue
+        P = [c for c in cs if c["who"] == "pub"]
+        F = [c for c in cs if c["who"] == "fit"]
+        tp = civ_transmission(xmin[sel], xmax[sel], resol[sel], P)
+        tf = civ_transmission(xmin[sel], xmax[sel], resol[sel], F)
+        on = (tp < CHI2_ON_FLUX) | (tf < CHI2_ON_FLUX)
+        on = np.convolve(on, np.ones(2 * CHI2_ON_PAD + 1), "same") > 0
+        if on.sum() < 5:
+            continue
+        yy, ee, cc = y[sel][on], dy[sel][on], cont[sel][on]
+        rp = ((yy - cc * tp[on]) / ee) ** 2
+        rf = ((yy - cc * tf[on]) / ee) ** 2
+        r0 = ((yy - cc) / ee) ** 2
+        ok = np.minimum(rp, rf) < CHI2_UNEXPLAINED
+        n, n_ok = int(on.sum()), int(ok.sum())
+        kp, kf = BIC_PARAMS * len(P), BIC_PARAMS * len(F)
+
+        def lognt(cl):
+            return float(np.log10(sum(10 ** c["logN"] for c in cl))) if cl else None
+        rec = dict(z=float(np.median([c["z"] for c in cs])), n_pix=n, n_unexplained=n - n_ok,
+                   n_pub=len(P), n_fit=len(F), logN_pub=lognt(P), logN_fit=lognt(F),
+                   chi2_pub=float(rp.sum()), chi2_fit=float(rf.sum()), chi2_none=float(r0.sum()),
+                   c2_pub=float(rp[ok].sum()), c2_fit=float(rf[ok].sum()))
+        if n_ok:
+            rec["bic_pub"] = rec["c2_pub"] + kp * np.log(n_ok)
+            rec["bic_fit"] = rec["c2_fit"] + kf * np.log(n_ok)
+        out.append(rec)
+    return out
+
+
+def components_at_bounds(systs):
+    """Fitted components (all species) at the bounds of b or log N (F196)."""
+    comps = list(systs.components) if systs else []
+    b = np.array([float(c.b) for c in comps])
+    n = np.array([float(c.logN) for c in comps])
+    return dict(n_components=len(comps),
+                b_upper=int((b >= B_BOUNDS[1] - B_TOL).sum()),
+                b_lower=int((b <= B_BOUNDS[0] + B_TOL).sum()),
+                logN_high=int((n >= LOGN_HIGH).sum()))
+
 
 def fitted_civ(systs):
     comps = [c for c in (systs.components if systs else []) if str(c.series) == "CIV"]
@@ -337,10 +466,12 @@ def run_object(job):
     rec["n_pixels"] = len(spec.x)
     fitc = fitted_civ(fit.systs)
     rec["n_fit_all"] = len(fit.systs.components) if fit.systs else 0
+    rec["bounds"] = components_at_bounds(fit.systs)
     if pub is not None:
         waves = np.stack([(1 + pub["z"]) * CIV_NM, (1 + pub["z"]) * 155.0781], axis=1)
         cov = covered(spec, waves.ravel()).reshape(-1, 2).all(axis=1)
         rec["civ"] = compare_civ(pub, fitc, path, cov)
+        rec["absorber_fit"] = absorber_chi2(fit.spec, pub, fitc, path)
         if obj.get("damped_z"):
             a, b = (float(v) for v in obj["damped_z"].split("-"))
             keep = ~((pub["z"] >= a) & (pub["z"] <= b))
@@ -396,6 +527,64 @@ def summarize(records, key="civ"):
         dX=dx, omega_pub=omega_civ(lp, dx), omega_fit=omega_civ(lf, dx))
 
 
+def summarize_absorbers(records):
+    """The chi2 and BIC per absorber summed over the records: the absorbers
+    found by both sides (published and chain), the BIC (without the pixels
+    that neither model explains) that prefers each decomposition (``|dBIC|
+    <= BIC_TIE`` a tie), and the components at the bounds."""
+    recs = [r for r in records if "absorber_fit" in r]
+    if not recs:
+        return None
+    ab = sum((r["absorber_fit"] for r in recs), [])
+    both = [a for a in ab if a["n_pub"] and a["n_fit"] and "bic_pub" in a]
+    d = np.array([a["bic_fit"] - a["bic_pub"] for a in both])
+    n_ok = sum(a["n_pix"] - a["n_unexplained"] for a in both)
+    n_all = sum(a["n_pix"] for a in both)
+    dn = [a["logN_fit"] - a["logN_pub"] for a in both]
+    bd = [r["bounds"] for r in records if "bounds" in r]
+    return dict(
+        n_objects=len(recs), n_absorbers=len(ab), n_both=len(both),
+        n_pub_only=sum(1 for a in ab if a["n_pub"] and not a["n_fit"]),
+        n_fit_only=sum(1 for a in ab if a["n_fit"] and not a["n_pub"]),
+        n_comp_pub=sum(a["n_pub"] for a in both), n_comp_fit=sum(a["n_fit"] for a in both),
+        n_pix=n_all, frac_unexplained=1 - n_ok / n_all if n_all else None,
+        chi2_pix_pub=sum(a["c2_pub"] for a in both) / n_ok if n_ok else None,
+        chi2_pix_fit=sum(a["c2_fit"] for a in both) / n_ok if n_ok else None,
+        chi2_pix_pub_all=sum(a["chi2_pub"] for a in both) / n_all if n_all else None,
+        chi2_pix_fit_all=sum(a["chi2_fit"] for a in both) / n_all if n_all else None,
+        dbic_median=_med(d),
+        n_pub_better=int((d > BIC_TIE).sum()), n_tie=int((np.abs(d) <= BIC_TIE).sum()),
+        n_fit_better=int((d < -BIC_TIE).sum()),
+        dlogNtot_median=_med(dn),
+        bounds=dict(n_components=sum(b["n_components"] for b in bd),
+                    b_upper=sum(b["b_upper"] for b in bd), b_lower=sum(b["b_lower"] for b in bd),
+                    logN_high=sum(b["logN_high"] for b in bd)))
+
+
+def print_absorbers(name, s):
+    if not s:
+        return
+
+    def f(v):
+        return "-" if v is None else f"{v:.2f}"
+    print(f"\n== {name}, chi2 and BIC per absorber: {s['n_absorbers']} absorbers, "
+          f"{s['n_both']} found by both ({s['n_comp_pub']} published components, "
+          f"{s['n_comp_fit']} fitted), {s['n_pub_only']} published only, "
+          f"{s['n_fit_only']} fitted only")
+    print(f"  on the {s['n_pix']} pixels of those, {100 * (s['frac_unexplained'] or 0):.1f}% "
+          f"explained by neither model apart: chi2/pixel published {f(s['chi2_pix_pub'])}, "
+          f"fitted {f(s['chi2_pix_fit'])} (all pixels {f(s['chi2_pix_pub_all'])}, "
+          f"{f(s['chi2_pix_fit_all'])})")
+    print(f"  BIC ({BIC_PARAMS} per component): published better {s['n_pub_better']}, "
+          f"tie {s['n_tie']}, fitted better {s['n_fit_better']}; median dBIC "
+          f"(fitted - published) {f(s['dbic_median'])}; dlogNtot median "
+          f"{s['dlogNtot_median']}")
+    b = s["bounds"]
+    print(f"  fitted components at the bounds: b = {B_BOUNDS[1]:.0f} km/s {b['b_upper']}, "
+          f"b = {B_BOUNDS[0]:.0f} km/s {b['b_lower']}, log N >= {LOGN_HIGH} {b['logN_high']} "
+          f"(of {b['n_components']})")
+
+
 def print_summary(name, s):
     if not s:
         return
@@ -448,10 +637,14 @@ def main():
     twin = [r for r in records if r["kind"] == "twin"]
     summary = dict(real=summarize(real), twin=summarize(twin),
                    real_without_damped=summarize(real, "civ_without_damped"),
+                   absorber_fit=summarize_absorbers(real),
+                   absorber_fit_twin=summarize_absorbers(twin),
                    dla=[dict(dr1=r["dr1"], **d) for r in real for d in r.get("dla", [])])
     for name, s in (("real", summary["real"]), ("twins", summary["twin"]),
                     ("real, without the damped systems", summary["real_without_damped"])):
         print_summary(name, s)
+    print_absorbers("real", summary["absorber_fit"])
+    print_absorbers("twins", summary["absorber_fit_twin"])
     for r in records:
         line = f"{r['kind']:4s} {r['list'] or '-':8s} {r['dr1']} z_em {r['z_em']:.3f}"
         line += f"  {r['times']['total']:.0f} s"
