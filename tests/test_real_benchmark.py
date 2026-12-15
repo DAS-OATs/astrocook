@@ -24,6 +24,12 @@ def test_civ_path():
     assert hi == pytest.approx(4 * (1 - 5000 / rbr.C_KMS) - 1)
 
 
+def test_civ_path_of_the_table():
+    obj = {"z_min_civ": "2.770", "z_max_civ": "3.400"}
+    assert rbr.civ_path(3.787, obj) == (2.770, 3.400)
+    assert rbr.civ_path(3.0, {"z_min_civ": "", "z_max_civ": ""}) == rbr.civ_path(3.0)
+
+
 def test_omega_civ_range_and_scale():
     dx = 2.0
     one = rbr.omega_civ([14.0], dx)

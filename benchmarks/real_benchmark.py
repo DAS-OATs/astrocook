@@ -78,9 +78,12 @@ MATCH_KMS = 20.0
 ABSORBER_KMS = 50.0
 #: Redshift path of the CIV: from the Ly-a emission (the CIV 1548 above it)
 #: to this velocity below the emission redshift (the associated
-#: absorbers). Assumption: the usual 5000 km/s; the definition of D'Odorico
-#: et al. (2010) to be checked on the paper (arXiv was not reachable from
-#: the session of 7a.4)
+#: absorbers), the definition of D'Odorico et al. (2010, Sect. 2, p. 2 of
+#: arXiv 0910.2126: "the interval between the Lyα emission and 5000 km s−1
+#: from the C iv emission"). Used only for an object without the path of
+#: their Table 1 (``z_min_civ``, ``z_max_civ`` of ``objects.csv``), which
+#: takes their z_em, not that of SQUAD, and has one exception (PKS
+#: 1937-101, z_max 3.400 against about 3.72 by the rule, not explained)
 PROXIMITY_KMS = 5000.0
 #: Range of log N of the CIV mass density
 OMEGA_LOGN = (12.0, 15.0)
@@ -139,9 +142,12 @@ def window(spec):
 
 # --- Measures -----------------------------------------------------------
 
-def civ_path(z_em):
-    """The redshift path of the CIV: CIV 1548 above the Ly-a emission, up
-    to PROXIMITY_KMS below z_em."""
+def civ_path(z_em, obj=None):
+    """The redshift path of the CIV: that of Table 1 of D'Odorico et al.
+    (2010) when ``obj`` (a row of ``objects.csv``) has it, else CIV 1548
+    above the Ly-a emission, up to PROXIMITY_KMS below z_em."""
+    if obj and obj.get("z_min_civ") and obj.get("z_max_civ"):
+        return float(obj["z_min_civ"]), float(obj["z_max_civ"])
     lo = LYA_NM * (1 + z_em) / CIV_NM - 1
     hi = (1 + z_em) * (1 - PROXIMITY_KMS / C_KMS) - 1
     return lo, hi
@@ -310,7 +316,7 @@ def run_object(job):
     t0 = time.time()
     real = load_spectrum(data, obj["dr1"])
     z_em = real._data.z_em
-    path = civ_path(z_em)
+    path = civ_path(z_em, obj)
     rec = dict(list=obj["list"], dr1=obj["dr1"], split=obj["split"], kind=kind, z_em=z_em)
     pub = None
     if obj["list"]:
