@@ -308,7 +308,9 @@ in `design/identification.md`); the rest of 7b and 7c goes to block 7e
 (the whole model, emission and absorption together). Block 7d closed on
 3 December 2026 (the flags of the components, the fit records and the
 Details panel, upper limits, the tabulated LSF, F59 measured; `ROADMAP.md`,
-"Result of block 7d"). Phase 7-ter (external models: `import_model`, the column `telluric`; PRs T1-T4
+"Result of block 7d"). Block 7a closed on 15 December 2026 (the realistic
+mocks and the grid `realistic`, the twins, the benchmark on the real spectra
+of the development split; `ROADMAP.md`, "Result of block 7a"). Phase 7-ter (external models: `import_model`, the column `telluric`; PRs T1-T4
 and R, release 2.8.0 from `release/2.7.x` without phase 7) was planned on
 20 November 2026, interleaved with phase 7 (`ROADMAP.md`, "Phase 7-ter").
 Phase 7-bis (small technical fixes, PRs B1-B11, interleaved with
