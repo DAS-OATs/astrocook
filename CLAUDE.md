@@ -262,10 +262,11 @@ DOI of the software, 10.5281/zenodo.1346736 (`CITATION.cff`, README, `docs/credi
   identifications and credibility, generated automatically in under an hour.
 - Papers (`ROADMAP.md`, section 6; the full plan in the private
   `astrocook-data`, `papers/plan.md`): a reference paper (MNRAS) with the
-  validation on mocks and the automatic re-analysis of the 28 UVES quasars
-  of D'Odorico et al. (2010) (SQUAD DR1 reductions), after phase 7. Its
-  test part (20 spectra, HE0940–1050 among them) stays blind until then:
-  develop only on the mocks, the 8 development spectra and the twins.
+  validation on mocks and the automatic re-analysis of the sample of
+  D'Odorico et al. (2010) where SQUAD DR1 has the spectrum (22 objects),
+  after phase 7. Its test part (15 spectra, HE0940–1050 among them) stays
+  blind until then: develop only on the mocks, the 7 development spectra,
+  the 6 SQUAD spectra outside the paper and the twins.
 
 ## Current status
 Phases 0, 1, 1-bis, 2, 2-bis, 3, 3-bis, 4, 5, 5-bis, 6, 6-bis, 6-ter and
