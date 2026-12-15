@@ -32,7 +32,9 @@ the forest, 1000 km/s within ``EMISSION_HALF_KMS`` of an emission line),
 whose coefficients with their peak inside the window are free and the
 others frozen (the continuum is continuous across the windows by
 construction); T the column ``telluric`` when the spectrum has one (layer 1
-of 4.7; the template model and the nuisance components are 7e.3), fixed;
+of 4.7), or with the option ``tellurics`` the template model fitted before
+the windows (layer 2), fixed, times the nuisance components (layer 3,
+free in the windows; :mod:`astrocook.fitting.tellurics`, PR 7e.3);
 each line a Ly-a at its own z (z, log N, b free; the species assigned
 later). The LSF is the exact one of #526 (:class:`PixelLSF`), with the
 resolution of each pixel. Not in it (stated in section 9): the zero level Z
@@ -58,8 +60,9 @@ in two; no line where the model is below ``BLACK`` of the continuum; a line
 whose column falls to its lower bound dropped.
 
 *The cycle rule* (decision 9): (1) a line on a telluric pixel (1 - T >
-``TELLURIC_DEPTH``) costs ``TIE`` more (the nuisance components that would
-take the residual first are 7e.3: this is their stand-in); (2) a position
+``TELLURIC_DEPTH``) costs ``TIE`` more, and with the nuisance components
+on a peak there gets a component first, each component then tested against
+a free line (PR 7e.3); (2) a position
 (two instrumental FWHM) where a line has been removed is closed to new
 lines for the rest of the path; (3) the path ends when its criterion has
 improved by less than ``TIE`` over the last ``PATIENCE`` steps; the cap of

@@ -2311,3 +2311,179 @@ windows get wrong: it moves the error from the level to the scatter.
 5. Found on the way: the `LinAlgError` of 11.2 (an uncaught exception of
    `least_squares` in a window with the stiffness rows), in the findings
    register as F197.
+
+## 12. The tellurics as parts of the model (PR 7e.3, 15 December 2026)
+
+Layers 2 and 3 of 4.7 (decision 4 of 7.1) in the prototype of step 1, with
+the two rules; what 9.5 item 4 left to this PR (a combined spectrum without
+the column: 36 per cent spurious lines on the red side). *Result: the
+template model with the barycentric shifts of the exposures and the
+clipping emulated takes the spurious lines of the red side from 31 to 7.5
+per cent and the false doublets on telluric pixels from 404 to 30; the
+nuisance components add little; everything an option of `first_pass`, off.*
+
+### 12.1 What is in it
+
+`astrocook/fitting/tellurics.py` and the option `tellurics` of
+`first_pass` (a `TelluricOptions`; None, the default: off, and no number
+changes, checked by the tests of 7e.2 and by the `fallback` records, which
+are those of 7e.2). The SkyCalc template of the mocks is now read by the
+core (`core/telluric.py`, `telluric_template`; the file moved to
+`astrocook/data`, unchanged), so that the mocks and the fit read it without
+importing each other. The template is the same as the mocks' (one SkyCalc
+run, its optical depth split into O2 and H2O by wavelength): the measure is
+optimistic on the shape of the lines, not on the combination (below).
+
+- *Layer 2, the template model* (`TelluricTemplate`): for each exposure the
+  template shifted by its barycentric shift (given: `shifts_kms`, in the
+  frame of the spectrum; from the truth of the mocks, as from the headers
+  of a real spectrum), its O2 and H2O optical depths times a depth each
+  (relative to the template: airmass 1.1, PWV 2.5 mm), convolved with the
+  LSF of the spectrum on its pixels; the exposures combined with their
+  weights. Free: the depths (one per molecule and exposure, `per_exposure`)
+  and a common shift (within 5 km/s with the shifts given, 40 without).
+  Fitted once, before the windows, on the red side, with the starting
+  continuum fixed, an iterative rejection of the astrophysical lines (below
+  -3 sigma, grown by 15 km/s) and a robust loss in the first fit; the depths
+  of the exposures in two stages (one per molecule first, then those of the
+  exposures tied to it by a log-normal prior of width 0.5: the exposures
+  closer than the instrumental profile are degenerate, and alone the fit
+  wandered to depths of 0-5). The starting continuum and the template are
+  fitted in turn (`TELLURIC_PASSES` = 2), the first starting continuum with
+  the template at its nominal depths: fitted to the flux alone, the spline
+  follows the A band down (7000 km/s wide, knots of 2000) and the template
+  fitted on it found no O2 at all (depth 1e-5, in the first run). Then T is
+  fixed and the first pass runs as with a column (layer 1).
+- *The clipping of the combination* (`clip_sigma`, the point of Cristiani):
+  each exposure weighs w_e Phi(clip - |d_e|), d_e the distance of its flux C
+  T_e from the median of the exposures in units of its error (that of the
+  combined pixel times sqrt(sum w / w_e)): the probability that the
+  clipping keeps it, the noise of the median ignored; the weights of the
+  exposures computed again after each fit (three times). On the mock
+  `telluric` (five exposures, shifts within +-30 km/s, airmass 1.0-1.8, PWV
+  1-6 mm), with the true continuum and only the pixels without astrophysical
+  absorption, the chi2 / N on the telluric pixels (1 - T > 0.05) is 15.8
+  for one exposure with a free shift, 10.7 with the shifts and one depth per
+  molecule, 22 with a depth per exposure (degenerate), 2.7-4.2 with a depth
+  per exposure and the clipping emulated, the depths then within 10-30 per
+  cent of the true ones (O2 1.49, 1.06, 1.35, 1.78, 0.68 against 1.55,
+  1.23, 1.41, 1.39, 0.92). The inverse-variance weights of a noise that
+  follows the flux are not emulated.
+- *Layer 3, the nuisance components* (`nuisance`): Gaussians in optical
+  depth on the pixels (v0, a, sigma; after the LSF, as T), at the places of
+  the template lines whose optical depth in T exceeds 0.02 (one per
+  instrumental sigma), v0 within the range of the shifts plus the FWHM,
+  sigma from the instrumental one to twice it plus half the spread of the
+  shifts, a signed (a residual deeper or shallower than T) and tied by a
+  Gaussian prior of sigma half the optical depth of the line (at least
+  0.05; a placeholder). In the windows they are parameters beside the free
+  coefficients of the spline, free in the window that holds their centre
+  and fixed in its neighbours, as the lines. On a telluric pixel a peak of
+  the residuals gets a nuisance component first (the cycle rule, part 1),
+  absorption or excess; each costs as a free line in the window (BIC on the
+  red side, SpIC_H in the forest) without the surcharge T of a free line on
+  a telluric pixel, plus its prior; a removal move for them. *The swap*:
+  each absorbing component is also tested against a free line at its place
+  (fitted on the pixels it reaches, the rest fixed), kept when the line
+  beats it by more than T: without it the components, tried first, took
+  true metal lines on the telluric pixels (on the mock `telluric`, 680-800
+  nm, the metal lines >= 3 sigma on telluric pixels found: 76 of 104 with
+  layer 2, 62 with layer 3 without the swap, 72 with it).
+- *The rules*: the flag of the fitted lines on a telluric absorption
+  (`FirstPassResult.on_telluric`, the criterion of `telluric_overlap`, 1 - T
+  > 0.05 within 2 max(b, b_inst), with the constants of
+  `component_flags.py`), and `tellurics.doublet_allowed` (a doublet with
+  both lines on telluric pixels not a candidate unless it beats the
+  telluric explanation by more than T). Step 1 has no doublet hypothesis to
+  compare with the nuisance components, so the measure below applies the
+  rule without its exception; the gain comes with the test of the doublets
+  of 7e.5.
+
+### 12.2 The measure
+
+`benchmarks/first_pass_step1.py`, variants `fallback_tell2` (layer 2, the
+shifts and the clipping), `fallback_tell23` (with layer 3 and the swap;
+`tell23_noswap` the first run, before the swap), `fallback_tell3` (layer 3
+on the column), `fallback_tell2_noclip`, `fallback_tell2_noshift`; on the
+telluric mocks of the grid `realistic` (cases `telluric` and
+`telluric_column`, R 8900 and 45000, z_em 3.5 and 4.5, seeds 0 and 1; the
+two of the development set are those at R 45000, z_em 4.5, seed 0), the
+spurious lines of the red side counted on the true telluric pixels (the
+truth map, also without the column), the chi2 / N of the final model on the
+telluric pixels of the red side without astrophysical absorption, and the
+doublets (CIV, SiIV, MgII) from the fitted wavelengths on the red side, as
+in 7e.0 (the false pairs, those with both lines on true telluric pixels,
+the true ones found, and the same after the rule). The aggregate is
+`benchmarks/results/first_pass_step1_tellurics.json` (`--report` prints the
+tables). Pooled over the 8 mocks of each case (metals: the completeness of
+the metal lines >= 3 sigma, pooled):
+
+| case | variant | red: spurious / lines | on tellurics | metals | chi2/N tell. | doublets: false (on tell.) / true | after the rule | error scale |
+|---|---|---|---|---|---|---|---|---|
+| no column | fallback | 926/2995 = 0.309 | 863 | 0.821 | 2.21 | 950 (404) / 378 | 950 / 378 | 1.07 |
+| no column | tell2 | 158/2115 = 0.075 | 118 | 0.809 | 2.31 | 389 (30) / 347 | 327 / 320 | 1.00 |
+| no column | tell23 | 146/2092 = 0.070 | 105 | 0.797 | 2.01 | 388 (27) / 343 | 330 / 318 | 1.00 |
+| no column | tell23_noswap | 142/2070 = 0.069 | 101 | 0.790 | 2.01 | 377 (24) / 340 | 324 / 317 | 1.00 |
+| column | fallback | 38/1995 = 0.019 | 1 | 0.807 | 1.06 | 362 (8) / 364 | 321 / 317 | 1.00 |
+| column | tell3 | 37/1947 = 0.019 | 1 | 0.787 | 1.06 | 328 (5) / 336 | 292 / 301 | 1.00 |
+
+On the mock of the development set (R 45000, z_em 4.5): the fallback 252
+spurious of 704 (241 on tellurics), layer 2 36 of 439 (26), without the
+clipping emulated 79 of 474 (69), without the shifts (one exposure, its
+shift free) 98 of 522 (90), layers 2 and 3 33 of 428 (23); with the column
+10 of 411. Per mock (`--report`): at R 8900 layer 2 leaves 3-26 spurious
+lines, 0-16 on tellurics; at R 45000 12-36, most of them on tellurics.
+The control: `fallback_tell23` on `base_z4.5` and `control` (no tellurics in
+the mocks) leaves 11 of 426 and 2 of 45 spurious lines (the fallback of 7e.2:
+10 of 428, 2 of 45). The forest is not changed (its continuum -4.5 per cent
+in the median under both). The time is the same (median 10 minutes).
+
+### 12.3 Reading
+
+1. *Layer 2 does most of the work, if the shifts of the exposures are
+   known and the clipping is emulated.* The spurious lines of the red side
+   fall by four (31 to 7.5 per cent), those on tellurics by seven, the false
+   doublets with both lines on tellurics by thirteen (404 to 30), and the
+   scale of the errors goes back to 1 (the telluric residuals had made it
+   1.07-1.13, 9.4). Without the clipping, or without the shifts, half of
+   the gain is lost: the combination of the exposures is what a template
+   times a depth misses (Cristiani's point, measured).
+2. *It does not reach the column.* With the column the spurious lines are
+   1.9 per cent and none on tellurics, the chi2 / N on the telluric pixels
+   1.06; with layer 2, 7.5 per cent and 2.3 (the depths of single
+   exposures, the inverse-variance weights, the noise of the clipping). At
+   R 45000 most of the spurious lines left are telluric residuals.
+3. *Layer 3 adds little and costs a little.* On top of layer 2 it takes 13
+   more spurious lines (118 to 105 on tellurics) and the chi2 / N from 2.31
+   to 2.01, at 1 per cent of the metal completeness (0.809 to 0.797), with
+   the swap; on top of the column it changes nothing on the red side and
+   costs 2 per cent of the metals and 28 true doublets (one mock at R 45000,
+   z_em 4.5, where the components take metal lines in the bands). Its prior
+   (half the optical depth of the line) is a placeholder: a tighter one, or
+   the components only where layer 2 leaves residuals above a threshold, to
+   be measured if layer 3 is wanted.
+4. *The metals.* The completeness of the metal lines is the same with
+   layer 2 as with the column (0.81); the 0.82 of the fallback without a
+   telluric model includes lines matched by chance by its spurious lines on
+   the bands. The true doublets found go from 378 to 347 (the column: 364).
+5. *The rule on the doublets, without its exception*, removes 62 false
+   pairs and 27 true ones under layer 2 (and 41 and 47 with the column): most
+   false doublets left are not on tellurics (ordinary coincidences of the
+   red side), and the true ones on the bands are lost. The rule needs the
+   comparison with the telluric explanation (the gain) that 7e.5 gives; as
+   a hard veto it costs as much as it saves.
+6. *For real spectra*: the shifts of the exposures from the headers (the
+   keyword depends on the pipeline; not read here), and templates per
+   molecule from SkyCalc runs (one run split by wavelength, as the mocks:
+   the measure is optimistic on the shape of the lines). The development
+   spectra (`astrocook-data`) were not attached to this session: not run.
+
+*Proposed* (for Guido): in the chain of 7e.5, layer 2 (with the shifts and
+the clipping) when a spectrum has no column and the shifts are known,
+layer 1 when it has the column, layer 3 off until its prior is measured;
+the rule on the doublets with its exception, in the test of the doublets of
+7e.5. F54 and F172 measured on step 1 (the false doublets on tellurics from
+the fitted lines, 404 to 30); they stay open until the chain uses it. F155:
+the telluric model exists as a prototype. F190 (the column of a co-added
+spectrum): layer 2 could make the column on the result, given the shifts
+and the weights of the exposures.
