@@ -17,6 +17,7 @@ Submodules
    astrocook.mocks.telluric
    astrocook.mocks.truth
    astrocook.mocks.truthmap
+   astrocook.mocks.twins
 
 Module contents
 ---------------

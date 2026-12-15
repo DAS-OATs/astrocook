@@ -1,0 +1,7 @@
+astrocook.mocks.twins module
+============================
+
+.. automodule:: astrocook.mocks.twins
+   :members:
+   :show-inheritance:
+   :undoc-members:
