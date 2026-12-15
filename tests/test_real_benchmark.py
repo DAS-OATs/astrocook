@@ -84,3 +84,101 @@ def test_test_split_is_blind(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["real_benchmark.py", "--split", "test"])
     with pytest.raises(SystemExit, match="blind"):
         rbr.main()
+
+
+# --- chi2 and BIC per absorber (PR 7a.7) -------------------------------
+
+class _Q:
+    def __init__(self, v):
+        self.value = np.asarray(v, float)
+
+    def to_value(self, unit):
+        return self.value
+
+
+class _Spec:
+    """The columns that ``absorber_chi2`` reads, on synthetic pixels."""
+
+    def __init__(self, comps, spike=None, seed=3):
+        xmin = np.geomspace(600.0, 650.0, 6001)[:-1]
+        xmax = np.geomspace(600.0, 650.0, 6001)[1:]
+        self.cols = dict(xmin=xmin, xmax=xmax, x=0.5 * (xmin + xmax),
+                         resol=np.full(len(xmin), 45000.0), cont=np.ones(len(xmin)))
+        t = rbr.civ_transmission(xmin, xmax, self.cols["resol"], comps)
+        self.cols["dy"] = np.full(len(xmin), 0.02)
+        y = t + np.random.default_rng(seed).normal(0, 0.02, len(t))
+        if spike is not None:
+            y[spike] -= 0.5
+        self.cols["y"] = y
+        self.x, self.xmin, self.xmax = _Q(self.cols["x"]), _Q(xmin), _Q(xmax)
+        self.y, self.dy = _Q(y), _Q(self.cols["dy"])
+
+    def get_column(self, name):
+        return _Q(self.cols[name])
+
+
+def _comps(z, logn, b):
+    return [dict(z=zz, logN=n, b=bb) for zz, n, bb in zip(z, logn, b, strict=True)]
+
+
+def _as_list(comps):
+    return {k: np.array([c[k] for c in comps], float) for k in ("z", "logN", "b")}
+
+
+def test_group_redshifts():
+    z = np.array([2.0, 2.0002, 2.5, 2.0001])
+    assert sorted(sorted(g) for g in rbr.group_redshifts(z)) == [[0, 1, 3], [2]]
+    assert rbr.group_redshifts([]) == []
+
+
+def test_absorber_chi2_prefers_the_true_decomposition():
+    z1 = 3.0
+    truth = _comps([z1, z1 + 0.0004], [14.0, 13.6], [8.0, 12.0])
+    one = _comps([z1 + 0.0002], [14.2], [25.0])
+    other = _comps([3.1], [13.5], [10.0])       # an absorber only the chain has
+    spec = _Spec(truth + _comps([3.1], [13.5], [10.0]))
+    out = rbr.absorber_chi2(spec, _as_list(truth), _as_list(one + other), (2.9, 3.2))
+    assert len(out) == 2
+    a = next(r for r in out if r["n_pub"] and r["n_fit"] and r["z"] < 3.05)
+    assert (a["n_pub"], a["n_fit"]) == (2, 1)
+    assert a["chi2_pub"] / a["n_pix"] == pytest.approx(1.0, abs=0.3)
+    assert a["chi2_fit"] > 3 * a["chi2_pub"]
+    assert a["bic_pub"] < a["bic_fit"]
+    assert a["logN_pub"] == pytest.approx(np.log10(10 ** 14 + 10 ** 13.6))
+    f = next(r for r in out if r["n_fit"] and not r["n_pub"])
+    assert f["logN_pub"] is None and f["chi2_none"] > f["chi2_fit"]
+
+
+def test_absorber_chi2_keeps_apart_the_pixels_neither_explains():
+    truth = _comps([3.0], [14.0], [8.0])
+    base = _Spec(truth)
+    i = int(np.argmin(np.abs(base.cols["x"] - 154.8204 * 4.0)))   # on the line
+    spec = _Spec(truth, spike=slice(i - 1, i))
+    a = rbr.absorber_chi2(spec, _as_list(truth), _as_list(truth), (2.9, 3.1))[0]
+    assert a["n_unexplained"] >= 1
+    assert a["chi2_pub"] > a["c2_pub"] + 100          # the spike is in chi2, not in c2
+    assert a["c2_pub"] / (a["n_pix"] - a["n_unexplained"]) < 1.5
+    assert a["bic_pub"] == pytest.approx(a["bic_fit"])  # same list, same BIC
+
+
+def test_absorber_chi2_only_on_the_path():
+    truth = _comps([3.0], [14.0], [8.0])
+    assert rbr.absorber_chi2(_Spec(truth), _as_list(truth), _as_list(truth), (3.2, 3.4)) == []
+
+
+def test_summarize_absorbers_counts_and_bounds():
+    def ab(npub, nfit, dbic, n=100, unexpl=0):
+        return dict(n_pix=n, n_unexplained=unexpl, n_pub=npub, n_fit=nfit, logN_pub=13.0,
+                    logN_fit=13.1, chi2_pub=100.0, chi2_fit=120.0, c2_pub=100.0, c2_fit=120.0,
+                    bic_pub=0.0, bic_fit=dbic)
+    recs = [dict(absorber_fit=[ab(2, 1, 40.0), ab(1, 1, 3.0), ab(0, 1, 0.0), ab(2, 0, 0.0)],
+                 bounds=dict(n_components=10, b_upper=2, b_lower=0, logN_high=1)),
+            dict(absorber_fit=[ab(1, 2, -30.0, unexpl=10)],
+                 bounds=dict(n_components=5, b_upper=1, b_lower=1, logN_high=0))]
+    s = rbr.summarize_absorbers(recs)
+    assert (s["n_absorbers"], s["n_both"], s["n_pub_only"], s["n_fit_only"]) == (5, 3, 1, 1)
+    assert (s["n_pub_better"], s["n_tie"], s["n_fit_better"]) == (1, 1, 1)
+    assert s["frac_unexplained"] == pytest.approx(10 / 300)
+    assert s["chi2_pix_pub"] == pytest.approx(300 / 290)
+    assert s["bounds"] == dict(n_components=15, b_upper=3, b_lower=1, logN_high=1)
+    assert rbr.summarize_absorbers([dict()]) is None
