@@ -1,47 +1,22 @@
-"""The twins and the import of the published analysis (phase 7, PR 7a.3):
-the lists of CIV components of D'Odorico et al. (2010), the UVES_popler
-spectra and the mock on their pixels. Synthetic files only: the real lists
-and spectra live in the private astrocook-data."""
+"""The twins (phase 7, PR 7a.3): the loader of the UVES_popler spectra and
+the mock on the pixels of a spectrum. Synthetic files only: the real
+spectra and the published lists live in the private astrocook-data."""
+import dataclasses
+
 import numpy as np
 import pytest
 from astropy.io import fits
 
-from astrocook.io.component_lists import DODORICO2010, read_dodorico2010
-from astrocook.io.popler import read_popler
-from astrocook.mocks import MockComponent, MockTruth, generate, make_grid
+from astrocook.core.spectrum import Spectrum
+from astrocook.core.structures import ComponentData, SystemListData
+from astrocook.core.system_list import SystemList
+from astrocook.core.units import ARBITRARY_FLUX
+from astrocook.io import loaders
+from astrocook.mocks import MockComponent, MockTruth, generate
 from astrocook.mocks.physics import C_KMS
 from astrocook.mocks.twins import (
     CIV_NM, LYA_NM, components_from_systems, red_side_window, twin_truth,
 )
-
-LIST = """\
- 1.7957535 4328.397    0.011   12.415    0.037    9.232    1.385
-
- 2.3888781 5246.675    0.001   13.036    0.004    6.738    0.096
-"""
-
-
-def test_read_dodorico2010(tmp_path):
-    path = tmp_path / "x_civ.list"
-    path.write_text("# a comment\n" + LIST)
-    systs = read_dodorico2010(str(path))
-    c = systs.components
-    assert [x.series for x in c] == ["CIV", "CIV"]
-    assert [x.id for x in c] == [1, 2]
-    assert c[0].z == 1.7957535 and c[0].logN == 12.415 and c[0].b == 9.232
-    assert (c[0].dlogN, c[0].db) == (0.037, 1.385)
-    assert c[0].dz == pytest.approx(0.011 / 1548.2049)
-    # The wavelength of the list is that of CIV 1548 at the z of the list
-    assert 1548.204 * (1 + c[1].z) == pytest.approx(5246.675, abs=1e-3)
-    assert systs._data.meta["source"] == DODORICO2010
-
-
-def test_read_dodorico2010_refuses_a_wrong_line(tmp_path):
-    path = tmp_path / "bad.list"
-    path.write_text(" 1.79 4328.4 0.01 12.4 0.04 9.2\n")
-    with pytest.raises(ValueError, match="line 1: expected 7 columns"):
-        read_dodorico2010(str(path))
-
 
 def _popler_file(path, n=400, start_aa=4000.0, disp_kms=2.5):
     step = np.log10(1 + disp_kms / C_KMS)
@@ -74,30 +49,37 @@ def _popler_file(path, n=400, start_aa=4000.0, disp_kms=2.5):
     return step
 
 
-def test_read_popler(tmp_path):
+def test_uves_popler_loader(tmp_path):
     path = tmp_path / "q.fits"
     step = _popler_file(path)
-    p = read_popler(str(path))
-    assert (p.object_name, p.z_em) == ("q0000m000", 2.5)
-    # Centres and edges of the log-linear pixels, in nm
-    assert p.x_nm[0] == pytest.approx(400.0)
-    assert p.xmax_nm[0] == pytest.approx(p.xmin_nm[1])
-    assert np.log10(p.xmax_nm[0] / p.xmin_nm[0]) == pytest.approx(step)
-    # Flux and error in the units of the continuum
-    assert p.flux[0] == pytest.approx(9.0) and p.dy[0] == pytest.approx(0.2)
-    assert not p.valid[5] and not p.valid[7] and p.valid.sum() == 398
-    assert p.resolving_power(400.5, 402.5) == 49500.0
-    assert p.resolving_power(400.5, 402.5, arc=False) == 47500.0
-    assert p.resolving_power(380.0, 395.0) is None
+    assert loaders.detect_file_format(str(path)) == "uves_popler"
+    spec = Spectrum(loaders.get_loader("uves_popler")(str(path)))
+    # The pixels not valid (no error, clipped) are dropped
+    assert len(spec.x) == 398
+    x, xmin, xmax = (q.to_value("nm") for q in (spec.x, spec.xmin, spec.xmax))
+    assert x[0] == pytest.approx(400.0)
+    assert xmax[0] == pytest.approx(xmin[1])
+    assert np.log10(xmax[0] / xmin[0]) == pytest.approx(step)
+    # Flux and error in the units of the continuum, the continuum a column
+    assert spec.y.unit == ARBITRARY_FLUX
+    assert spec.y.value[0] == pytest.approx(9.0) and spec.dy.value[0] == pytest.approx(0.2)
+    assert spec.get_column("cont").value[0] == pytest.approx(10.0)
+    # R of the arcs, interpolated on the pixels; z_em from the header
+    r = spec.resolution()
+    assert r[0] == pytest.approx(49000.0)          # below the first sample
+    i = np.argmin(np.abs(x - 401.5))
+    assert r[i] == pytest.approx(49000.0 + 1000.0 * (x[i] - 401.0))
+    assert spec._data.z_em == 2.5
 
 
-def test_read_popler_refuses_a_linear_grid(tmp_path):
+def test_uves_popler_loader_refuses_a_linear_grid(tmp_path):
     path = tmp_path / "lin.fits"
     hdr = fits.Header()
     hdr["CTYPE1"] = "LINEAR"
     fits.PrimaryHDU(np.ones((9, 10)), hdr).writeto(path)
-    with pytest.raises(ValueError, match="not a log-linear"):
-        read_popler(str(path))
+    assert loaders.detect_file_format(str(path)) != "uves_popler"
+    with pytest.raises(ValueError, match="not a UVES_popler"):
+        loaders.load_uves_popler(str(path))
 
 
 def test_red_side_window():
@@ -109,30 +91,57 @@ def test_red_side_window():
     assert hi == pytest.approx(CIV_NM * 3.52 * (1 + 500.0 / C_KMS))
 
 
-def test_twin_on_given_pixels(tmp_path):
-    path = tmp_path / "x_civ.list"
-    path.write_text(" 2.0 4644.615 0.01 13.5 0.01 10.0 0.1\n")
-    comps = components_from_systems(read_dodorico2010(str(path)))
+def _spectrum(keep=None):
+    """A spectrum with an error and a continuum (a mock without lines), with
+    a gap where ``keep`` is False."""
+    truth = MockTruth([], 463.0, 466.5, 2.5, resol=45000.0, snr=20.0, z_em=2.1,
+                      cont_slope=-1.0, seed=2)
+    spec = generate(truth)
+    if keep is not None:
+        spec = Spectrum(dataclasses.replace(spec._data, **{
+            name: dataclasses.replace(getattr(spec._data, name),
+                                      values=getattr(spec._data, name).values[keep])
+            for name in ("x", "xmin", "xmax", "y", "dy")},
+            aux_cols={k: dataclasses.replace(c, values=c.values[keep])
+                      for k, c in spec._data.aux_cols.items()}))
+    return spec
+
+
+def test_twin_of_a_spectrum():
+    systs = SystemList(SystemListData(components=[
+        ComponentData(id=1, z=2.0, dz=None, logN=13.5, dlogN=None, b=10.0, db=None,
+                      series="CIV")]))
+    comps = components_from_systems(systs)
     assert comps == [MockComponent("CIV", 2.0, 13.5, 10.0, 0.0)]
-    x, xmin, xmax = make_grid(463.0, 466.5, 2.5)
-    keep = np.ones(len(x), dtype=bool)
+    keep = np.ones(len(_spectrum().x), dtype=bool)
     keep[100:110] = False                # a gap: the pixels need not be contiguous
-    sigma = np.full(keep.sum(), 0.05)
-    cont = np.linspace(2.0, 3.0, keep.sum())
-    t = twin_truth(comps, xmin[keep], xmax[keep], sigma, cont, 45000.0, 2.1, seed=3)
+    spec = _spectrum(keep)
+    t = twin_truth(comps, spec, seed=3)
     assert t.dv_kms == pytest.approx(2.5, rel=1e-6)
-    spec = generate(t)
-    assert len(spec.x) == keep.sum()
-    assert np.allclose(spec.dy.value, sigma)
-    assert np.allclose(spec.get_column("cont").value, cont)
+    assert t.resol == pytest.approx(45000.0) and t.z_em == pytest.approx(2.1)
+    twin = generate(t)
+    assert len(twin.x) == keep.sum()
+    assert np.allclose(twin.dy.value, spec.dy.value)
+    assert np.allclose(twin.get_column("cont").value, spec.get_column("cont").value)
     # The same model as a mock on the same grid made without the given pixels
     ref = MockTruth(comps, 463.0, 466.5, 2.5, resol=45000.0, snr=None, z_em=2.1,
                     oversample=5)
-    model = spec.get_column("mock_flux").value / cont
+    model = twin.get_column("mock_flux").value / twin.get_column("cont").value
     assert np.allclose(model, generate(ref).y.value[keep], atol=2e-3)
     assert model.min() < 0.5
 
 
-def test_twin_needs_pixels():
+def test_twin_window_and_resolution():
+    spec = _spectrum()
+    t = twin_truth([], spec, window_nm=(464.0, 465.0), resol=30000.0)
+    assert t.resol == 30000.0
+    assert t.pixels.xmin_nm[0] >= 464.0 and t.pixels.xmax_nm[-1] <= 465.0
+
+
+def test_twin_needs_pixels_and_a_continuum():
+    spec = _spectrum()
     with pytest.raises(ValueError, match="at least one pixel"):
-        twin_truth([], [], [], [], [], 45000.0, 2.0)
+        twin_truth([], spec, window_nm=(300.0, 301.0))
+    no_cont = Spectrum(dataclasses.replace(spec._data, aux_cols={}))
+    with pytest.raises(ValueError, match="column 'cont'"):
+        twin_truth([], no_cont)

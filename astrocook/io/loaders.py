@@ -126,6 +126,11 @@ def detect_file_format(file_path: str) -> str:
             if ('XSHOOTER' in instrume) and 'BinTableHDU' in str(type(hdul[-1])):
                 return "xshooter_fits"
 
+            # 4.5 UVES_popler combined spectrum (e.g. SQUAD DR1, phase 7,
+            # PR 7a.3)
+            if _is_uves_popler(header):
+                return "uves_popler"
+
             # 5. 1D image with a linear WCS (e.g. XSHOOTER_REDUCE: flux and
             # error in two files); the error file is given by error_file=
             if error_companion.is_fits_image_1d(file_path):
@@ -1236,6 +1241,92 @@ def load_fits_image_1d(file_path: str, error_file: Optional[str] = None,
         x=DataColumn(x, x_unit, "Wavelength"), xmin=xmin_col, xmax=xmax_col,
         y=DataColumn(y, y_unit, "Flux"), dy=DataColumn(dy, y_unit, "Error"),
         aux_cols={}, meta=meta)
+
+
+def _is_uves_popler(header) -> bool:
+    """Whether a primary header is that of a UVES_popler spectrum: a
+    log-linear image whose rows are named by ``ARRAYn``."""
+    return (str(header.get('CTYPE1', '')).strip().upper() == 'LOGLIN'
+            and int(header.get('NAXIS', 0)) == 2 and 'ARRAY1' in header)
+
+
+def _popler_row(header, name: str) -> int:
+    for k in range(1, int(header['NAXIS2']) + 1):
+        if str(header.get(f'ARRAY{k}', '')).strip().lower().startswith(name):
+            return k - 1
+    raise ValueError(f"No row '{name}' in the UVES_popler header.")
+
+
+@register_loader("uves_popler")
+def load_uves_popler(file_path: str, **kwargs) -> SpectrumData:
+    """
+    Loader for a combined echelle spectrum of UVES_popler (M. T. Murphy),
+    the format of the SQUAD DR1 spectra (Murphy et al. 2019, MNRAS 482,
+    3458; phase 7, PR 7a.3).
+
+    The file is an image of rows on a log-linear grid, named by the keywords
+    ``ARRAYn`` of the header: the normalised flux, the normalised error (no
+    information where it is not positive), the continuum by which they are
+    normalised and the status of the pixel (1: valid) are read. The centre
+    of pixel ``i`` (from 0) is ``10 ** (CRVAL1 + (i + 1 - CRPIX1) * CD1_1)``
+    Angstrom, its edges half a step away in log.
+
+    The flux and the error are in the units of the continuum (the normalised
+    values times it, ``arb_flux``), with the continuum in the column
+    ``cont``, as for the other loaders; the pixels that are not valid
+    (status other than 1, error not positive or not finite, continuum not
+    positive) are dropped. The resolving power along the spectrum, from the
+    table ``CombinedSpecInfo`` (``ArcResolPower``, measured on the arc
+    lines; ``NomResolPower``, from the slit, where the arcs give none), is
+    interpolated onto the pixels in the column ``resol``. ``UP_ZEM`` is the
+    emission redshift.
+    """
+    with fits.open(file_path) as hdul:
+        header = hdul[0].header
+        if not _is_uves_popler(header):
+            raise ValueError(f"{os.path.basename(file_path)} is not a UVES_popler spectrum.")
+        data = np.asarray(hdul[0].data, dtype=float)
+        info = None
+        for hdu in hdul[1:]:
+            if hdu.name.upper() == 'COMBINEDSPECINFO':
+                info = hdu.data
+        meta = {k: header[k] for k in ('OBJECT', 'DATE', 'UP_ZEM', 'UP_DISP', 'UP_NEXP',
+                                       'UP_TEXP') if k in header}
+        step = float(header.get('CD1_1', header.get('CDELT1')))
+        log_c = (float(header['CRVAL1'])
+                 + (np.arange(data.shape[1]) + 1 - float(header.get('CRPIX1', 1))) * step)
+        cont = data[_popler_row(header, 'continuum')]
+        y = data[_popler_row(header, 'normalized flux')] * cont
+        dy = data[_popler_row(header, 'normalized error')] * cont
+        status = data[_popler_row(header, 'status')]
+        if info is not None:
+            rw = np.asarray(info['Wavelength'], dtype=float) / 10.0
+            r = np.asarray(info['ArcResolPower'], dtype=float)
+            nominal = np.asarray(info['NomResolPower'], dtype=float)
+            r = np.where(r > 0, r, nominal)
+        else:
+            rw = r = np.array([])
+    keep = ((status == 1) & np.isfinite(y) & np.isfinite(dy) & (dy > 0)
+            & np.isfinite(cont) & (cont > 0))
+    x = 10 ** log_c[keep] / 10.0
+    xmin = 10 ** (log_c[keep] - 0.5 * step) / 10.0
+    xmax = 10 ** (log_c[keep] + 0.5 * step) / 10.0
+    nm = au.nm
+    aux = {'cont': DataColumn(cont[keep], ARBITRARY_FLUX, "Continuum")}
+    resol = 0.0
+    good = r > 0 if rw.size else np.array([], dtype=bool)
+    if np.any(good):
+        resol_x = np.interp(x, rw[good], r[good])
+        aux['resol'] = DataColumn(resol_x, au.dimensionless_unscaled, "Resolving power")
+        resol = float(np.median(resol_x))
+    meta['ORIGIN'] = 'uves_popler_loader'
+    meta['FILENAME'] = os.path.basename(file_path)
+    return SpectrumData(
+        x=DataColumn(x, nm, "Wavelength"), xmin=DataColumn(xmin, nm),
+        xmax=DataColumn(xmax, nm),
+        y=DataColumn(y[keep], ARBITRARY_FLUX, "Flux"),
+        dy=DataColumn(dy[keep], ARBITRARY_FLUX, "Error"),
+        aux_cols=aux, meta=meta, z_em=float(header.get('UP_ZEM', 0.0)), resol=resol)
 
 
 @register_loader("generic_spectrum")

@@ -101,6 +101,20 @@ def _generic(path, tunit=None):
     fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU.from_columns(cols)]).writeto(path)
 
 
+def _uves_popler(path):
+    hdr = fits.Header()
+    hdr['CTYPE1'] = 'LOGLIN'
+    hdr['CRVAL1'] = np.log10(WAVE_AA[0])
+    hdr['CD1_1'] = np.log10(WAVE_AA[1] / WAVE_AA[0])
+    for k, name in enumerate(['Normalized flux spectrum', 'Normalized error',
+                              'Norm. expected fluctuation',
+                              'Continuum by which data are normalized', 'Status'], start=1):
+        hdr[f'ARRAY{k}'] = name
+    n = len(WAVE_AA)
+    data = np.vstack([np.ones(n), np.full(n, 0.1), np.full(n, 0.1), np.ones(n), np.ones(n)])
+    fits.PrimaryHDU(data, hdr).writeto(path)
+
+
 def _simple_csv(path):
     path.write_text("".join(f"{w / 10},1.0,0.1\n" for w in WAVE_AA))
 
@@ -123,6 +137,7 @@ FORMATS = {
     'espresso_s2d_fits': ('s.fits', _espresso),
     'xshooter_fits': ('s.fits', _xshooter),
     'generic_spectrum': ('s.fits', _generic),
+    'uves_popler': ('s.fits', _uves_popler),
     'simple_csv': ('s.csv', _simple_csv),
     # 'ascii_telluric_model' until 2.8.0: read by name (phase 7-ter, T2, FT1)
     'ascii_table': ('s.dat', _telluric_ascii),
@@ -151,6 +166,7 @@ UNITS = {
     'espresso_s2d_fits': (ARB, au.dimensionless_unscaled),
     'xshooter_fits': (FLAM, FLAM),              # TUNIT read; it was assumed
     'generic_spectrum': (ARB, au.dimensionless_unscaled),
+    'uves_popler': (ARB, ARB),                  # new in phase 7, PR 7a.3
     'simple_csv': (ARB, FLAM),                  # FLAM was assumed
     'ascii_table': (ARB, FLAM),                 # FLAM was assumed
     'ascii_resvel_header': (ARB, au.dimensionless_unscaled),
