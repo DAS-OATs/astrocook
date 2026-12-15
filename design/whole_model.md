@@ -2309,5 +2309,5 @@ windows get wrong: it moves the error from the level to the scatter.
    coefficient") should become the one of 11.3 (a change of the design,
    not made here); the numbers say it would not change the conclusion.
 5. Found on the way: the `LinAlgError` of 11.2 (an uncaught exception of
-   `least_squares` in a window with the stiffness rows), for the findings
-   register.
+   `least_squares` in a window with the stiffness rows), in the findings
+   register as F197.
