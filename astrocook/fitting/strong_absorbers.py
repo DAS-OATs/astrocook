@@ -70,12 +70,13 @@ class DampedOptions:
     19-20.3 went from 45 to 29 of 74 (section 13). ``span_depth``: the
     span of the component (its region ``dla``, the pixels of its refit),
     where it absorbs more than this (4.5: 1 per cent). ``knots_depth``: no
-    knot of the spline where it absorbs more than this, 0.1 and not the 1
-    per cent of 4.5: the 1 per cent wing of log N 20.5 is +-6000 km/s, and
-    two components merged left 19000 km/s without knots over the Ly-a
-    emission, where the continuum went off by tens of per cent on the
-    development set (section 13); the knots near the emission lines are
-    kept in any case. ``min_core_kms``:
+    knot of the spline where it absorbs more than this, the 1 per cent of
+    4.5: on the mock ``dla`` 0.1 (knots in the wings beyond +-2000 km/s for
+    log N 20.4) took the continuum of the wings from +0.3 to +40 per cent,
+    the knots trading with the wings (section 13); the knots near the
+    emission lines are kept in any case (two components of the mocks at z_em
+    4.5 merged left 19000 km/s without knots over the Ly-a emission).
+    ``min_core_kms``:
     the black runs tried as seeds (narrower ones are free lines).
     ``wings_chi2_n``: the largest chi2 / N of the pixels of the wings kept
     by the fit (outside the black run and its LSF): the wings of a wrong
@@ -92,7 +93,7 @@ class DampedOptions:
     measure: the treatment apart from the search)."""
     logn_min: float = 19.5
     span_depth: float = 0.01
-    knots_depth: float = 0.1
+    knots_depth: float = 0.01
     min_core_kms: float = 200.0
     wings_chi2_n: float = 2.0
     lyb_black: float = 0.3

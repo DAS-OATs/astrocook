@@ -471,6 +471,11 @@ def strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl, z
             n_masked_not_bal=int(np.sum(masked & ~bal_px & inner)),
             cont_red=cont_stats(bal_px & inner & (zone == "red")),
             cont_forest=cont_stats(bal_px & inner & (zone != "red")),
+            # The forest and the Ly-b region outside the true troughs and
+            # the regions masked (those have no data: their continuum is
+            # the interpolation of the spline)
+            cont_forest_outside=cont_stats(~bal_px & ~masked & inner & (zone == "forest")),
+            cont_lyb_outside=cont_stats(~bal_px & ~masked & inner & (zone == "lyb")),
             red_outside=zone_metrics(x, zone, inner & (zone == "red") & ~bal_px, r.cont,
                                      cont_true, dy, lam_fit, tl))
     return out
@@ -713,8 +718,9 @@ def strong_report(recs):
     if bal:
         print("\n### The BAL troughs\n")
         print("| mock | rule | true (km/s) | found (km/s) | true px masked | other px masked | "
-              "cont on BAL px red % | forest % | red outside: spurious / lines | metals |")
-        print("|---|---|---|---|---|---|---|---|---|---|")
+              "cont on BAL px red % | forest % | forest outside % | lyb outside % | "
+              "red outside: spurious / lines | metals |")
+        print("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in sorted(bal, key=lambda r: (r["name"], r["rule"])):
             b = r["strong"]["bal"]
             ro = b.get("red_outside") or {}
@@ -724,6 +730,7 @@ def strong_report(recs):
                   f"{', '.join(f'{lo:.0f}-{hi:.0f}' for lo, hi in fnd) if fnd else '-'} | "
                   f"{b['frac_true_masked']:.2f} | {b['n_masked_not_bal']} | "
                   f"{pc(b.get('cont_red'))} | {pc(b.get('cont_forest'))} | "
+                  f"{pc(b.get('cont_forest_outside'))} | {pc(b.get('cont_lyb_outside'))} | "
                   f"{ro.get('n_spurious')}/{ro.get('n_fit')} | "
                   f"{_fmt(ro.get('metal_completeness'), 2)} |")
 
