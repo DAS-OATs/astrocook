@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+## [2.9.4] - 2026-12-16
+
+A release on 2.9.3 from the 2.8.x line (`release/2.8.x`) with the fix of F195 ([#885](https://github.com/DAS-OATs/astrocook/issues/885)) cherry-picked from master (no phase 7).
+
+**Numerical results.** Fitting, identification and the automatic pipelines are not touched. What changes is how some files are read: a 1D ESPRESSO product corrected for the tellurics, a text file whose wavelength has no unit and values above 3000, and a FITS table read by the generic loader whose wavelength has a `TUNIT`. A spectrum in nm, a file with the unit of its axis, an exported CSV file and the archives are read as in 2.9.3.
+
+### Fixed
+- **The 1D ESPRESSO products corrected for the tellurics** (F195, [#885](https://github.com/DAS-OATs/astrocook/issues/885), reported by users). A `*_SCIENCE_TELLURIC_CORR*.fits` file, the ESPRESSO product corrected by Molecfit, was recognized by no format. The generic loader read its `TELLURIC_DATA` extension, without a message: the wavelength in micron was taken as Å, the flux was the uncorrected one and the error was zero. A new format, `espresso_telluric_corr`, reads the spectrum from the first extension (`wavelength`, `flux_cal`, `error_cal`, with their units). The Molecfit transmission (`mtrans`) goes to the column `telluric`, and the flag `TELLURIC_CORRECTED` is set because the flux is already corrected. The generic FITS loader now reads the `TUNIT` of the wavelength.
+- **A text file whose wavelength has no unit** (F195). The axis was taken in nm whatever its values, so a table in Å, such as the Molecfit table `# wave flux error telluric corrected_flux`, was read ten times too red. It now follows the rule of the FITS files: Å if the values are above 3000, nm below. A spectrum in Å bluer than 300 nm needs the unit in its file. This holds for every text table except those written by *Export to ASCII*: the CSV files by position, the tables with named columns, and the models of *File > Import Model...*.
+
 ## [2.9.3] - 2026-12-10
 
 A release on 2.9.2 from the 2.8.x line (`release/2.8.x`) with #874 cherry-picked from master (no phase 7).
