@@ -97,10 +97,19 @@ STIFF_GRID = ("0.05", "0.02", "0.01", "0.005")
 #: ``tell3`` the nuisance components alone, on top of the column (layer 1:
 #: the mocks with the column; without it, as the fallback)
 TELL_VARIANTS = ("tell2", "tell2_noclip", "tell2_noshift", "tell23", "tell3")
+#: The strong absorbers found first (PR 7e.4, section 13), the fallback
+#: with: ``dla`` the damped components found and held in the model (no knot
+#: in their span, refitted after the forest); ``dla_true`` the same with
+#: the true components of log N >= 19 given (the treatment apart from the
+#: search); ``dla_norefit`` without the refit; ``bal`` the BAL troughs found
+#: and masked as regions; ``bal_true`` the true troughs given; ``strong``
+#: both searches
+STRONG_VARIANTS = ("dla", "dla_true", "dla_norefit", "bal", "bal_true", "strong")
 VARIANTS = ("fallback", "density", "density_lit",
             *(f"fallback_{k}" for k in [*PRIOR_VARIANTS, *ORACLE_SCALES]),
             *(f"fallback_stiff_{s}" for s in STIFF_GRID),
-            *(f"fallback_{k}" for k in TELL_VARIANTS))
+            *(f"fallback_{k}" for k in TELL_VARIANTS),
+            *(f"fallback_{k}" for k in STRONG_VARIANTS))
 
 
 def telluric_options(variant, truth):
@@ -135,7 +144,37 @@ def _variant(name):
     raise argparse.ArgumentTypeError(f"unknown variant {name!r}")
 
 
+def strong_options(variant, truth, z_em):
+    """The options ``damped`` and ``bal`` of a variant of the strong
+    absorbers for a mock (the oracles from its truth: the damped components
+    of log N >= 19, the BAL troughs in the frame of the z_em given)."""
+    from astrocook.fitting.strong_absorbers import BALOptions, DampedOptions
+    key = variant[len("fallback_"):]
+    out = {}
+    if key in ("dla", "strong"):
+        out["damped"] = DampedOptions()
+    if key == "dla_norefit":
+        out["damped"] = DampedOptions(refit=False)
+    if key == "dla_true":
+        out["damped"] = DampedOptions(known=tuple(
+            (c.z, c.logN, c.b) for c in truth.components
+            if c.series.startswith("Ly") and c.logN >= 19.0))
+    if key in ("bal", "strong"):
+        out["bal"] = BALOptions()
+    if key == "bal_true":
+        # The velocities of the truth are from the true z_em; the regions
+        # are marked from the z_em given
+        dv = C_KMS * np.log((1 + z_em) / (1 + truth.z_em))
+        out["bal"] = BALOptions(known=tuple((b.v_min_kms + dv, b.v_max_kms + dv)
+                                            for b in truth.bal_troughs))
+    return out
+
+
 def _rule_args(variant, z_em, true_transmission=None, truth=None):
+    if variant[len("fallback_"):] in STRONG_VARIANTS:
+        if truth is None:
+            raise ValueError(f"{variant}: the dev set only")
+        return dict(rule="fallback", **strong_options(variant, truth, z_em))
     if variant[len("fallback_"):] in TELL_VARIANTS:
         if truth is None:
             raise ValueError(f"{variant}: the dev set only")
@@ -357,8 +396,75 @@ def run_dev_point(pt, cache):
                 forest_prior=r.forest_prior, forest_stiffness=r.forest_stiffness,
                 true_prior_transmission=t_prior,
                 tellurics=tellurics,
+                strong=strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl,
+                                      z_used),
                 doublets=red_doublets(r, truth, x, zone == "red", t_tell),
                 windows=[_window_rec(w) for w in r.windows])
+
+
+def strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl, z_used):
+    """The strong absorbers of a run (PR 7e.4): the damped components of
+    the truth (log N >= 19) against those of the model (matched within 500
+    km/s: the error of z and log N, the false and the missed), the record
+    of the search; the continuum on the pixels where the true damped
+    components absorb more than 1 per cent (forest and Ly-b region) and on
+    the rest of the forest; the BAL troughs of the truth against the regions
+    of the model, the continuum on the true BAL pixels by zone, the share of
+    them masked; the red side without the true BAL pixels; the free lines at
+    the cap of their column. None in a mock with neither."""
+    from astrocook.fitting import strong_absorbers as sa
+    true_d = [(c.z, c.logN, c.b) for c in truth.components
+              if c.series.startswith("Ly") and c.logN >= 19.0]
+    bal_px = np.interp(x, tmap.x_nm, tmap.depth["bal"]) > 0.01
+    if not true_d and not bal_px.any() and not r.regions and not len(r.damped):
+        return None
+    out = dict(n_at_cap=r.n_at_cap, record=r.strong,
+               regions=[{k: v for k, v in g.items()} for g in r.regions])
+
+    def cont_stats(m):
+        m = m & np.isfinite(r.cont)
+        if m.sum() < 20:
+            return None
+        q = r.cont[m] / cont_true[m] - 1.0
+        p16, p84 = np.percentile(q, [16, 84])
+        return dict(bias=float(np.median(q)), scatter=float((p84 - p16) / 2), n=int(m.sum()))
+    fit_d = np.asarray(r.damped).reshape(-1, 3)
+    err_d = np.asarray(r.damped_errors).reshape(-1, 3)
+    used = np.zeros(len(fit_d), bool)
+    matches = []
+    for z, logn, _b in true_d:
+        dv = C_KMS * np.abs(fit_d[:, 0] - z) / (1 + z) if len(fit_d) else np.zeros(0)
+        cand = np.flatnonzero((dv < 500.0) & ~used)
+        if cand.size:
+            j = int(cand[np.argmin(dv[cand])])
+            used[j] = True
+            matches.append(dict(z=z, logN=logn, found=True, dv=float(C_KMS * (fit_d[j, 0] - z) / (1 + z)),
+                                dlogN=float(fit_d[j, 1] - logn), logN_err=float(err_d[j, 1]),
+                                b=float(fit_d[j, 2])))
+        else:
+            matches.append(dict(z=z, logN=logn, found=False))
+    out["damped"] = dict(true=matches, false=[list(map(float, c)) for c in fit_d[~used]],
+                         n_true=len(true_d), n_found=sum(m["found"] for m in matches),
+                         n_false=int((~used).sum()))
+    span = sa.damped_mask(x, true_d, 0.01) & inner & (zone != "red")
+    out["cont_damped_span"] = cont_stats(span)
+    out["cont_forest_outside"] = cont_stats(inner & (zone == "forest") & ~span)
+    out["cont_lyb_outside"] = cont_stats(inner & (zone == "lyb") & ~span)
+    if bal_px.any():
+        masked = np.zeros(len(x), bool)
+        for g in r.regions:
+            if g["kind"] == "bal":
+                masked |= (x >= g["lam_lo"]) & (x <= g["lam_hi"])
+        out["bal"] = dict(
+            true=[[b.v_min_kms, b.v_max_kms] for b in truth.bal_troughs],
+            found=(r.strong or {}).get("bal", {}).get("ranges"),
+            frac_true_masked=float(np.mean(masked[bal_px & inner])),
+            n_masked_not_bal=int(np.sum(masked & ~bal_px & inner)),
+            cont_red=cont_stats(bal_px & inner & (zone == "red")),
+            cont_forest=cont_stats(bal_px & inner & (zone != "red")),
+            red_outside=zone_metrics(x, zone, inner & (zone == "red") & ~bal_px, r.cont,
+                                     cont_true, dy, lam_fit, tl))
+    return out
 
 
 def red_doublets(r, truth, x, red, t_tell):

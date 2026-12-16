@@ -93,6 +93,7 @@ from astrocook.core.atomic_data import ATOM_DATA
 from astrocook.core.line_detection import matched_filter_detection
 from astrocook.fitting import evidence as ev
 from astrocook.fitting.component_flags import TELLURIC_REACH, b_instrumental
+from astrocook.fitting import strong_absorbers as sa
 from astrocook.fitting import tellurics as tl
 from astrocook.fitting.lsf import C_KMS, PixelLSF
 from astrocook.fitting.voigt_fitter import voigt_optical_depth_derivatives
@@ -454,22 +455,32 @@ class GlobalSpline:
     """One cubic B-spline in velocity over the whole spectrum, its knots
     by zone (``KNOTS_KMS``, denser near the emission lines)."""
 
-    def __init__(self, x_nm: np.ndarray, z_em: float):
+    def __init__(self, x_nm: np.ndarray, z_em: float,
+                 exclude: Optional[Sequence[Tuple[float, float]]] = None,
+                 knots_kms: Optional[Dict[str, float]] = None):
+        """``exclude``: intervals of velocity (km/s from the first pixel)
+        with no knot inside (the span of a damped component, a BAL region:
+        PR 7e.4, the spline interpolates across them); ``knots_kms``: the
+        spacing of the knots by zone, in place of ``KNOTS_KMS``."""
         self.x = np.asarray(x_nm, dtype=float)
         self.v = _dv(self.x, self.x[0])
         v_end = float(self.v[-1])
         em_v = [float(_dv(lam * (1 + z_em), self.x[0])) for lam in EMISSION_NM]
+        spacing = KNOTS_KMS if knots_kms is None else knots_kms
         knots = [0.0]
         while knots[-1] < v_end:
             v = knots[-1]
             lam = self.x[0] * math.exp(v / C_KMS)
-            step = KNOTS_KMS[str(zone_of(np.array([lam]), z_em)[0])]
+            step = spacing[str(zone_of(np.array([lam]), z_em)[0])]
             if any(abs(v - e) < EMISSION_HALF_KMS for e in em_v):
                 step = min(step, EMISSION_KNOTS_KMS)
             knots.append(v + step)
         knots[-1] = v_end
         if len(knots) > 2 and knots[-1] - knots[-2] < 0.3 * (knots[-2] - knots[-3]):
             del knots[-2]
+        if exclude:
+            inner = [k for k in knots[1:-1] if not any(lo < k < hi for lo, hi in exclude)]
+            knots = [knots[0], *inner, knots[-1]]
         self.inner = np.array(knots)
         self.t = np.concatenate([[0.0] * 3, self.inner, [v_end] * 3])
         self.basis = BSpline.design_matrix(np.clip(self.v, 0.0, v_end), self.t, 3).tocsc()
@@ -543,7 +554,7 @@ class WindowModel:
 
     def __init__(self, sp: "_State", rows: np.ndarray, kind: str, core: Tuple[float, float],
                  free_cols: np.ndarray, fixed_lines: np.ndarray,
-                 fixed_nuisance: Optional[np.ndarray] = None):
+                 fixed_nuisance: Optional[np.ndarray] = None, skip_damped: Optional[int] = None):
         self.kind = kind
         self.rows = rows
         self.core = core
@@ -569,6 +580,11 @@ class WindowModel:
             out = _tau(self.lam_fine, fixed_lines)
             if out is not None:
                 tau += out[0]
+        # The damped components found first (PR 7e.4), fixed, their whole
+        # Lyman series; ``skip_damped`` the one being refitted
+        damped = [c for k, c in enumerate(sp.damped) if k != skip_damped]
+        if damped:
+            tau += sa.damped_tau(self.lam_fine, damped)
         self.tau_bg = tau
         #: The telluric transmission of the pixels (the column, already at
         #: the resolution of the spectrum: applied after the LSF)
@@ -869,6 +885,10 @@ class _State:
     places: Optional["_Places"] = None
     nuis: List[List[float]] = dataclasses.field(default_factory=list)
     nuis_where: List[int] = dataclasses.field(default_factory=list)
+    #: The damped components found first (PR 7e.4: z, log N, b each, their
+    #: whole Lyman series in the model of every window), and their errors
+    damped: List[List[float]] = dataclasses.field(default_factory=list)
+    damped_errors: List[List[float]] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass
@@ -903,6 +923,24 @@ class FirstPassResult:
     #: Each line on a telluric absorption, by the criterion of the flag
     #: ``telluric_overlap`` (1 - T above 0.05 within +-2 max(b, b_inst))
     on_telluric: Optional[np.ndarray] = None
+    #: The strong absorbers found first (PR 7e.4) when ``damped`` or ``bal``
+    #: is on: the record of the search of each (the seeds of the damped
+    #: components, the troughs of the BALs), the refit; None: off
+    strong: Optional[dict] = None
+    #: The damped components at the end (z, log N, b; errors in
+    #: ``damped_errors``), empty without them
+    damped: np.ndarray = dataclasses.field(default_factory=lambda: np.zeros((0, 3)))
+    damped_errors: np.ndarray = dataclasses.field(default_factory=lambda: np.zeros((0, 3)))
+    #: The regions of the model (``kind`` ``"dla"`` or ``"bal"``, ``lam_lo``,
+    #: ``lam_hi`` in nm): the spans of the damped components and the BAL
+    #: regions (masked)
+    regions: List[dict] = dataclasses.field(default_factory=list)
+
+    @property
+    def n_at_cap(self) -> int:
+        """The free lines at the cap of their column (log N within 0.05 of
+        ``LOGN_BOUNDS[1]``): a damped component not found first (4.5)."""
+        return int(np.sum(self.lines[:, 1] >= LOGN_BOUNDS[1] - 0.05)) if len(self.lines) else 0
 
     @property
     def lam_nm(self) -> np.ndarray:
@@ -1563,7 +1601,9 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       forest_prior: Optional[ForestPrior] = None,
                       forest_stiffness: Optional[float] = None,
                       stiffness_fitted_only: bool = False,
-                      tellurics: Optional[tl.TelluricOptions] = None) -> FirstPassResult:
+                      tellurics: Optional[tl.TelluricOptions] = None,
+                      damped: Optional[sa.DampedOptions] = None,
+                      bal: Optional[sa.BALOptions] = None) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
@@ -1583,7 +1623,13 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     2 and 3 of 4.7 (PR 7e.3, section 12): without the column, the template
     model fitted on the red side with the starting continuum and then fixed
     as the column; with ``nuisance``, the nuisance components on top of the
-    column or of the template. Returns a :class:`FirstPassResult`."""
+    column or of the template. ``damped`` (a
+    :class:`~astrocook.fitting.strong_absorbers.DampedOptions`, None: off,
+    the default) finds the damped H I components first and holds them in
+    the model, with no knot in their span, refitted after the forest; ``bal``
+    (a :class:`~astrocook.fitting.strong_absorbers.BALOptions`, None: off,
+    the default) finds the BAL troughs and masks them as regions (PR 7e.4,
+    sections 4.5, 4.6 and 13). Returns a :class:`FirstPassResult`."""
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1597,8 +1643,15 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     st.coef_done = np.zeros(st.spline.n, bool)
     st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
     tell_rec = _tellurics_start(st, good, tellurics) if tellurics is not None else None
+    strong_rec, regions = None, []
+    prior_good = good
+    if damped is not None or bal is not None:
+        strong_rec, regions, good = _strong_start(st, good, damped, bal)
+        # The mean of the forest with the strong H I divided out (10.5 item
+        # 2): the pixels of the prior outside the spans and the regions
+        prior_good = good & ~sa.region_mask(x, regions)
     if forest_prior is not None:
-        st.prior = _PriorState.build(forest_prior, x, z_em, good)
+        st.prior = _PriorState.build(forest_prior, x, z_em, prior_good)
     if forest_stiffness is not None:
         if not forest_stiffness > 0:
             raise ValueError("first_pass: forest_stiffness must be positive (or None)")
@@ -1669,6 +1722,16 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         # of its peak with the forest: settled again once the forest is done
         for lo, hi, core in red[:2]:
             _run_window(st, "red", lo, hi, core, rule, density, settle=True)
+    if st.damped and damped is not None and damped.refit:
+        assert strong_rec is not None
+        strong_rec["refit"] = _refit_damped(st, damped)
+        regions = [r for r in regions if r["kind"] != "dla"] + _damped_regions(st, damped)
+        if settle:
+            # The windows over the spans, without moves, with the new wings
+            for lo, hi, core in blue:
+                if any(r["kind"] == "dla" and _dv(r["lam_lo"], x[0]) < hi
+                       and _dv(r["lam_hi"], x[0]) > lo for r in regions):
+                    _run_window(st, "forest", lo, hi, core, rule, density, settle=True)
     # The final model, and the chi2 of each core with it (the chi2 of a
     # window at its own stop holds the lines of its overlap that the next
     # window adds)
@@ -1699,7 +1762,10 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                          used=used, red_rerun=rerun),
         windows=records, seconds=time.process_time() - t0,
         forest_stiffness=st.stiffness, tellurics=tell_rec, telluric=t_final,
-        on_telluric=on_tell,
+        on_telluric=on_tell, strong=strong_rec,
+        damped=np.asarray(st.damped, dtype=float).reshape(-1, 3),
+        damped_errors=np.asarray(st.damped_errors, dtype=float).reshape(-1, 3),
+        regions=regions,
         forest_prior=None if st.prior is None else dict(
             target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
             mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
@@ -1742,6 +1808,131 @@ def _tellurics_start(st: _State, good: np.ndarray, opts: tl.TelluricOptions) -> 
         st.places = _Places.build(lines, float(st.x[0]), opts.nuisance_prior)
         rec["n_places"] = len(lines)
     return rec
+
+
+def _damped_regions(st: _State, opts: sa.DampedOptions) -> List[dict]:
+    """The regions ``dla`` of the damped components: the runs of the
+    pixels where they absorb more than ``span_depth``."""
+    out = []
+    mask = sa.damped_mask(st.x, st.damped, opts.span_depth)
+    for i0, i1 in sa.intervals(mask):
+        out.append(dict(kind="dla", lam_lo=float(st.x[i0]), lam_hi=float(st.x[i1])))
+    return out
+
+
+def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOptions],
+                  bal: Optional[sa.BALOptions]):
+    """The strong absorbers found first (PR 7e.4, sections 4.5 and 4.6):
+    the BAL regions masked (their pixels out of every fit), the damped
+    components found on the starting continuum; the spline built again with
+    no knot inside the regions and the spans, and its start fitted again
+    with the damped transmission divided out. Returns the record, the
+    regions and the pixels left."""
+    rec: dict = {}
+    regions: List[dict] = []
+    exclude: List[Tuple[float, float]] = []
+    x = st.x
+    tell = np.clip(st.telluric, 1e-3, 1.0) if st.telluric is not None else None
+    y0 = np.where(good, st.y, 0.0)
+    dy0 = np.where(good, st.dy, 1.0)
+    if bal is not None:
+        det = None
+        if bal.known is None:
+            # The stiff continuum of the search: a trough of a few thousand
+            # km/s is not followed by knots every 8000 km/s, and the pixels
+            # below it are rejected by the clipping of the start
+            stiff = {k: bal.knots_kms for k in KNOTS_KMS}
+            ds = GlobalSpline(x, st.z_em, knots_kms=stiff)
+            ds.start(y0, dy0, good, st.telluric)
+            det = ds() * (tell if tell is not None else 1.0)
+        ranges, bal_regions = sa.find_bal_regions(x, y0, dy0, st.z_em, good, bal, det)
+        mask = sa.region_mask(x, bal_regions)
+        good = good & ~mask
+        st.y = np.where(mask, np.nan, st.y)
+        st.dy = np.where(mask, np.inf, st.dy)
+        for r in bal_regions:
+            regions.append(dict(kind="bal", **r))
+            exclude.append((float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))))
+        rec["bal"] = dict(ranges=[list(r) for r in ranges], n_pix=int(mask.sum()))
+    if damped is not None:
+        cont = st.spline() * (tell if tell is not None else 1.0)
+        comps, seeds = sa.find_damped(x, st.xmin, st.xmax, np.where(good, st.y, 0.0),
+                                      np.where(good, st.dy, 1.0), st.resol, st.z_em, cont, good,
+                                      damped)
+        st.damped = comps
+        st.damped_errors = [[float("nan")] * 3 for _ in comps]
+        rec["damped"] = dict(found=[list(c) for c in comps], seeds=seeds)
+        for r in _damped_regions(st, damped):
+            regions.append(r)
+            exclude.append((float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))))
+    if exclude:
+        st.spline = GlobalSpline(x, st.z_em, exclude=exclude)
+        st.coef_done = np.zeros(st.spline.n, bool)
+        t = tell
+        if st.damped:
+            fd = sa.damped_flux(x, st.xmin, st.xmax, st.resol, st.damped)
+            t = fd if t is None else t * fd
+        st.spline.start(np.where(good, st.y, 0.0), np.where(good, st.dy, 1.0), good, t)
+        rec["n_knots"] = int(len(st.spline.inner))
+    return rec, regions, good
+
+
+#: The refit of a damped component: its z within this (km/s), its column
+#: and b within these
+DAMPED_Z_KMS = 100.0
+DAMPED_LOGN = (18.5, 22.5)
+DAMPED_B = (5.0, 60.0)
+#: The pixels of the refit: the span of the Ly-a, at least this half-width
+DAMPED_REFIT_KMS = 3000.0
+
+
+def _refit_damped(st: _State, opts: sa.DampedOptions) -> List[dict]:
+    """Each damped component refitted after the forest (4.5): its z, log
+    N and b with the coefficients of the spline that reach its span free,
+    the free lines and the other damped components fixed, on the pixels of
+    the span of its Ly-a. Returns the record of each."""
+    out: List[dict] = []
+    sp = st.spline
+    lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
+    v_lines = _dv(_lam_nm(lines[:, 0]), st.x[0]) if len(lines) else np.zeros(0)
+    for k in range(len(st.damped)):
+        z, logn, b = st.damped[k]
+        v0 = float(_dv(_lam_nm(z), st.x[0]))
+        lya = sa.damped_mask(st.x, [[z, logn, b]], opts.span_depth)
+        half = DAMPED_REFIT_KMS
+        for i0, i1 in sa.intervals(lya):
+            if st.v[i0] <= v0 <= st.v[i1]:
+                half = max(half, v0 - float(st.v[i0]), float(st.v[i1]) - v0)
+        rows = np.flatnonzero((np.abs(st.v - v0) <= half) & np.isfinite(st.y)
+                              & np.isfinite(st.dy) & (st.dy > 0))
+        if rows.size < MIN_PIXELS:
+            out.append(dict(z=z, logN=logn, b=b, skipped=True))
+            continue
+        has_data = np.asarray(abs(sp.basis[rows]).sum(axis=0)).ravel() > 0
+        free_cols = np.flatnonzero(has_data)
+        lo_v, hi_v = float(st.v[rows[0]]), float(st.v[rows[-1]])
+        reach = 3 * lines[:, 2] + 5 * C_KMS / float(np.median(st.resol[rows])) + 200.0
+        near = (v_lines + reach >= lo_v) & (v_lines - reach <= hi_v)
+        model = WindowModel(st, rows, "forest", (lo_v, hi_v), free_cols, lines[near],
+                            skip_damped=k)
+        dz = DAMPED_Z_KMS / C_KMS * (1.0 + z)
+        lb = [[z - dz, DAMPED_LOGN[0], DAMPED_B[0]], [z + dz, DAMPED_LOGN[1], DAMPED_B[1]]]
+        p0 = np.concatenate([[z, logn, b], sp.c[free_cols]])
+        p, jac = _fit(model, p0, [lb], 1, np.full(len(free_cols), -np.inf),
+                      np.full(len(free_cols), np.inf))
+        try:
+            cov = np.linalg.pinv(jac.T @ jac)
+            err = np.sqrt(np.clip(np.diag(cov)[:3], 0.0, None))
+        except np.linalg.LinAlgError:
+            err = np.full(3, np.nan)
+        st.damped[k] = [float(p[0]), float(p[1]), float(p[2])]
+        st.damped_errors[k] = [float(e) for e in err]
+        sp.c[free_cols] = p[3:]
+        res, _ = model.residuals_and_jac(p, 1)
+        out.append(dict(z0=z, logN0=logn, b0=b, z=float(p[0]), logN=float(p[1]), b=float(p[2]),
+                        errors=[float(e) for e in err], n_pix=int(rows.size),
+                        chi2_n=float(np.sum(res ** 2) / rows.size)))
+    return out
 
 
 def on_telluric(x: np.ndarray, telluric: np.ndarray, lines: np.ndarray, resol) -> np.ndarray:
@@ -1912,6 +2103,8 @@ def _model_flux(st: _State) -> np.ndarray:
         o = _tau(lsf.x_fine, lines[sel])
         if o is not None:
             tau += o[0]
+        if st.damped:
+            tau += sa.damped_tau(lsf.x_fine, st.damped)
         flux = lsf.apply(np.exp(-tau), resol if np.ptp(resol) > 0 else float(resol[0]))
         if st.telluric is not None:
             flux = flux * np.clip(st.telluric[rows], 0.0, 1.0)
