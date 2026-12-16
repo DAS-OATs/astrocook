@@ -1454,6 +1454,27 @@ class _Path:
                     nuisance=None if self.nus is None else self.nus.copy())
 
 
+#: A coefficient of the spline is fitted only where the transmission of the
+#: damped components over its basis function, weighted by it, is above this
+#: (PR 7e.4): one under a black core is not constrained by the data (at the
+#: blue edge of the mock ``base_z4.5``, the first coefficient under the core
+#: of a DLA went to 13 times the true continuum, section 13)
+DAMPED_MIN_WEIGHT = 0.2
+
+
+def _has_data(st: _State, rows: np.ndarray) -> np.ndarray:
+    """The coefficients of the spline with data on the pixels ``rows``:
+    those whose basis function reaches them and, with damped components,
+    whose basis function is not mostly under their black cores."""
+    b = abs(st.spline.basis[rows])
+    w = np.asarray(b.sum(axis=0)).ravel()
+    if not st.damped:
+        return w > 0
+    t = np.exp(-sa.damped_tau(st.x[rows] * 10.0, st.damped))
+    wt = np.asarray(b.multiply(t[:, None]).sum(axis=0)).ravel()
+    return (w > 0) & (wt > DAMPED_MIN_WEIGHT * w)
+
+
 def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[float, float],
                 rule: str, density: Optional[LineDensity], settle: bool = False
                 ) -> Optional[dict]:
@@ -1465,7 +1486,7 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
     if rows.size < MIN_PIXELS:
         return None
     sp = st.spline
-    has_data = np.asarray(abs(sp.basis[rows]).sum(axis=0)).ravel() > 0
+    has_data = _has_data(st, rows)
     free_cols = np.flatnonzero((sp.peak >= v_lo) & (sp.peak < v_hi) & has_data)
     # The lines of the window: free those with the centre inside it, fixed
     # the others within reach of its pixels
@@ -1913,7 +1934,7 @@ def _refit_damped(st: _State, opts: sa.DampedOptions) -> List[dict]:
         if rows.size < MIN_PIXELS:
             out.append(dict(z=z, logN=logn, b=b, skipped=True))
             continue
-        has_data = np.asarray(abs(sp.basis[rows]).sum(axis=0)).ravel() > 0
+        has_data = _has_data(st, rows)
         lo_v, hi_v = float(st.v[rows[0]]), float(st.v[rows[-1]])
         # Free only the coefficients with their peak among the pixels: those
         # at the edges, reached by the tail of their basis function only,
