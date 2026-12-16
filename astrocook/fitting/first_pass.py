@@ -1889,7 +1889,14 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
         st.damped_errors = [[float("nan")] * 3 for _ in comps]
         rec["damped"] = dict(found=[list(c) for c in comps], seeds=seeds)
         regions.extend(_damped_regions(st, damped))
-        for i0, i1 in sa.intervals(sa.damped_mask(x, st.damped, damped.knots_depth)):
+        # In the Ly-b region the forest is nearly black at z_em 4.5 and does
+        # not hold a long stretch without knots (section 13): there the
+        # knots are dropped only where the component absorbs more than
+        # ``knots_depth_lyb``
+        no_knots = np.where(zone_of(x, st.z_em) == "lyb",
+                            sa.damped_mask(x, st.damped, damped.knots_depth_lyb),
+                            sa.damped_mask(x, st.damped, damped.knots_depth))
+        for i0, i1 in sa.intervals(no_knots):
             exclude.append((float(_dv(x[i0], x[0])), float(_dv(x[i1], x[0]))))
     if exclude:
         st.spline = GlobalSpline(x, st.z_em, exclude=exclude)

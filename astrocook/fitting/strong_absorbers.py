@@ -76,6 +76,10 @@ class DampedOptions:
     the knots trading with the wings (section 13); the knots near the
     emission lines are kept in any case (two components of the mocks at z_em
     4.5 merged left 19000 km/s without knots over the Ly-a emission).
+    ``knots_depth_lyb``: the same in the Ly-b region, where the forest at
+    z_em 4.5 is nearly black: a DLA at the blue edge of the mock
+    ``base_z4.5`` left 10000 km/s without knots there and the continuum ran
+    to 19 times the true one in one of two runs (section 13).
     ``min_core_kms``:
     the black runs tried as seeds (narrower ones are free lines).
     ``wings_chi2_n``: the largest chi2 / N of the pixels of the wings kept
@@ -94,6 +98,7 @@ class DampedOptions:
     logn_min: float = 19.5
     span_depth: float = 0.01
     knots_depth: float = 0.01
+    knots_depth_lyb: float = 0.1
     min_core_kms: float = 200.0
     wings_chi2_n: float = 2.0
     lyb_black: float = 0.3
