@@ -13,8 +13,8 @@ starting continuum, before the windows:
   the pixels below the model rejected: the forest absorbs on top of the
   wings) against the same pixels without the damped wings, and by the Ly-b
   at the same z where it is covered. The first pass then holds it in the
-  model of every window it reaches, puts no knot of the spline inside its
-  span (the core and the wings that absorb more than ``span_depth``), and
+  model of every window it reaches, puts no knot of the spline where it
+  absorbs more than ``knots_depth`` (but near the emission lines), and
   refits its z, log N and b after the forest with the lines and the
   continuum around it.
 - *BAL regions* (:func:`find_bal_regions`): the troughs of a broad
@@ -67,8 +67,15 @@ class DampedOptions:
     search accepted 55 false components at 19 (all of 19.0-19.8: forest
     blends, two Lyman-limit systems together), 2 at 19.5, while the true
     ones of log N >= 20.3 were found the same (68 of 71) and those of
-    19-20.3 went from 45 to 29 of 74 (section 13). ``span_depth``: no knot of the spline where the damped
-    component absorbs more than this (4.5: 1 per cent). ``min_core_kms``:
+    19-20.3 went from 45 to 29 of 74 (section 13). ``span_depth``: the
+    span of the component (its region ``dla``, the pixels of its refit),
+    where it absorbs more than this (4.5: 1 per cent). ``knots_depth``: no
+    knot of the spline where it absorbs more than this, 0.1 and not the 1
+    per cent of 4.5: the 1 per cent wing of log N 20.5 is +-6000 km/s, and
+    two components merged left 19000 km/s without knots over the Ly-a
+    emission, where the continuum went off by tens of per cent on the
+    development set (section 13); the knots near the emission lines are
+    kept in any case. ``min_core_kms``:
     the black runs tried as seeds (narrower ones are free lines).
     ``wings_chi2_n``: the largest chi2 / N of the pixels of the wings kept
     by the fit (outside the black run and its LSF): the wings of a wrong
@@ -85,6 +92,7 @@ class DampedOptions:
     measure: the treatment apart from the search)."""
     logn_min: float = 19.5
     span_depth: float = 0.01
+    knots_depth: float = 0.1
     min_core_kms: float = 200.0
     wings_chi2_n: float = 2.0
     lyb_black: float = 0.3

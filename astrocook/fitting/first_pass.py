@@ -459,8 +459,9 @@ class GlobalSpline:
                  exclude: Optional[Sequence[Tuple[float, float]]] = None,
                  knots_kms: Optional[Dict[str, float]] = None):
         """``exclude``: intervals of velocity (km/s from the first pixel)
-        with no knot inside (the span of a damped component, a BAL region:
-        PR 7e.4, the spline interpolates across them); ``knots_kms``: the
+        with no knot inside (the core of a damped component, a BAL region:
+        PR 7e.4, the spline interpolates across them), but within
+        ``EMISSION_HALF_KMS`` of an emission line; ``knots_kms``: the
         spacing of the knots by zone, in place of ``KNOTS_KMS``."""
         self.x = np.asarray(x_nm, dtype=float)
         self.v = _dv(self.x, self.x[0])
@@ -479,7 +480,11 @@ class GlobalSpline:
         if len(knots) > 2 and knots[-1] - knots[-2] < 0.3 * (knots[-2] - knots[-3]):
             del knots[-2]
         if exclude:
-            inner = [k for k in knots[1:-1] if not any(lo < k < hi for lo, hi in exclude)]
+            # The knots near the emission lines stay: no wing or trough
+            # constrains the shape of an emission line
+            inner = [k for k in knots[1:-1]
+                     if any(abs(k - e) < EMISSION_HALF_KMS for e in em_v)
+                     or not any(lo < k < hi for lo, hi in exclude)]
             knots = [knots[0], *inner, knots[-1]]
         self.inner = np.array(knots)
         self.t = np.concatenate([[0.0] * 3, self.inner, [v_end] * 3])
@@ -1862,9 +1867,9 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
         st.damped = comps
         st.damped_errors = [[float("nan")] * 3 for _ in comps]
         rec["damped"] = dict(found=[list(c) for c in comps], seeds=seeds)
-        for r in _damped_regions(st, damped):
-            regions.append(r)
-            exclude.append((float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))))
+        regions.extend(_damped_regions(st, damped))
+        for i0, i1 in sa.intervals(sa.damped_mask(x, st.damped, damped.knots_depth)):
+            exclude.append((float(_dv(x[i0], x[0])), float(_dv(x[i1], x[0]))))
     if exclude:
         st.spline = GlobalSpline(x, st.z_em, exclude=exclude)
         st.coef_done = np.zeros(st.spline.n, bool)

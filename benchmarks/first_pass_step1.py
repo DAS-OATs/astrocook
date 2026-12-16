@@ -664,6 +664,58 @@ def report(path):
                   f"time median {np.median([r['seconds'] for r in g]) / 60:.1f} min")
     prior_report(recs)
     telluric_report(recs)
+    strong_report(recs)
+
+
+def strong_report(recs):
+    """The strong absorbers (PR 7e.4, section 13 of design/whole_model.md):
+    per mock with a damped component or a BAL trough and per variant, the
+    damped components (true found, false; the error of log N and its
+    estimate), the continuum on the true damped spans and on the rest of the
+    forest and of the Ly-b region, the BAL troughs (share of the true pixels
+    masked, the pixels masked outside, the continuum on the true pixels), the
+    red side, the lines at the cap of the column, the time."""
+    rs = [r for r in recs if r["set"] == "dev" and r.get("strong")]
+    if not rs:
+        return
+    print("\n## The strong absorbers (PR 7e.4)\n")
+    print("| mock | rule | damped found / true (false) | dlogN (err) | cont damped span % "
+          "(scatter) | forest outside % (scatter) | lyb outside % | red: spurious / lines | "
+          "metals | lines at cap | time min |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
+
+    def pc(c):
+        return f"{100 * c['bias']:+.2f} ({100 * c['scatter']:.2f})" if c else "-"
+    for r in sorted(rs, key=lambda r: (r["name"], r["rule"])):
+        s, red = r["strong"], r["zones"].get("red")
+        d = s.get("damped", {})
+        dl = "; ".join(f"{m['dlogN']:+.2f} ({m['logN_err']:.2f})" if m["found"] else
+                       f"missed {m['logN']:.2f}" for m in d.get("true", []))
+        lyb = s.get("cont_lyb_outside")
+        print(f"| {r['name']} | {r['rule']} | {d.get('n_found', 0)}/{d.get('n_true', 0)} "
+              f"({d.get('n_false', 0)}) | {dl or '-'} | {pc(s.get('cont_damped_span'))} | "
+              f"{pc(s.get('cont_forest_outside'))} | "
+              f"{_fmt(lyb and 100 * lyb['bias'], 2)} | "
+              f"{red and red['n_spurious']}/{red and red['n_fit']} | "
+              f"{_fmt(red and red['metal_completeness'], 2)} | {s['n_at_cap']} | "
+              f"{r['seconds'] / 60:.1f} |")
+    bal = [r for r in rs if r["strong"].get("bal")]
+    if bal:
+        print("\n### The BAL troughs\n")
+        print("| mock | rule | true (km/s) | found (km/s) | true px masked | other px masked | "
+              "cont on BAL px red % | forest % | red outside: spurious / lines | metals |")
+        print("|---|---|---|---|---|---|---|---|---|---|")
+        for r in sorted(bal, key=lambda r: (r["name"], r["rule"])):
+            b = r["strong"]["bal"]
+            ro = b.get("red_outside") or {}
+            fnd = b.get("found")
+            print(f"| {r['name']} | {r['rule']} | "
+                  f"{', '.join(f'{lo:.0f}-{hi:.0f}' for lo, hi in b['true'])} | "
+                  f"{', '.join(f'{lo:.0f}-{hi:.0f}' for lo, hi in fnd) if fnd else '-'} | "
+                  f"{b['frac_true_masked']:.2f} | {b['n_masked_not_bal']} | "
+                  f"{pc(b.get('cont_red'))} | {pc(b.get('cont_forest'))} | "
+                  f"{ro.get('n_spurious')}/{ro.get('n_fit')} | "
+                  f"{_fmt(ro.get('metal_completeness'), 2)} |")
 
 
 def telluric_report(recs):
