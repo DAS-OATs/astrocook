@@ -1893,7 +1893,7 @@ DAMPED_REFIT_KMS = 3000.0
 
 def _refit_damped(st: _State, opts: sa.DampedOptions) -> List[dict]:
     """Each damped component refitted after the forest (4.5): its z, log
-    N and b with the coefficients of the spline that reach its span free,
+    N and b with the coefficients of the spline that peak in its span free,
     the free lines and the other damped components fixed, on the pixels of
     the span of its Ly-a. Returns the record of each."""
     out: List[dict] = []
@@ -1914,8 +1914,12 @@ def _refit_damped(st: _State, opts: sa.DampedOptions) -> List[dict]:
             out.append(dict(z=z, logN=logn, b=b, skipped=True))
             continue
         has_data = np.asarray(abs(sp.basis[rows]).sum(axis=0)).ravel() > 0
-        free_cols = np.flatnonzero(has_data)
         lo_v, hi_v = float(st.v[rows[0]]), float(st.v[rows[-1]])
+        # Free only the coefficients with their peak among the pixels: those
+        # at the edges, reached by the tail of their basis function only,
+        # wandered off with the wings (the continuum twice the true one
+        # beyond the span on the mock ``dla``, section 13)
+        free_cols = np.flatnonzero(has_data & (sp.peak >= lo_v) & (sp.peak <= hi_v))
         reach = 3 * lines[:, 2] + 5 * C_KMS / float(np.median(st.resol[rows])) + 200.0
         near = (v_lines + reach >= lo_v) & (v_lines - reach <= hi_v)
         model = WindowModel(st, rows, "forest", (lo_v, hi_v), free_cols, lines[near],
