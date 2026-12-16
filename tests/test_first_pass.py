@@ -144,6 +144,8 @@ def test_first_pass_red_side(rule):
     assert r.error_scale["s1"] == pytest.approx(1.0, abs=0.08)
     assert all(not w["cap_reached"] for w in r.windows)
     assert r.errors.shape == r.lines.shape
+    # The strong absorbers of PR 7e.4 off by default
+    assert r.strong is None and r.regions == [] and r.damped.shape == (0, 3)
 
 
 def test_first_pass_error_scale():

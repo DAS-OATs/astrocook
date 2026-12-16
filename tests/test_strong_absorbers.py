@@ -92,14 +92,13 @@ def test_find_damped_on_a_mock():
 
 
 def test_first_pass_with_damped():
-    """Off: nothing changes (the default); on: the DLA in the model, no knot
-    in its span, its column refitted near the truth, the region ``dla``
-    recorded, and no free line at the cap of the column."""
+    """The DLA in the model, no knot in its span, its column refitted near
+    the truth, the region ``dla`` recorded, and no free line at the cap of
+    the column. (Off, the default, is the path of ``test_first_pass.py``;
+    here it would take twenty times longer: the free lines on the wings.)"""
     truth, spec = _dla_mock()
     args = (spec.x.value, spec.xmin.value, spec.xmax.value, spec.y.value, spec.dy.value,
             truth.resol, truth.z_em)
-    off = fp.first_pass_arrays(*args)
-    assert off.strong is None and len(off.damped) == 0 and off.regions == []
     on = fp.first_pass_arrays(*args, damped=sa.DampedOptions())
     assert len(on.damped) == 1
     assert on.damped[0, 1] == pytest.approx(20.4, abs=0.1)

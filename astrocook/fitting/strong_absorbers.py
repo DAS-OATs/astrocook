@@ -60,9 +60,14 @@ FINE_B_MIN = 3.0
 class DampedOptions:
     """The search and the treatment of the damped components (4.5).
 
-    ``logn_min``: the smallest column accepted (19: the cap of the free
-    lines of the first pass, ``LOGN_BOUNDS``; below it a free line does
-    the job). ``span_depth``: no knot of the spline where the damped
+    ``logn_min``: the smallest column accepted, as fitted by the search
+    (above the cap of the free lines of the first pass, ``LOGN_BOUNDS``,
+    19: below it a free line does the job). 19.5 and not 19: on the 134
+    mocks of the grid ``realistic`` (``benchmarks/strong_search.py``) the
+    search accepted 55 false components at 19 (all of 19.0-19.8: forest
+    blends, two Lyman-limit systems together), 2 at 19.5, while the true
+    ones of log N >= 20.3 were found the same (68 of 71) and those of
+    19-20.3 went from 45 to 29 of 74 (section 13). ``span_depth``: no knot of the spline where the damped
     component absorbs more than this (4.5: 1 per cent). ``min_core_kms``:
     the black runs tried as seeds (narrower ones are free lines).
     ``wings_chi2_n``: the largest chi2 / N of the pixels of the wings kept
@@ -78,7 +83,7 @@ class DampedOptions:
     the coefficients of the spline around the component free. ``known``:
     the components given (z, log N, b), no search (the oracle of the
     measure: the treatment apart from the search)."""
-    logn_min: float = 19.0
+    logn_min: float = 19.5
     span_depth: float = 0.01
     min_core_kms: float = 200.0
     wings_chi2_n: float = 2.0
