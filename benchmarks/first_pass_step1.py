@@ -88,9 +88,37 @@ ORACLE_SCALES = {"prior_true": 1.0, "prior_true_x4": 0.25}
 #: coefficients, s the fractional curvature allowed per knot; the grid run
 #: first (any other s by the name, ``fallback_stiff_<s>``)
 STIFF_GRID = ("0.05", "0.02", "0.01", "0.005")
+#: The tellurics (PR 7e.3, section 12), the fallback with: ``tell2`` the
+#: template model (layer 2) with the barycentric shifts of the exposures
+#: (from the truth, as from the headers), a depth per molecule and exposure
+#: and the emulation of the clipping at 3 sigma; ``tell2_noclip`` without
+#: the emulation; ``tell2_noshift`` one exposure with its shift free (no
+#: headers); ``tell23`` layer 2 and the nuisance components (layer 3);
+#: ``tell3`` the nuisance components alone, on top of the column (layer 1:
+#: the mocks with the column; without it, as the fallback)
+TELL_VARIANTS = ("tell2", "tell2_noclip", "tell2_noshift", "tell23", "tell3")
 VARIANTS = ("fallback", "density", "density_lit",
             *(f"fallback_{k}" for k in [*PRIOR_VARIANTS, *ORACLE_SCALES]),
-            *(f"fallback_stiff_{s}" for s in STIFF_GRID))
+            *(f"fallback_stiff_{s}" for s in STIFF_GRID),
+            *(f"fallback_{k}" for k in TELL_VARIANTS))
+
+
+def telluric_options(variant, truth):
+    """The options of the tellurics of a variant ``fallback_tell*`` for
+    a mock (its exposures: the shifts from the truth, equal weights)."""
+    from astrocook.fitting.tellurics import TelluricOptions
+    key = variant[len("fallback_"):]
+    te = truth.telluric_exposures
+    shifts = tuple(float(e.shift_kms) for e in te.exposures) if te is not None else None
+    clip = None if te is None else te.clip_sigma
+    return {
+        "tell2": TelluricOptions(shifts_kms=shifts, clip_sigma=clip),
+        "tell2_noclip": TelluricOptions(shifts_kms=shifts),
+        "tell2_noshift": TelluricOptions(),
+        "tell23": TelluricOptions(shifts_kms=shifts, clip_sigma=clip, nuisance=True),
+        "tell3": TelluricOptions(shifts_kms=shifts, clip_sigma=clip, nuisance=True,
+                                 template=False),
+    }[key]
 
 
 def _variant(name):
@@ -107,7 +135,11 @@ def _variant(name):
     raise argparse.ArgumentTypeError(f"unknown variant {name!r}")
 
 
-def _rule_args(variant, z_em, true_transmission=None):
+def _rule_args(variant, z_em, true_transmission=None, truth=None):
+    if variant[len("fallback_"):] in TELL_VARIANTS:
+        if truth is None:
+            raise ValueError(f"{variant}: the dev set only")
+        return dict(rule="fallback", tellurics=telluric_options(variant, truth))
     if variant == "density_lit":
         return dict(rule="density", density=fp.literature_density(z_em))
     if variant.startswith("fallback_stiffdone_"):
@@ -199,9 +231,21 @@ def _window_rec(w):
 
 # --- The development set ---------------------------------------------------
 
+def _cases():
+    """The cases by name: the development set, and the mocks of the grid
+    ``realistic`` (by name only, ``--names``: the telluric mocks of PR 7e.3)."""
+    out = {c["name"]: c for c in rb.realistic_points()}
+    out.update({c["name"]: c for c in rb.DEV_SET})
+    return out
+
+
 def dev_points(rules, names=None):
-    return [dict(set="dev", name=c["name"], rule=rule) for c in rb.DEV_SET
-            for rule in rules if names is None or c["name"] in names]
+    if names is None:
+        cases = list(rb.DEV_SET)
+    else:
+        allc = _cases()
+        cases = [allc[n] for n in names]
+    return [dict(set="dev", name=c["name"], rule=rule) for c in cases for rule in rules]
 
 
 def true_lines_realistic(truth, x, dy_rel):
@@ -274,15 +318,15 @@ def zone_metrics(x, zone, sel, cont, cont_true, dy, lam_fit, tl, tell=None):
 
 def run_dev_point(pt, cache):
     from astrocook.mocks import continuum
-    case = next(c for c in rb.DEV_SET if c["name"] == pt["name"])
+    case = _cases()[pt["name"]]
     mock, added = rb.build_mock(case)
     truth = mock.truth
     spec, tmap = rb.spectrum_and_map(truth, cache)
     z_used, _ = vm.z_em_perturbed(case["snr"], case["resol"], case["z_em"], case["seed"])
     spec = spec.with_properties(z_em=z_used)
-    t_true = true_prior_transmission(spec, tmap, z_used)
+    t_prior = true_prior_transmission(spec, tmap, z_used)
     t0 = time.time()
-    r = fp.first_pass(spec, **_rule_args(pt["rule"], z_used, t_true))
+    r = fp.first_pass(spec, **_rule_args(pt["rule"], z_used, t_prior, truth))
     wall = time.time() - t0
     x = spec.x.value
     dy = spec.dy.value
@@ -294,8 +338,13 @@ def run_dev_point(pt, cache):
     v = C_KMS * np.log(x / x[0])
     inner = (v > EDGE_KMS) & (v < v[-1] - EDGE_KMS)
     lam_fit = r.lam_nm
-    zones = {z: zone_metrics(x, zone, inner & (zone == z), r.cont, cont_true, dy, lam_fit, tl, tell)
+    # The telluric pixels from the truth (the mocks without the column too)
+    t_tell = np.interp(x, tmap.x_nm, 1.0 - tmap.depth["telluric"])
+    tell_true = t_tell if np.any(1.0 - t_tell > fp.TELLURIC_DEPTH) else tell
+    zones = {z: zone_metrics(x, zone, inner & (zone == z), r.cont, cont_true, dy, lam_fit, tl,
+                             tell_true)
              for z in ("red", "forest", "lyb")}
+    tellurics = telluric_metrics(r, truth, x, spec.y.value, dy, tmap, zone, inner, t_tell)
     chi2_core = [w["chi2_n_core"] for w in r.windows if w["chi2_n_core"] is not None]
     band = [abs(w["chi2_n_core"] - 1.0)
             <= 3 * np.sqrt(2.0 / max(w["n_pix_core"], 1))
@@ -306,8 +355,92 @@ def run_dev_point(pt, cache):
                 n_windows=len(r.windows), chi2_n_core_median=float(np.median(chi2_core)),
                 frac_in_band=float(np.mean(band)), seconds=r.seconds, wall=wall,
                 forest_prior=r.forest_prior, forest_stiffness=r.forest_stiffness,
-                true_prior_transmission=t_true,
+                true_prior_transmission=t_prior,
+                tellurics=tellurics,
+                doublets=red_doublets(r, truth, x, zone == "red", t_tell),
                 windows=[_window_rec(w) for w in r.windows])
+
+
+def red_doublets(r, truth, x, red, t_tell):
+    """The doublets from the fitted wavelengths on the red side (as
+    ``holistic_step1.doublet_metrics``: the ratio of a doublet within
+    ``DOUBLET_SIGMA`` of the errors of the positions), against the truth:
+    the false pairs (no true component of the species within MATCH_KMS), and
+    among them those with both lines on true telluric pixels; the true
+    doublets found as a pair; and the same after the rule of 4.7 on the
+    doublets (``tellurics.doublet_allowed``, both lines on telluric pixels
+    by the criterion of ``telluric_overlap`` on the transmission of the model,
+    without the exception of the gain, which step 1 does not measure)."""
+    from astrocook.core.atomic_data import ATOM_DATA as AD
+    from astrocook.core.atomic_data import STANDARD_MULTIPLETS
+    from astrocook.fitting.tellurics import doublet_allowed
+    lines, errs = r.lines, r.errors
+    if not len(lines):
+        return None
+    lam = r.lam_nm
+    in_red = np.interp(lam, x, red.astype(float)) > 0.5
+    err_v = errs[:, 0] / (1 + lines[:, 0]) * C_KMS
+    on_true = (1 - np.interp(lam, x, t_tell)) > fp.TELLURIC_DEPTH
+    on_model = r.on_telluric if r.on_telluric is not None else np.zeros(len(lam), bool)
+    out = dict(n_pairs=0, n_false=0, n_false_on_tell=0, n_true_found=0,
+               after_rule=dict(n_pairs=0, n_false=0, n_true_found=0))
+    idx = np.flatnonzero(in_red)
+    for sp in h.DOUBLETS:
+        t1, t2 = STANDARD_MULTIPLETS[sp]
+        w1, w2 = AD[t1]["wave"] / 10.0, AD[t2]["wave"] / 10.0
+        for i in idx:
+            for j in idx:
+                if i == j:
+                    continue
+                dv = C_KMS * np.log((lam[j] / w2) / (lam[i] / w1))
+                sig = np.hypot(err_v[i], err_v[j])
+                if not (np.isfinite(sig) and abs(dv) <= h.DOUBLET_SIGMA * max(sig, 1e-3)):
+                    continue
+                z = lam[i] / w1 - 1
+                true = any(c.series == sp and abs(z - c.z) / (1 + c.z) * C_KMS <= MATCH_KMS
+                           for c in truth.components)
+                allowed = doublet_allowed(bool(on_model[i]), bool(on_model[j]))
+                for d, ok in ((out, True), (out["after_rule"], allowed)):
+                    if not ok:
+                        continue
+                    d["n_pairs"] += 1
+                    d["n_false"] += int(not true)
+                    d["n_true_found"] += int(true)
+                if not true and on_true[i] and on_true[j]:
+                    out["n_false_on_tell"] += 1
+    return out
+
+
+def telluric_metrics(r, truth, x, y, dy, tmap, zone, inner, t_tell):
+    """The tellurics of a run (PR 7e.3): the record of the template fit
+    and the true depths of the exposures (relative to the template), the
+    chi2 / N of the final model on the pixels of the red side where the true
+    tellurics absorb (1 - T > 0.05) and no astrophysical line does (the
+    truth map), and on all of them; the nuisance components. None without
+    tellurics in the mock."""
+    te = truth.telluric_exposures
+    if te is None:
+        return None
+    from astrocook.core.telluric import TEMPLATE_AIRMASS, TEMPLATE_PWV_MM
+    astro = 1.0 - (1.0 - tmap.depth["forest"]) * (1.0 - tmap.depth["metal"]) * \
+        (1.0 - tmap.depth["strong_hi"]) * (1.0 - tmap.depth["bal"])
+    astro = np.interp(x, tmap.x_nm, astro)
+    tel = inner & (zone == "red") & ((1.0 - t_tell) > fp.TELLURIC_DEPTH)
+    clean = tel & (astro < 0.01)
+    r2 = ((y - r.model) / (dy * r.error_scale["used"])) ** 2
+    out = dict(
+        true_depths=dict(O2=[e.airmass / TEMPLATE_AIRMASS for e in te.exposures],
+                         H2O=[e.airmass * e.pwv_mm / (TEMPLATE_AIRMASS * TEMPLATE_PWV_MM)
+                              for e in te.exposures]),
+        record=r.tellurics,
+        chi2_n_clean=float(np.nanmean(r2[clean])) if clean.any() else None,
+        n_clean=int(clean.sum()),
+        chi2_n_telluric=float(np.nanmean(r2[tel])) if tel.any() else None,
+        n_telluric=int(tel.sum()))
+    if r.on_telluric is not None:
+        out["n_lines_on_telluric"] = int(np.sum(r.on_telluric))
+    return out
+
 
 
 def _run(args):
@@ -389,7 +522,9 @@ def report(path):
               "(scatter) | forest: lines | Lya>=13 | lyb: cont % | chi2/N in band | s (inj.) "
               "| cap | time min |")
         print("|---|---|---|---|---|---|---|---|---|---|---|---|")
-        for r in sorted(dev, key=lambda r: ([c["name"] for c in rb.DEV_SET].index(r["name"]),
+        dev_names = [c["name"] for c in rb.DEV_SET]
+        for r in sorted(dev, key=lambda r: (dev_names.index(r["name"]) if r["name"] in dev_names
+                                            else len(dev_names), r["name"],
                                             r["rule"])):
             z = r["zones"]
             red, fo, ly = z.get("red"), z.get("forest"), z.get("lyb")
@@ -422,6 +557,56 @@ def report(path):
                   f"cap {sum(r['cap_reached'] for r in g)}/{sum(r['n_windows'] for r in g)}; "
                   f"time median {np.median([r['seconds'] for r in g]) / 60:.1f} min")
     prior_report(recs)
+    telluric_report(recs)
+
+
+def telluric_report(recs):
+    """The tellurics (PR 7e.3, section 12): per mock with tellurics and per
+    variant, the red side (spurious lines, those on true telluric pixels, the
+    completeness of the metals), the chi2 / N of the final model on the
+    telluric pixels without astrophysical absorption and on all of them, the
+    nuisance components, the doublets from the fitted wavelengths (false
+    pairs, those on tellurics, the true ones found; after the rule of 4.7),
+    the time; pooled by variant."""
+    rs = [r for r in recs if r["set"] == "dev" and r.get("tellurics")]
+    if not rs:
+        return
+    print("\n## The tellurics (PR 7e.3)\n")
+    print("| mock | rule | red: spurious (on tell.) / lines | metals | chi2/N tell. clean | "
+          "chi2/N tell. | nuisance | doublets: false (on tell.) / true | after the rule | "
+          "time min |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for r in sorted(rs, key=lambda r: (r["name"], r["rule"])):
+        red, t, d = r["zones"].get("red"), r["tellurics"], r.get("doublets")
+        rec = t.get("record") or {}
+        dd = (f"{d['n_false']} ({d['n_false_on_tell']}) / {d['n_true_found']}" if d else "-")
+        da = (f"{d['after_rule']['n_false']} / {d['after_rule']['n_true_found']}" if d else "-")
+        print(f"| {r['name']} | {r['rule']} | {red['n_spurious']} "
+              f"({red.get('n_spurious_telluric', '-')}) / {red['n_fit']} | "
+              f"{_fmt(red['metal_completeness'], 2)} | {_fmt(t['chi2_n_clean'], 2)} | "
+              f"{_fmt(t['chi2_n_telluric'], 2)} | {rec.get('n_nuisance', '-')} | {dd} | {da} | "
+              f"{r['seconds'] / 60:.1f} |")
+    print("\n### Pooled by variant\n")
+    print("| rule | mocks | red: spurious / lines | on tellurics | metals (median) | "
+          "chi2/N tell. clean (median) | doublets false (on tell.) | true | after the rule: "
+          "false / true | time (median) |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for rule in sorted({r["rule"] for r in rs}):
+        g = [r for r in rs if r["rule"] == rule]
+        red = [r["zones"]["red"] for r in g]
+        nf, ns = sum(z["n_fit"] for z in red), sum(z["n_spurious"] for z in red)
+        nt = sum(z.get("n_spurious_telluric", 0) or 0 for z in red)
+        comp = [z["metal_completeness"] for z in red if z["metal_completeness"] is not None]
+        ch = [r["tellurics"]["chi2_n_clean"] for r in g if r["tellurics"]["chi2_n_clean"]]
+        ds = [r["doublets"] for r in g if r.get("doublets")]
+        print(f"| {rule} | {len(g)} | {ns}/{nf} = {ns / max(nf, 1):.3f} | {nt} | "
+              f"{_fmt(float(np.median(comp)) if comp else None, 2)} | "
+              f"{_fmt(float(np.median(ch)) if ch else None, 2)} | "
+              f"{sum(d['n_false'] for d in ds)} ({sum(d['n_false_on_tell'] for d in ds)}) | "
+              f"{sum(d['n_true_found'] for d in ds)} | "
+              f"{sum(d['after_rule']['n_false'] for d in ds)} / "
+              f"{sum(d['after_rule']['n_true_found'] for d in ds)} | "
+              f"{np.median([r['seconds'] for r in g]) / 60:.1f} min |")
 
 
 def prior_report(recs):
