@@ -2494,7 +2494,7 @@ and the weights of the exposures.
 item 4 left to this PR (the forest under the DLAs and sub-DLAs, the BAL
 trough) and 10.5 item 2 (the mean of the forest with the strong H I divided
 out). *Result: the search finds 68 of the 71 DLAs of the grid `realistic`
-with 2 false components in 134 mocks; with them the continuum under the
+with 3 false components in 134 mocks; with them the continuum under the
 wings of the DLAs of the development set at z_em 3-3.5 goes from -1 to -8
 per cent to -0.6 to +2.6; at z_em 4.5 it holds with the true components but
 runs away in the Ly-b region with the components found (one of two mocks).
@@ -2573,7 +2573,7 @@ components those of the truth with log N >= 19, matched within 500 km/s:
 
 The threshold: at 19.0 the search accepted 55 false components in 28 mocks
 (all of log N 19.0-19.8: blends of forest lines, two Lyman-limit systems
-together; 43 at R 8900), at 19.3 11, at 19.5 2 (in 2 mocks), while the
+together; 43 at R 8900), at 19.3 11, at 19.5 3 (in 3 mocks, log N 19.5-19.8), while the
 DLAs were found the same (68 of 71) and the sub-DLAs went from 45 to 32 to
 29 of 74. 19.5 is the default: a component of 19-19.5 left to the free
 lines costs little (they reach 19), a false one costs the knots over
@@ -2653,7 +2653,7 @@ change nothing.
    the forest; with a knot-free stretch it is free. A finding (F198).
 3. *The sub-DLAs*: 29 of 74 found at 19.5 on the grid. A component missed
    stays as free lines (at the cap) and the spline follows its wings, as in
-   7e.2; it is the price of 2 false components instead of 55.
+   7e.2; it is the price of 3 false components instead of 55.
 4. *The BALs, level 1*: the mask does what it should on the red side (the
    spurious lines from 20 to 0 per cent, the continuum under the trough
    from -44 to -3) and on the forest outside the regions; the cost is the

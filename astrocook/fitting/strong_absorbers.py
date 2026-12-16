@@ -65,7 +65,7 @@ class DampedOptions:
     19: below it a free line does the job). 19.5 and not 19: on the 134
     mocks of the grid ``realistic`` (``benchmarks/strong_search.py``) the
     search accepted 55 false components at 19 (all of 19.0-19.8: forest
-    blends, two Lyman-limit systems together), 2 at 19.5, while the true
+    blends, two Lyman-limit systems together), 3 at 19.5, while the true
     ones of log N >= 20.3 were found the same (68 of 71) and those of
     19-20.3 went from 45 to 29 of 74 (section 13). ``span_depth``: the
     span of the component (its region ``dla``, the pixels of its refit),
