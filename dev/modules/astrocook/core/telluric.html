@@ -512,8 +512,11 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -603,6 +606,56 @@
         <span class="k">return</span> <span class="n">data</span>
     <span class="n">new_cols</span> <span class="o">=</span> <span class="p">{</span><span class="n">renames</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span> <span class="n">col</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">cols</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
     <span class="k">return</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">aux_cols</span><span class="o">=</span><span class="n">new_cols</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># --- The telluric template (phase 7, PR 7e.3) ------------------------------</span>
+<span class="c1">#</span>
+<span class="c1"># Read here, in the core, by the mocks (:mod:`astrocook.mocks.telluric`) and</span>
+<span class="c1"># by the telluric model of the fit (:mod:`astrocook.fitting.tellurics`),</span>
+<span class="c1"># neither of which imports the other. Moved from ``astrocook/mocks/data`` in</span>
+<span class="c1"># PR 7e.3, the file unchanged.</span>
+
+<span class="c1">#: The O2 bands (nm, vacuum): gamma, B and A. The optical depth of the</span>
+<span class="c1">#: template is split by wavelength into an O2 part (within them) and an H2O</span>
+<span class="c1">#: part (the rest): an approximation (PR 7a.1), the H2O lines within the O2</span>
+<span class="c1">#: bands counted as O2 and the weak O2 lines outside them as H2O</span>
+<span class="n">O2_BANDS_NM</span> <span class="o">=</span> <span class="p">((</span><span class="mf">627.0</span><span class="p">,</span> <span class="mf">634.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">686.0</span><span class="p">,</span> <span class="mf">697.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">759.0</span><span class="p">,</span> <span class="mf">772.0</span><span class="p">))</span>
+<span class="c1">#: Airmass and PWV (mm) of the template</span>
+<span class="n">TEMPLATE_AIRMASS</span> <span class="o">=</span> <span class="mf">1.1</span>
+<span class="n">TEMPLATE_PWV_MM</span> <span class="o">=</span> <span class="mf">2.5</span>
+<span class="c1">#: The molecules of the template, in the order of their parts</span>
+<span class="n">MOLECULES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"O2"</span><span class="p">,</span> <span class="s2">"H2O"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="telluric_template">
+<a class="viewcode-back" href="../../../api/astrocook.core.telluric.html#astrocook.core.telluric.telluric_template">[docs]</a>
+<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">telluric_template</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Wavelengths (nm, vacuum), optical depth and metadata of the telluric</span>
+<span class="sd">    template: the molecular absorption (``trans_ma``) of an ESO SkyCalc sky</span>
+<span class="sd">    model for Paranal at airmass 1.1 and PWV 2.5 mm, without a line spread</span>
+<span class="sd">    function, 550-1000 nm on its native grid of 0.005 nm</span>
+<span class="sd">    (``astrocook/data/telluric_paranal.npz``; its metadata say where it</span>
+<span class="sd">    comes from, ``benchmarks/make_telluric_template.py`` makes it)."""</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"astrocook"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data/telluric_paranal.npz"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">resources</span><span class="o">.</span><span class="n">as_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">tau</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"tau"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">lam</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lam_start_nm"</span><span class="p">])</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lam_step_nm"</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tau</span><span class="p">))</span>
+        <span class="n">meta</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"meta"</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">lam</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">meta</span></div>
+
+
+
+<div class="viewcode-block" id="is_o2">
+<a class="viewcode-back" href="../../../api/astrocook.core.telluric.html#astrocook.core.telluric.is_o2">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_o2</span><span class="p">(</span><span class="n">lam_nm</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""True within the O2 bands of :data:`O2_BANDS_NM`."""</span>
+    <span class="n">lam</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lam_nm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">lam</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="n">O2_BANDS_NM</span><span class="p">:</span>
+        <span class="n">out</span> <span class="o">|=</span> <span class="p">(</span><span class="n">lam</span> <span class="o">&gt;=</span> <span class="n">lo</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lam</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span></div>
 
 </pre></div>
 

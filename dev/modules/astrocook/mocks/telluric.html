@@ -491,7 +491,9 @@
 <span class="sd">sky model (SkyCalc 2.0.9; Noll et al. 2012, A&amp;A 543, A92; Jones et al.</span>
 <span class="sd">2013, A&amp;A 560, A91), for Paranal at airmass 1.1 and PWV 2.5 mm, without a</span>
 <span class="sd">line spread function: the file ``sky_telluric.fits`` of the pre-release</span>
-<span class="sd">``data-telluric-2026`` of the repository. ``data/telluric_paranal.npz``</span>
+<span class="sd">``data-telluric-2026`` of the repository. ``astrocook/data/telluric_paranal.npz``</span>
+<span class="sd">(read by :mod:`astrocook.core.telluric` since PR 7e.3, which the telluric</span>
+<span class="sd">model of the fit reads too)</span>
 <span class="sd">holds its optical depth, tau = -ln(trans_ma), between 550 and 1000 nm on</span>
 <span class="sd">the native grid of the model (0.005 nm, vacuum wavelengths), in float32,</span>
 <span class="sd">with tau &lt; 1e-5 set to zero; it is made by</span>
@@ -510,45 +512,20 @@
 <span class="sd">instrumental convolution. Outside the template (below 550 nm, above 1000</span>
 <span class="sd">nm) there is no telluric absorption.</span>
 <span class="sd">"""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">resources</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
-
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.telluric</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: F401  (the names of the mocks)</span>
+    <span class="n">O2_BANDS_NM</span><span class="p">,</span> <span class="n">TEMPLATE_AIRMASS</span><span class="p">,</span> <span class="n">TEMPLATE_PWV_MM</span><span class="p">,</span> <span class="n">is_o2</span><span class="p">,</span> <span class="n">telluric_template</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.mocks.physics</span><span class="w"> </span><span class="kn">import</span> <span class="n">C_KMS</span>
-
-<span class="c1">#: The O2 bands (nm, vacuum): gamma, B and A</span>
-<span class="n">O2_BANDS_NM</span> <span class="o">=</span> <span class="p">((</span><span class="mf">627.0</span><span class="p">,</span> <span class="mf">634.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">686.0</span><span class="p">,</span> <span class="mf">697.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">759.0</span><span class="p">,</span> <span class="mf">772.0</span><span class="p">))</span>
-<span class="c1">#: Airmass and PWV (mm) of the template</span>
-<span class="n">TEMPLATE_AIRMASS</span> <span class="o">=</span> <span class="mf">1.1</span>
-<span class="n">TEMPLATE_PWV_MM</span> <span class="o">=</span> <span class="mf">2.5</span>
 
 
 <div class="viewcode-block" id="template">
 <a class="viewcode-back" href="../../../api/astrocook.mocks.telluric.html#astrocook.mocks.telluric.template">[docs]</a>
-<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">template</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Wavelengths (nm), optical depth and metadata of the template."""</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"astrocook.mocks"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data/telluric_paranal.npz"</span><span class="p">)</span>
-    <span class="k">with</span> <span class="n">resources</span><span class="o">.</span><span class="n">as_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">data</span><span class="p">:</span>
-        <span class="n">tau</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"tau"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
-        <span class="n">lam</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lam_start_nm"</span><span class="p">])</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"lam_step_nm"</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tau</span><span class="p">))</span>
-        <span class="n">meta</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"meta"</span><span class="p">]))</span>
-    <span class="k">return</span> <span class="n">lam</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">meta</span></div>
-
-
-
-<div class="viewcode-block" id="is_o2">
-<a class="viewcode-back" href="../../../api/astrocook.mocks.telluric.html#astrocook.mocks.telluric.is_o2">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">is_o2</span><span class="p">(</span><span class="n">lam_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""True within the O2 bands of :data:`O2_BANDS_NM`."""</span>
-    <span class="n">lam</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lam_nm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">lam</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="n">O2_BANDS_NM</span><span class="p">:</span>
-        <span class="n">out</span> <span class="o">|=</span> <span class="p">(</span><span class="n">lam</span> <span class="o">&gt;=</span> <span class="n">lo</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lam</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">out</span></div>
+<span class="k">def</span><span class="w"> </span><span class="nf">template</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Wavelengths (nm), optical depth and metadata of the template (read</span>
+<span class="sd">    by :func:`astrocook.core.telluric.telluric_template`, PR 7e.3)."""</span>
+    <span class="k">return</span> <span class="n">telluric_template</span><span class="p">()</span></div>
 
 
 

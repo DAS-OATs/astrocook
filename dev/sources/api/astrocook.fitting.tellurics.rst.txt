@@ -1,0 +1,7 @@
+astrocook.fitting.tellurics module
+==================================
+
+.. automodule:: astrocook.fitting.tellurics
+   :members:
+   :show-inheritance:
+   :undoc-members:

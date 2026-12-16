@@ -500,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.lsf.html">astrocook.fitting.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html">astrocook.fitting.model_evaluation module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html">astrocook.fitting.tellurics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_fitter.html">astrocook.fitting.voigt_fitter module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_model.html">astrocook.fitting.voigt_model module</a></li>
@@ -592,14 +593,16 @@
 sky model (SkyCalc 2.0.9; Noll et al. 2012, A&amp;A 543, A92; Jones et al.
 2013, A&amp;A 560, A91), for Paranal at airmass 1.1 and PWV 2.5 mm, without a
 line spread function: the file <code class="docutils literal notranslate"><span class="pre">sky_telluric.fits</span></code> of the pre-release
-<code class="docutils literal notranslate"><span class="pre">data-telluric-2026</span></code> of the repository. <code class="docutils literal notranslate"><span class="pre">data/telluric_paranal.npz</span></code>
+<code class="docutils literal notranslate"><span class="pre">data-telluric-2026</span></code> of the repository. <code class="docutils literal notranslate"><span class="pre">astrocook/data/telluric_paranal.npz</span></code>
+(read by <a class="reference internal" href="astrocook.core.telluric.html#module-astrocook.core.telluric" title="astrocook.core.telluric"><code class="xref py py-mod docutils literal notranslate"><span class="pre">astrocook.core.telluric</span></code></a> since PR 7e.3, which the telluric
+model of the fit reads too)
 holds its optical depth, tau = -ln(trans_ma), between 550 and 1000 nm on
 the native grid of the model (0.005 nm, vacuum wavelengths), in float32,
 with tau &lt; 1e-5 set to zero; it is made by
 <code class="docutils literal notranslate"><span class="pre">benchmarks/make_telluric_template.py</span></code>, and its metadata say where it
 comes from.</p>
 <p>The optical depth is split by wavelength into an O2 part, the gamma, B
-and A bands (<a class="reference internal" href="#astrocook.mocks.telluric.O2_BANDS_NM" title="astrocook.mocks.telluric.O2_BANDS_NM"><code class="xref py py-data docutils literal notranslate"><span class="pre">O2_BANDS_NM</span></code></a>), and an H2O part, the rest. This is an
+and A bands (<code class="xref py py-data docutils literal notranslate"><span class="pre">O2_BANDS_NM</span></code>), and an H2O part, the rest. This is an
 approximation: the H2O lines within the O2 bands are scaled as O2, and
 the weak O2 lines outside them as H2O; a template per molecule needs one
 SkyCalc run each, which the cloud sessions cannot make (the ESO hosts are
@@ -609,33 +612,11 @@ and the PWV, which holds for the line optical depth at the resolution of
 the template (the lines are resolved), not for the transmission after the
 instrumental convolution. Outside the template (below 550 nm, above 1000
 nm) there is no telluric absorption.</p>
-<dl class="py data">
-<dt class="sig sig-object py" id="astrocook.mocks.telluric.O2_BANDS_NM">
-<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.telluric.</span></span><span class="sig-name descname"><span class="pre">O2_BANDS_NM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">((627.0,</span> <span class="pre">634.0),</span> <span class="pre">(686.0,</span> <span class="pre">697.0),</span> <span class="pre">(759.0,</span> <span class="pre">772.0))</span></span><a class="headerlink" href="#astrocook.mocks.telluric.O2_BANDS_NM" title="Link to this definition">#</a></dt>
-<dd><p>gamma, B and A</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The O2 bands (nm, vacuum)</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="astrocook.mocks.telluric.TEMPLATE_AIRMASS">
-<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.telluric.</span></span><span class="sig-name descname"><span class="pre">TEMPLATE_AIRMASS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.1</span></span><a class="headerlink" href="#astrocook.mocks.telluric.TEMPLATE_AIRMASS" title="Link to this definition">#</a></dt>
-<dd><p>Airmass and PWV (mm) of the template</p>
-</dd></dl>
-
 <dl class="py function">
 <dt class="sig sig-object py" id="astrocook.mocks.telluric.template">
-<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.telluric.</span></span><span class="sig-name descname"><span class="pre">template</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../modules/astrocook/mocks/telluric.html#template"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.telluric.template" title="Link to this definition">#</a></dt>
-<dd><p>Wavelengths (nm), optical depth and metadata of the template.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="astrocook.mocks.telluric.is_o2">
-<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.telluric.</span></span><span class="sig-name descname"><span class="pre">is_o2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lam_nm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../modules/astrocook/mocks/telluric.html#is_o2"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.telluric.is_o2" title="Link to this definition">#</a></dt>
-<dd><p>True within the O2 bands of <a class="reference internal" href="#astrocook.mocks.telluric.O2_BANDS_NM" title="astrocook.mocks.telluric.O2_BANDS_NM"><code class="xref py py-data docutils literal notranslate"><span class="pre">O2_BANDS_NM</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">astrocook.mocks.telluric.</span></span><span class="sig-name descname"><span class="pre">template</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../modules/astrocook/mocks/telluric.html#template"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#astrocook.mocks.telluric.template" title="Link to this definition">#</a></dt>
+<dd><p>Wavelengths (nm), optical depth and metadata of the template (read
+by <a class="reference internal" href="astrocook.core.telluric.html#astrocook.core.telluric.telluric_template" title="astrocook.core.telluric.telluric_template"><code class="xref py py-func docutils literal notranslate"><span class="pre">astrocook.core.telluric.telluric_template()</span></code></a>, PR 7e.3).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -696,10 +677,7 @@ by the airmass and the PWV.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.telluric.O2_BANDS_NM"><code class="docutils literal notranslate"><span class="pre">O2_BANDS_NM</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.telluric.TEMPLATE_AIRMASS"><code class="docutils literal notranslate"><span class="pre">TEMPLATE_AIRMASS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.telluric.template"><code class="docutils literal notranslate"><span class="pre">template()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.telluric.is_o2"><code class="docutils literal notranslate"><span class="pre">is_o2()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#astrocook.mocks.telluric.telluric_optical_depth"><code class="docutils literal notranslate"><span class="pre">telluric_optical_depth()</span></code></a></li>
 </ul>
   </nav></div>

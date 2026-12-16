@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>astrocook.fitting.tellurics &#8212; Astrocook dev documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../static/css/custom.css?v=e8a3a7b7" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="../../../static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modules/astrocook/fitting/tellurics';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  
+    
+    <script src="../../../static/searchtools.js"></script>
+    <script src="../../../static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../static/icon_3d_HR.png" class="logo__image only-light" alt=""/>
+    <img src="../../../static/icon_3d_HR.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Astrocook</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../science.html">
+    Science
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../science.html">
+    Science
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">astrocook.fitting.tellurics</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for astrocook.fitting.tellurics</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""The tellurics as parts of the model: a prototype (phase 7, PR 7e.3;</span>
+<span class="sd">``design/whole_model.md``, section 4.7 and section 12).</span>
+
+<span class="sd">Three layers, each used when the data allow it (decision 4 of 7.1):</span>
+
+<span class="sd">1. the column ``telluric`` when the spectrum has one (a correction made</span>
+<span class="sd">   before the combination, phase 7-ter): the transmission T is that column;</span>
+<span class="sd">2. *the template model* (this module, :class:`TelluricTemplate`): the</span>
+<span class="sd">   transmission of the SkyCalc template per molecule</span>
+<span class="sd">   (:func:`astrocook.core.telluric.telluric_template`, its optical depth</span>
+<span class="sd">   split into O2 and H2O by wavelength), for a combined spectrum the sum</span>
+<span class="sd">   over the exposures of the template shifted by the barycentric correction</span>
+<span class="sd">   of each, with the weights of the combination, at the resolution of the</span>
+<span class="sd">   spectrum; only the depths free (one per molecule, or one per molecule and</span>
+<span class="sd">   exposure), and a small common shift. Fitted once on the whole red side,</span>
+<span class="sd">   on the pixels without astrophysical absorption (an iterative rejection),</span>
+<span class="sd">   with the starting continuum (:func:`fit_tellurics`); then fixed, and used</span>
+<span class="sd">   by the first pass as the column of layer 1;</span>
+<span class="sd">3. *telluric nuisance components* (:class:`NuisanceLines`, used by</span>
+<span class="sd">   :mod:`astrocook.fitting.first_pass`): on top of 1 or 2, Gaussians in</span>
+<span class="sd">   optical depth on the pixels (after the LSF: the transmission of layers</span>
+<span class="sd">   1 and 2 is the observed one), of width not below the instrumental one,</span>
+<span class="sd">   allowed only at the lines of the template within the range of the</span>
+<span class="sd">   barycentric shifts of the exposures (plus the instrumental FWHM), their</span>
+<span class="sd">   optical depth signed (the residual of layer 2 is deeper or shallower than</span>
+<span class="sd">   the model) and tied loosely to that of the template line by a Gaussian</span>
+<span class="sd">   prior. They take the telluric residuals that layer 2 leaves (the</span>
+<span class="sd">   clipping of the combination, the depths of the single exposures).</span>
+
+<span class="sd">*The clipping of the combination* (``clip_sigma``; block 7e, "Tellurics in</span>
+<span class="sd">a combined spectrum", Cristiani): where the exposures disagree, a combination</span>
+<span class="sd">with a clipping rejects the exposures far from their median, so the combined</span>
+<span class="sd">absorption is not the weighted mean of the exposures. With ``clip_sigma`` the</span>
+<span class="sd">model emulates it: each exposure weighs ``w_e Phi(clip_sigma - |d_e|)``, d_e</span>
+<span class="sd">the distance of its flux C T_e from the median of the exposures in units of</span>
+<span class="sd">its error (that of the combined pixel times sqrt(sum w / w_e)): the</span>
+<span class="sd">probability that it is kept, ignoring the noise of the median. A usable</span>
+<span class="sd">model, not a physical one (Guido); the weights of the combination by the</span>
+<span class="sd">inverse variance of a flux-dependent noise are not emulated.</span>
+
+<span class="sd">A prototype: nothing of the package calls it but the first pass, with its</span>
+<span class="sd">option ``tellurics`` (None: off, the default; no number changes without it).</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">binary_dilation</span><span class="p">,</span> <span class="n">maximum_filter1d</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">least_squares</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndtr</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.telluric</span><span class="w"> </span><span class="kn">import</span> <span class="n">MOLECULES</span><span class="p">,</span> <span class="n">is_o2</span><span class="p">,</span> <span class="n">telluric_template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.fitting.lsf</span><span class="w"> </span><span class="kn">import</span> <span class="n">C_KMS</span><span class="p">,</span> <span class="n">PixelLSF</span>
+
+<span class="c1">#: The pixels of a block of the convolution (the LSF of each block built on</span>
+<span class="c1">#: its own pixels, as ``first_pass._model_flux``)</span>
+<span class="n">BLOCK_PIXELS</span> <span class="o">=</span> <span class="mi">3000</span>
+<span class="c1">#: The fine grid of the LSF resolves lines down to this b (km/s); the lines</span>
+<span class="c1">#: of the template are narrower than the instrumental profile, and its own</span>
+<span class="c1">#: grid is 0.005 nm (2 km/s at 750 nm)</span>
+<span class="n">FINE_B_MIN</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="c1">#: The pixels of the global fit: those where the template at its nominal</span>
+<span class="c1">#: depth absorbs by more than this (the others hold no information on the</span>
+<span class="c1">#: depths)</span>
+<span class="n">FIT_MIN_DEPTH</span> <span class="o">=</span> <span class="mf">0.002</span>
+<span class="c1">#: The iterative rejection of the global fit: the pixels below -REJECT_SIGMA</span>
+<span class="c1">#: (an astrophysical line, deeper than the tellurics) rejected, with</span>
+<span class="c1">#: REJECT_GROW_KMS on each side (its wings)</span>
+<span class="n">REJECT_SIGMA</span> <span class="o">=</span> <span class="mf">3.0</span>
+<span class="n">REJECT_GROW_KMS</span> <span class="o">=</span> <span class="mf">15.0</span>
+<span class="n">REJECT_ITERATIONS</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="c1">#: The width of the log-normal prior that ties the depth of each exposure</span>
+<span class="c1">#: to the depth of its molecule (ln units): the airmass of the exposures of</span>
+<span class="c1">#: one night differs by tens of per cent, the PWV by more. A placeholder</span>
+<span class="n">DEPTH_PRIOR_SIGMA</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">DEPTH_EPS</span> <span class="o">=</span> <span class="mf">1e-3</span>
+<span class="c1">#: The first fit with a robust loss</span>
+<span class="n">ROBUST_FIRST</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="c1">#: The scale (in sigma) of the robust loss of the first fit, before any</span>
+<span class="c1">#: rejection</span>
+<span class="n">ROBUST_SCALE</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="c1">#: The bounds of the depths (relative to the template: 1 is airmass 1.1 and</span>
+<span class="c1">#: PWV 2.5 mm for H2O) and of the common shift (km/s): with the shifts of the</span>
+<span class="c1">#: exposures given, a residual of the wavelength calibration; without them,</span>
+<span class="c1">#: the shift of a single exposure</span>
+<span class="n">DEPTH_BOUNDS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">)</span>
+<span class="n">SHIFT_KNOWN_KMS</span> <span class="o">=</span> <span class="mf">5.0</span>
+<span class="n">SHIFT_FREE_KMS</span> <span class="o">=</span> <span class="mf">40.0</span>
+<span class="c1">#: The step of the numerical derivative by the shift (km/s)</span>
+<span class="n">SHIFT_STEP_KMS</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="c1">#: The outer iterations of the emulation of the clipping (the weights of the</span>
+<span class="c1">#: exposures fixed in each fit, then computed again)</span>
+<span class="n">CLIP_ITERATIONS</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="c1"># --- Layer 3: the nuisance components --------------------------------------</span>
+<span class="c1">#: A line of the template is a place for a nuisance component when its</span>
+<span class="c1">#: optical depth at the resolution of the spectrum, at the fitted depths,</span>
+<span class="c1">#: exceeds this</span>
+<span class="n">NUISANCE_MIN_TAU</span> <span class="o">=</span> <span class="mf">0.02</span>
+<span class="c1">#: The prior on the optical depth a of a nuisance component: Gaussian, of</span>
+<span class="c1">#: zero mean and sigma NUISANCE_PRIOR_FRAC times the optical depth of the</span>
+<span class="c1">#: template line at the resolution (at least NUISANCE_PRIOR_FLOOR): a</span>
+<span class="c1">#: correction of up to about half the line is cheap, more is not. A</span>
+<span class="c1">#: placeholder, to be set on the measure (section 12)</span>
+<span class="n">NUISANCE_PRIOR_FRAC</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">NUISANCE_PRIOR_FLOOR</span> <span class="o">=</span> <span class="mf">0.05</span>
+<span class="c1">#: The width of a nuisance component (sigma, km/s): from the instrumental</span>
+<span class="c1">#: one to NUISANCE_WIDTH_MAX times it plus half the spread of the shifts</span>
+<span class="n">NUISANCE_WIDTH_MAX</span> <span class="o">=</span> <span class="mf">2.0</span>
+
+
+<div class="viewcode-block" id="TelluricOptions">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TelluricOptions</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The options of the tellurics of the first pass (layers 2 and 3).</span>
+
+<span class="sd">    ``template``: layer 2 when the spectrum has no column ``telluric``</span>
+<span class="sd">    (with the column, layer 1 holds and the template is not fitted).</span>
+<span class="sd">    ``nuisance``: layer 3, on top of 1 or 2. ``shifts_kms`` the barycentric</span>
+<span class="sd">    shifts of the exposures in the frame of the spectrum (the tellurics of</span>
+<span class="sd">    exposure e at lambda_template (1 + s_e / c)), from the headers when they</span>
+<span class="sd">    are there (None: one exposure, its shift free); ``weights`` their</span>
+<span class="sd">    weights in the combination (None: equal); ``per_exposure`` a depth per</span>
+<span class="sd">    molecule and exposure (with the shifts), else one per molecule;</span>
+<span class="sd">    ``clip_sigma`` the emulation of the clipping of the combination (None:</span>
+<span class="sd">    off); ``nuisance_prior`` the sigma of the prior on the optical depth of</span>
+<span class="sd">    a nuisance component, relative to that of its template line."""</span>
+    <span class="n">template</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">nuisance</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">shifts_kms</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">weights</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">per_exposure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">clip_sigma</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">nuisance_prior</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">NUISANCE_PRIOR_FRAC</span>
+
+<div class="viewcode-block" id="TelluricOptions.exposures">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.exposures">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">exposures</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The shifts (km/s) and the normalised weights of the exposures."""</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shifts_kms</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts_kms</span> <span class="k">else</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="k">else</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"tellurics: one weight per exposure"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">s</span><span class="p">,</span> <span class="n">w</span> <span class="o">/</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TelluricFit">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TelluricFit</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The result of the global fit of layer 2: the depths (molecule,</span>
+<span class="sd">    exposure) and their errors, the common shift (km/s) and its error, the</span>
+<span class="sd">    transmission on all the pixels (1 where the template has none), the</span>
+<span class="sd">    exposures (shifts, weights), the chi2 and the pixels of the fit, the</span>
+<span class="sd">    pixels rejected as astrophysical."""</span>
+    <span class="n">depths</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">depth_errors</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">shift_kms</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">shift_error</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">transmission</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">shifts_kms</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">weights</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">chi2</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">n_pix</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">n_rejected</span><span class="p">:</span> <span class="nb">int</span>
+
+<div class="viewcode-block" id="TelluricFit.record">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.record">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">depths</span><span class="o">=</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">depths</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)},</span>
+                    <span class="n">depth_errors</span><span class="o">=</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth_errors</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
+                                  <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)},</span>
+                    <span class="n">shift_kms</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">shift_kms</span><span class="p">,</span> <span class="n">shift_error</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">shift_error</span><span class="p">,</span>
+                    <span class="n">shifts_kms</span><span class="o">=</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts_kms</span><span class="p">],</span>
+                    <span class="n">chi2</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chi2</span><span class="p">,</span> <span class="n">n_pix</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_pix</span><span class="p">,</span>
+                    <span class="n">chi2_n</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chi2</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_pix</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">n_rejected</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_rejected</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TelluricTemplate">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TelluricTemplate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The telluric transmission of layer 2 on the pixels of a spectrum</span>
+<span class="sd">    (wavelengths in nm; ``resol`` per pixel), for the exposures of</span>
+<span class="sd">    ``options``. The pixels where the template (shifted by the exposures)</span>
+<span class="sd">    has no absorption are left at 1."""</span>
+
+<div class="viewcode-block" id="TelluricTemplate.__init__">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xmin</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xmax</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">resol</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                 <span class="n">options</span><span class="p">:</span> <span class="n">TelluricOptions</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">exposures</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">per_exposure</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shift_bound</span> <span class="o">=</span> <span class="n">SHIFT_KNOWN_KMS</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">shifts_kms</span> <span class="k">else</span> <span class="n">SHIFT_FREE_KMS</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">clip_sigma</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">clip_sigma</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">lam_t</span><span class="p">,</span> <span class="n">tau_t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">telluric_template</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lam_t</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tau_t</span> <span class="o">=</span> <span class="n">lam_t</span><span class="p">,</span> <span class="n">tau_t</span>
+        <span class="n">margin</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="p">)))</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">shift_bound</span> <span class="o">+</span> <span class="mf">50.0</span><span class="p">)</span> <span class="o">/</span> <span class="n">C_KMS</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">lam_t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">margin</span><span class="p">,</span> <span class="n">lam_t</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">margin</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="n">lo</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">&lt;=</span> <span class="n">hi</span><span class="p">))</span>
+        <span class="n">resol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">resol</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">),</span> <span class="n">BLOCK_PIXELS</span><span class="p">):</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">[</span><span class="n">k</span><span class="p">:</span><span class="n">k</span> <span class="o">+</span> <span class="n">BLOCK_PIXELS</span><span class="p">]</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="n">resol</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span>
+            <span class="n">lsf</span> <span class="o">=</span> <span class="n">PixelLSF</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xmin</span><span class="p">)[</span><span class="n">rows</span><span class="p">]</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xmax</span><span class="p">)[</span><span class="n">rows</span><span class="p">]</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span>
+                           <span class="n">r_min</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">r_max</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">b_min</span><span class="o">=</span><span class="n">FINE_B_MIN</span><span class="p">)</span>
+            <span class="n">lmat</span> <span class="o">=</span> <span class="n">lsf</span><span class="o">.</span><span class="n">matrix</span><span class="p">(</span><span class="n">r</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">rows</span><span class="p">,</span> <span class="n">lsf</span><span class="o">.</span><span class="n">x_fine</span> <span class="o">/</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">lmat</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_parts_cache</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span></div>
+
+
+    <span class="c1"># The parameters: the depths (n_mol x n_e, or n_mol), then the shift</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">n_depths</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_e</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+
+<div class="viewcode-block" id="TelluricTemplate.depths_of">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.depths_of">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">depths_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The depths (molecule, exposure) of the parameters."""</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta</span><span class="p">[:</span><span class="bp">self</span><span class="o">.</span><span class="n">n_depths</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">),</span> <span class="mi">1</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_parts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shift</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The optical depth of each molecule and exposure on the fine grid</span>
+<span class="sd">        of each block, for the common shift ``shift`` (cached by it)."""</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">shift</span><span class="p">),</span> <span class="mi">9</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parts_cache</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parts_cache</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_parts_cache</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">_rows</span><span class="p">,</span> <span class="n">lam_f</span><span class="p">,</span> <span class="n">_lmat</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span>
+                <span class="n">per_e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">lam_f</span><span class="p">)))</span>
+                <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="p">):</span>
+                    <span class="n">lam_rest</span> <span class="o">=</span> <span class="n">lam_f</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="p">(</span><span class="n">s</span> <span class="o">+</span> <span class="n">shift</span><span class="p">)</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+                    <span class="n">tau</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">lam_rest</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lam_t</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tau_t</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+                    <span class="n">o2</span> <span class="o">=</span> <span class="n">is_o2</span><span class="p">(</span><span class="n">lam_rest</span><span class="p">)</span>
+                    <span class="n">per_e</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">e</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">o2</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+                    <span class="n">per_e</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">e</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">o2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">tau</span><span class="p">)</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">per_e</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_parts_cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">out</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parts_cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+
+<div class="viewcode-block" id="TelluricTemplate.exposure_transmissions">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.exposure_transmissions">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">exposure_transmissions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">jac</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The transmission of each exposure on the pixels of the template</span>
+<span class="sd">        (n_e, rows), and with ``jac`` its derivatives by the depths of its</span>
+<span class="sd">        exposure (n_mol, n_e, rows)."""</span>
+        <span class="n">depths</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">depths_of</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="n">shift</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">n_depths</span><span class="p">])</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parts</span><span class="p">(</span><span class="n">shift</span><span class="p">)</span>
+        <span class="n">t_e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">)))</span>
+        <span class="n">d_e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">)))</span> <span class="k">if</span> <span class="n">jac</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">_lam</span><span class="p">,</span> <span class="n">lmat</span><span class="p">),</span> <span class="n">per_e</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">,</span> <span class="n">parts</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">sl</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">k</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
+            <span class="n">k</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">):</span>
+                <span class="n">tau</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"m,mf-&gt;f"</span><span class="p">,</span> <span class="n">depths</span><span class="p">[:,</span> <span class="n">e</span><span class="p">],</span> <span class="n">per_e</span><span class="p">[:,</span> <span class="n">e</span><span class="p">])</span>
+                <span class="n">trans</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">tau</span><span class="p">)</span>
+                <span class="n">t_e</span><span class="p">[</span><span class="n">e</span><span class="p">,</span> <span class="n">sl</span><span class="p">]</span> <span class="o">=</span> <span class="n">lmat</span> <span class="o">@</span> <span class="n">trans</span>
+                <span class="k">if</span> <span class="n">d_e</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)):</span>
+                        <span class="n">d_e</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">sl</span><span class="p">]</span> <span class="o">=</span> <span class="n">lmat</span> <span class="o">@</span> <span class="p">(</span><span class="o">-</span><span class="n">per_e</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">]</span> <span class="o">*</span> <span class="n">trans</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">t_e</span><span class="p">,</span> <span class="n">d_e</span></div>
+
+
+<div class="viewcode-block" id="TelluricTemplate.exposure_weights">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.exposure_weights">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">exposure_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t_e</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cont</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
+                         <span class="n">dy</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The weight of each exposure in each pixel (n_e, rows): the</span>
+<span class="sd">        weights of the combination, times the probability that the clipping</span>
+<span class="sd">        keeps it (``clip_sigma``; module docstring)."""</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">t_e</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">clip_sigma</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">cont</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">dy</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">q</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">cont</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">],</span> <span class="n">dy</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">]</span>
+        <span class="n">sigma_e</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">*</span> <span class="p">(</span><span class="n">t_e</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">t_e</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]))</span> <span class="o">/</span> <span class="n">sigma_e</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="n">ndtr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">clip_sigma</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">posinf</span><span class="o">=</span><span class="mf">1e3</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">q</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TelluricTemplate.transmission">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.transmission">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transmission</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="n">jac</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The combined transmission on the pixels of the template, with the</span>
+<span class="sd">        weights ``q`` of the exposures per pixel (None: those of the</span>
+<span class="sd">        combination), and with ``jac`` its derivatives by the parameters</span>
+<span class="sd">        (rows, n_par; the shift numerical, the weights fixed)."""</span>
+        <span class="n">t_e</span><span class="p">,</span> <span class="n">d_e</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exposure_transmissions</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">jac</span><span class="o">=</span><span class="n">jac</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">t_e</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">qs</span> <span class="o">=</span> <span class="n">q</span> <span class="o">/</span> <span class="n">q</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">qs</span> <span class="o">*</span> <span class="n">t_e</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">jac</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="k">assert</span> <span class="n">d_e</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)):</span>
+                <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">):</span>
+                    <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">qs</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="o">*</span> <span class="n">d_e</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)):</span>
+                <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">qs</span> <span class="o">*</span> <span class="n">d_e</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">th2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">th2</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">n_depths</span><span class="p">]</span> <span class="o">+=</span> <span class="n">SHIFT_STEP_KMS</span>
+        <span class="n">t2_e</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exposure_transmissions</span><span class="p">(</span><span class="n">th2</span><span class="p">)</span>
+        <span class="n">cols</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">qs</span> <span class="o">*</span> <span class="n">t2_e</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="n">SHIFT_STEP_KMS</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TelluricTemplate.full">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.full">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">full</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t_rows</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A transmission on the pixels of the template spread on all the</span>
+<span class="sd">        pixels (1 elsewhere)."""</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">))</span>
+        <span class="n">out</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">t_rows</span>
+        <span class="k">return</span> <span class="n">out</span></div>
+
+
+<div class="viewcode-block" id="TelluricTemplate.nominal_depth">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.nominal_depth">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nominal_depth</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""1 - T at the depths of the template (all 1) on all the pixels."""</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_depths</span><span class="p">),</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]])</span>
+        <span class="n">t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">t</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TelluricTemplate.fit">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.fit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dy</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cont</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+            <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TelluricFit</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The depths and the shift fitted to ``y`` with the continuum</span>
+<span class="sd">        ``cont`` fixed, on the pixels ``mask`` where the template absorbs,</span>
+<span class="sd">        with the iterative rejection of the astrophysical absorption (module</span>
+<span class="sd">        docstring); with ``clip_sigma`` the weights of the exposures computed</span>
+<span class="sd">        again after each fit. With a depth per exposure, first one depth per</span>
+<span class="sd">        molecule (the exposures whose shifts are closer than the</span>
+<span class="sd">        instrumental profile are degenerate), then the depths of the</span>
+<span class="sd">        exposures from it, each tied to it by a log-normal prior of width</span>
+<span class="sd">        :data:`DEPTH_PRIOR_SIGMA`."""</span>
+        <span class="n">sel</span> <span class="o">=</span> <span class="n">mask</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">]</span> <span class="o">&amp;</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nominal_depth</span><span class="p">()[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">FIT_MIN_DEPTH</span><span class="p">)</span>
+        <span class="n">yr</span><span class="p">,</span> <span class="n">sr</span><span class="p">,</span> <span class="n">cr</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">],</span> <span class="n">dy</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">],</span> <span class="n">cont</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">]</span>
+        <span class="n">sel</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">yr</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">sr</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">sr</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">cr</span><span class="p">)</span>
+        <span class="n">dvpix</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">])))))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_grow</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">REJECT_GROW_KMS</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">dvpix</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">))))</span>
+        <span class="n">per_exposure</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">theta</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_stage</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span> <span class="n">sel</span><span class="p">,</span> <span class="n">yr</span><span class="p">,</span> <span class="n">sr</span><span class="p">,</span> <span class="n">cr</span><span class="p">,</span> <span class="n">cont</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span>
+                                             <span class="kc">None</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">per_exposure</span> <span class="o">=</span> <span class="n">per_exposure</span>
+        <span class="k">if</span> <span class="n">per_exposure</span><span class="p">:</span>
+            <span class="n">common</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">MOLECULES</span><span class="p">)]</span>
+            <span class="n">theta0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">common</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">),</span> <span class="n">theta</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]])</span>
+            <span class="n">theta</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_stage</span><span class="p">(</span><span class="n">theta0</span><span class="p">,</span> <span class="n">sel</span><span class="p">,</span> <span class="n">yr</span><span class="p">,</span> <span class="n">sr</span><span class="p">,</span> <span class="n">cr</span><span class="p">,</span> <span class="n">cont</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">common</span><span class="p">)</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_depths</span>
+        <span class="n">t</span><span class="p">,</span> <span class="n">jm</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">jac</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">jm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">yr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">-</span> <span class="n">cr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">/</span> <span class="n">sr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">cr</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">jm</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">/</span> <span class="n">sr</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">cov</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">pinv</span><span class="p">(</span><span class="n">j</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">j</span><span class="p">)</span>
+            <span class="n">err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">cov</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
+            <span class="n">err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">q</span>
+        <span class="k">return</span> <span class="n">TelluricFit</span><span class="p">(</span><span class="n">depths</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">depths_of</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span>
+                           <span class="n">depth_errors</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">depths_of</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">err</span><span class="p">[:</span><span class="n">nd</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]])),</span>
+                           <span class="n">shift_kms</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="n">nd</span><span class="p">]),</span> <span class="n">shift_error</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">err</span><span class="p">[</span><span class="n">nd</span><span class="p">]),</span>
+                           <span class="n">transmission</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">shifts_kms</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">shifts</span><span class="p">,</span>
+                           <span class="n">weights</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="n">chi2</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">r</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)),</span>
+                           <span class="n">n_pix</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">idx</span><span class="o">.</span><span class="n">size</span><span class="p">),</span> <span class="n">n_rejected</span><span class="o">=</span><span class="nb">int</span><span class="p">((</span><span class="n">sel</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">keep</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_stage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">sel</span><span class="p">,</span> <span class="n">yr</span><span class="p">,</span> <span class="n">sr</span><span class="p">,</span> <span class="n">cr</span><span class="p">,</span> <span class="n">cont</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">common</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""One stage of :meth:`fit`: the fit with the rejection and the</span>
+<span class="sd">        weights of the clipping; ``common`` the depths per molecule the</span>
+<span class="sd">        depths of the exposures are tied to (None: no prior)."""</span>
+        <span class="n">nd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_depths</span>
+        <span class="n">lo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="n">DEPTH_BOUNDS</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">shift_bound</span><span class="p">]])</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">nd</span><span class="p">,</span> <span class="n">DEPTH_BOUNDS</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">shift_bound</span><span class="p">]])</span>
+        <span class="n">ln_ref</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">common</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">common</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_e</span><span class="p">))</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">n_outer</span> <span class="o">=</span> <span class="n">CLIP_ITERATIONS</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">clip_sigma</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">REJECT_ITERATIONS</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">_o</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_outer</span><span class="p">):</span>
+                <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">idx</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+                    <span class="k">break</span>
+
+                <span class="k">def</span><span class="w"> </span><span class="nf">fun</span><span class="p">(</span><span class="n">th</span><span class="p">,</span> <span class="n">idx</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="n">q</span><span class="p">):</span>
+                    <span class="n">t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">th</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+                    <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">yr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">-</span> <span class="n">cr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">/</span> <span class="n">sr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">ln_ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">return</span> <span class="n">r</span>
+                    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">th</span><span class="p">[:</span><span class="n">nd</span><span class="p">]</span> <span class="o">+</span> <span class="n">DEPTH_EPS</span><span class="p">)</span> <span class="o">-</span> <span class="n">ln_ref</span><span class="p">)</span>
+                                           <span class="o">/</span> <span class="n">DEPTH_PRIOR_SIGMA</span><span class="p">])</span>
+
+                <span class="k">def</span><span class="w"> </span><span class="nf">jac</span><span class="p">(</span><span class="n">th</span><span class="p">,</span> <span class="n">idx</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="n">q</span><span class="p">):</span>
+                    <span class="n">_</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">th</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">jac</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                    <span class="k">assert</span> <span class="n">j</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                    <span class="n">jj</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">cr</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">j</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">/</span> <span class="n">sr</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">ln_ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">return</span> <span class="n">jj</span>
+                    <span class="n">jp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">nd</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">th</span><span class="p">)))</span>
+                    <span class="n">jp</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nd</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nd</span><span class="p">)]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">((</span><span class="n">th</span><span class="p">[:</span><span class="n">nd</span><span class="p">]</span> <span class="o">+</span> <span class="n">DEPTH_EPS</span><span class="p">)</span>
+                                                              <span class="o">*</span> <span class="n">DEPTH_PRIOR_SIGMA</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">jj</span><span class="p">,</span> <span class="n">jp</span><span class="p">])</span>
+                <span class="c1"># The first fits robust (the astrophysical lines not yet</span>
+                <span class="c1"># rejected would pull the depths up, and then the deep</span>
+                <span class="c1"># telluric pixels of the start would be rejected with them)</span>
+                <span class="n">res</span> <span class="o">=</span> <span class="n">least_squares</span><span class="p">(</span><span class="n">fun</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="n">jac</span><span class="o">=</span><span class="n">jac</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span>
+                                    <span class="n">method</span><span class="o">=</span><span class="s2">"trf"</span><span class="p">,</span> <span class="n">x_scale</span><span class="o">=</span><span class="s2">"jac"</span><span class="p">,</span> <span class="n">max_nfev</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+                                    <span class="n">loss</span><span class="o">=</span><span class="s2">"soft_l1"</span> <span class="k">if</span> <span class="n">it</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">ROBUST_FIRST</span> <span class="k">else</span> <span class="s2">"linear"</span><span class="p">,</span>
+                                    <span class="n">f_scale</span><span class="o">=</span><span class="n">ROBUST_SCALE</span><span class="p">)</span>
+                <span class="n">theta</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">clip_sigma</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">t_e</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exposure_transmissions</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+                    <span class="n">q</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exposure_weights</span><span class="p">(</span><span class="n">t_e</span><span class="p">,</span> <span class="n">cont</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span>
+            <span class="n">t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">yr</span> <span class="o">-</span> <span class="n">cr</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span> <span class="o">/</span> <span class="n">sr</span>
+            <span class="n">bad</span> <span class="o">=</span> <span class="n">sel</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">r</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">REJECT_SIGMA</span><span class="p">)</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="n">sel</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">binary_dilation</span><span class="p">(</span><span class="n">bad</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grow</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">bool</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">keep</span><span class="p">):</span>
+                <span class="k">break</span>
+            <span class="n">keep</span> <span class="o">=</span> <span class="n">new</span>
+        <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">q</span>
+
+    <span class="c1"># --- Layer 3: the places of the nuisance components -----------------</span>
+<div class="viewcode-block" id="TelluricTemplate.lines">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.lines">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lines</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fit</span><span class="p">:</span> <span class="n">TelluricFit</span><span class="p">,</span> <span class="n">resol</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">min_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">NUISANCE_MIN_TAU</span>
+              <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TemplateLines"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The lines of the template where a nuisance component may be</span>
+<span class="sd">        placed (:class:`TemplateLines`): the local maxima of the optical</span>
+<span class="sd">        depth of the template whose optical depth at the resolution of the</span>
+<span class="sd">        spectrum, in the fitted combined model, exceeds ``min_tau``."""</span>
+        <span class="k">return</span> <span class="n">template_lines</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">transmission</span><span class="p">,</span> <span class="n">resol</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shifts</span> <span class="o">+</span> <span class="n">fit</span><span class="o">.</span><span class="n">shift_kms</span><span class="p">,</span>
+                              <span class="n">min_tau</span><span class="o">=</span><span class="n">min_tau</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TemplateLines">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TemplateLines</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The lines of the template that can hold a nuisance component: their</span>
+<span class="sd">    wavelength (nm, in the frame of the template), the range of their</span>
+<span class="sd">    centre in the spectrum (nm; the shifts of the exposures plus the</span>
+<span class="sd">    instrumental FWHM), their optical depth at the resolution in the model</span>
+<span class="sd">    of layers 1-2 (``tau``, the scale of the prior), and the width bounds of</span>
+<span class="sd">    a component there (sigma, km/s)."""</span>
+    <span class="n">lam_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">lo_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">hi_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">tau</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">sigma_min</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">sigma_max</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lam_nm</span><span class="p">)</span>
+
+<div class="viewcode-block" id="TemplateLines.near">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.near">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">near</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lam_nm</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The lines whose range holds ``lam_nm``."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">lo_nm</span> <span class="o">&lt;=</span> <span class="n">lam_nm</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi_nm</span> <span class="o">&gt;=</span> <span class="n">lam_nm</span><span class="p">))]</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="template_lines">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.template_lines">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">template_lines</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">transmission</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">resol</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                   <span class="n">shifts_kms</span><span class="p">,</span> <span class="n">min_tau</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">NUISANCE_MIN_TAU</span>
+                   <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TemplateLines</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The lines of the template (the local maxima of its optical depth</span>
+<span class="sd">    over +-1 km/s) within the pixels ``x`` whose optical depth at the</span>
+<span class="sd">    resolution, -ln of ``transmission`` (layer 1 or 2) at the line shifted by</span>
+<span class="sd">    the mean of the shifts, exceeds ``min_tau``."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">resol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">resol</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="n">lam_t</span><span class="p">,</span> <span class="n">tau_t</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">telluric_template</span><span class="p">()</span>
+    <span class="n">step_kms</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">lam_t</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">lam_t</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">lam_t</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">lam_t</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">C_KMS</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">step_kms</span><span class="p">)))</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="p">(</span><span class="n">tau_t</span> <span class="o">==</span> <span class="n">maximum_filter1d</span><span class="p">(</span><span class="n">tau_t</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">w</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">tau_t</span> <span class="o">&gt;</span> <span class="mf">1e-4</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">shifts_kms</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">s_lo</span><span class="p">,</span> <span class="n">s_hi</span><span class="p">,</span> <span class="n">s_mid</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+    <span class="n">lam</span> <span class="o">=</span> <span class="n">lam_t</span><span class="p">[</span><span class="n">peak</span><span class="p">]</span>
+    <span class="n">at</span> <span class="o">=</span> <span class="n">lam</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">s_mid</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+    <span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">at</span> <span class="o">&gt;=</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">at</span> <span class="o">&lt;=</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">lam</span><span class="p">,</span> <span class="n">at</span> <span class="o">=</span> <span class="n">lam</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">at</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+        <span class="n">tau_pix</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">transmission</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">at</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="c1"># the deepest pixel within the range of the shifts</span>
+    <span class="n">tau_at</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">tau_pix</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">k</span> <span class="o">-</span> <span class="mi">3</span><span class="p">):</span><span class="n">k</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]))</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">i</span><span class="p">])</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="n">tau_at</span> <span class="o">&gt;</span> <span class="n">min_tau</span>
+    <span class="n">lam</span><span class="p">,</span> <span class="n">tau_at</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">lam</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">tau_at</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">i</span><span class="p">[</span><span class="n">ok</span><span class="p">]</span>
+    <span class="n">fwhm</span> <span class="o">=</span> <span class="n">C_KMS</span> <span class="o">/</span> <span class="n">resol</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">sig_inst</span> <span class="o">=</span> <span class="n">fwhm</span> <span class="o">/</span> <span class="mf">2.3548</span>
+    <span class="n">lo</span> <span class="o">=</span> <span class="n">lam</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="p">(</span><span class="n">s_lo</span> <span class="o">-</span> <span class="n">fwhm</span><span class="p">)</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="n">lam</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="p">(</span><span class="n">s_hi</span> <span class="o">+</span> <span class="n">fwhm</span><span class="p">)</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+    <span class="n">sig_max</span> <span class="o">=</span> <span class="n">NUISANCE_WIDTH_MAX</span> <span class="o">*</span> <span class="n">sig_inst</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">s_hi</span> <span class="o">-</span> <span class="n">s_lo</span><span class="p">)</span>
+    <span class="c1"># one place per resolution element: of the lines closer than the</span>
+    <span class="c1"># instrumental sigma, the deepest</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">tau_at</span><span class="p">)</span>
+    <span class="n">taken</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lam</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">taken</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span>
+            <span class="k">continue</span>
+        <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+        <span class="n">taken</span> <span class="o">|=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">lam</span> <span class="o">/</span> <span class="n">lam</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="n">sig_inst</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">chosen</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">TemplateLines</span><span class="p">(</span><span class="n">lam_nm</span><span class="o">=</span><span class="n">lam</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">lo_nm</span><span class="o">=</span><span class="n">lo</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">hi_nm</span><span class="o">=</span><span class="n">hi</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">tau</span><span class="o">=</span><span class="n">tau_at</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span>
+                         <span class="n">sigma_min</span><span class="o">=</span><span class="n">sig_inst</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">sigma_max</span><span class="o">=</span><span class="n">sig_max</span><span class="p">[</span><span class="n">keep</span><span class="p">])</span></div>
+
+
+
+<div class="viewcode-block" id="fit_tellurics">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.fit_tellurics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fit_tellurics</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xmin</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xmax</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                  <span class="n">dy</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">resol</span><span class="p">,</span> <span class="n">cont</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                  <span class="n">options</span><span class="p">:</span> <span class="n">TelluricOptions</span><span class="p">,</span>
+                  <span class="n">template</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TelluricTemplate</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+                  <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">TelluricFit</span><span class="p">,</span> <span class="n">TelluricTemplate</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Layer 2: the template model fitted to the flux ``y`` with the</span>
+<span class="sd">    continuum ``cont`` on the pixels ``mask`` (the red side, in the first</span>
+<span class="sd">    pass). Returns the fit and the model (to fit again or to place the</span>
+<span class="sd">    nuisance components)."""</span>
+    <span class="n">tm</span> <span class="o">=</span> <span class="n">template</span> <span class="k">if</span> <span class="n">template</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">TelluricTemplate</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">resol</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tm</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">cont</span><span class="p">,</span> <span class="n">mask</span><span class="p">),</span> <span class="n">tm</span></div>
+
+
+
+<div class="viewcode-block" id="nuisance_tau">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.nuisance_tau">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nuisance_tau</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">comps</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The optical depth of the nuisance components ``comps`` (rows: v0</span>
+<span class="sd">    km/s, a, sigma km/s) at the velocities ``v`` (km/s)."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">v0</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">+=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">v</span> <span class="o">-</span> <span class="n">v0</span><span class="p">)</span> <span class="o">/</span> <span class="n">s</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="nuisance_derivatives">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.nuisance_derivatives">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nuisance_derivatives</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">comps</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The derivatives of the optical depth of the nuisance components by</span>
+<span class="sd">    their parameters (v0, a, sigma), (n_pix, 3 n)."""</span>
+    <span class="n">comps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="mi">3</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">comps</span><span class="p">)))</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">v0</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">comps</span><span class="p">):</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="p">(</span><span class="n">v</span> <span class="o">-</span> <span class="n">v0</span><span class="p">)</span> <span class="o">/</span> <span class="n">s</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">u</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[:,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">g</span> <span class="o">*</span> <span class="n">u</span> <span class="o">/</span> <span class="n">s</span>
+        <span class="n">out</span><span class="p">[:,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">g</span>
+        <span class="n">out</span><span class="p">[:,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">g</span> <span class="o">*</span> <span class="n">u</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">s</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="depth_prior_sigma">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.depth_prior_sigma">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">depth_prior_sigma</span><span class="p">(</span><span class="n">tau_line</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">frac</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">NUISANCE_PRIOR_FRAC</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The sigma of the prior on the optical depth of a nuisance component</span>
+<span class="sd">    at a template line of optical depth ``tau_line``."""</span>
+    <span class="k">return</span> <span class="n">frac</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">tau_line</span><span class="p">),</span> <span class="n">NUISANCE_PRIOR_FLOOR</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="doublet_allowed">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.doublet_allowed">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">doublet_allowed</span><span class="p">(</span><span class="n">on_telluric_1</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">on_telluric_2</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">gain</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="n">tie</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The rule of 4.7 on the doublets (F54, F172): a doublet whose two</span>
+<span class="sd">    lines are both on telluric pixels (the criterion of ``telluric_overlap``)</span>
+<span class="sd">    is not a candidate unless it beats the telluric explanation (the</span>
+<span class="sd">    nuisance components) by more than the tie threshold T; one line on a</span>
+<span class="sd">    telluric is allowed (the other anchors it). ``gain`` the criterion of</span>
+<span class="sd">    the telluric explanation less that of the doublet (None: not measured,</span>
+<span class="sd">    the doublet not allowed). Step 1 does not compare the two hypotheses:</span>
+<span class="sd">    the test of the doublets from the fitted lines (7e.5) gives ``gain``."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">on_telluric_1</span> <span class="ow">and</span> <span class="n">on_telluric_2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="n">gain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">gain</span> <span class="o">&gt;</span> <span class="n">tie</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"NUISANCE_PRIOR_FRAC"</span><span class="p">,</span> <span class="s2">"TelluricFit"</span><span class="p">,</span> <span class="s2">"TelluricOptions"</span><span class="p">,</span> <span class="s2">"TelluricTemplate"</span><span class="p">,</span>
+           <span class="s2">"TemplateLines"</span><span class="p">,</span> <span class="s2">"depth_prior_sigma"</span><span class="p">,</span> <span class="s2">"doublet_allowed"</span><span class="p">,</span> <span class="s2">"fit_tellurics"</span><span class="p">,</span> <span class="s2">"nuisance_derivatives"</span><span class="p">,</span>
+           <span class="s2">"nuisance_tau"</span><span class="p">,</span> <span class="s2">"template_lines"</span><span class="p">]</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017-2026, INAF – Istituto Nazionale di Astrofisica.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

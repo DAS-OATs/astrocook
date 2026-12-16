@@ -500,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.hypotheses_sweep.html">astrocook.fitting.hypotheses_sweep module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.lsf.html">astrocook.fitting.lsf module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html">astrocook.fitting.model_evaluation module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html">astrocook.fitting.tellurics module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_fitter.html">astrocook.fitting.voigt_fitter module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.voigt_model.html">astrocook.fitting.voigt_model module</a></li>
@@ -809,7 +810,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel"><code class="docutils literal notranslate"><span class="pre">WindowModel</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.__init__"><code class="docutils literal notranslate"><span class="pre">WindowModel.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.tell_base"><code class="docutils literal notranslate"><span class="pre">WindowModel.tell_base</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.tell"><code class="docutils literal notranslate"><span class="pre">WindowModel.tell</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.nu_sigma"><code class="docutils literal notranslate"><span class="pre">WindowModel.nu_sigma</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.stiff_term"><code class="docutils literal notranslate"><span class="pre">WindowModel.stiff_term()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.prior_term"><code class="docutils literal notranslate"><span class="pre">WindowModel.prior_term()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.n"><code class="docutils literal notranslate"><span class="pre">WindowModel.n</span></code></a></li>
@@ -817,6 +820,8 @@
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.split"><code class="docutils literal notranslate"><span class="pre">WindowModel.split()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.evaluate"><code class="docutils literal notranslate"><span class="pre">WindowModel.evaluate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.residuals_and_jac"><code class="docutils literal notranslate"><span class="pre">WindowModel.residuals_and_jac()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.nuisance_prior"><code class="docutils literal notranslate"><span class="pre">WindowModel.nuisance_prior()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.nuisance_r"><code class="docutils literal notranslate"><span class="pre">WindowModel.nuisance_r()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.WindowModel.line_r"><code class="docutils literal notranslate"><span class="pre">WindowModel.line_r()</span></code></a></li>
 </ul>
 </li>
@@ -832,13 +837,19 @@
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.seconds"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.seconds</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.forest_prior"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.forest_prior</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.forest_stiffness"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.forest_stiffness</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.tellurics"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.tellurics</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.telluric"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.telluric</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.on_telluric"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.on_telluric</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.lam_nm"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.lam_nm</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.cap_reached"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.cap_reached</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.FirstPassResult.__init__"><code class="docutils literal notranslate"><span class="pre">FirstPassResult.__init__()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.NUISANCE_A_MAX"><code class="docutils literal notranslate"><span class="pre">NUISANCE_A_MAX</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.error_scale_s0"><code class="docutils literal notranslate"><span class="pre">error_scale_s0()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.first_pass_arrays"><code class="docutils literal notranslate"><span class="pre">first_pass_arrays()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.TELLURIC_PASSES"><code class="docutils literal notranslate"><span class="pre">TELLURIC_PASSES</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.on_telluric"><code class="docutils literal notranslate"><span class="pre">on_telluric()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.literature_density"><code class="docutils literal notranslate"><span class="pre">literature_density()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.first_pass.html#astrocook.fitting.first_pass.first_pass"><code class="docutils literal notranslate"><span class="pre">first_pass()</span></code></a></li>
 </ul>
@@ -993,6 +1004,79 @@
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html#astrocook.fitting.model_evaluation.free_parameters"><code class="docutils literal notranslate"><span class="pre">free_parameters()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html#astrocook.fitting.model_evaluation.velocity_components"><code class="docutils literal notranslate"><span class="pre">velocity_components()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.model_evaluation.html#astrocook.fitting.model_evaluation.evaluate_model"><code class="docutils literal notranslate"><span class="pre">evaluate_model()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astrocook.fitting.tellurics.html">astrocook.fitting.tellurics module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.BLOCK_PIXELS"><code class="docutils literal notranslate"><span class="pre">BLOCK_PIXELS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.FINE_B_MIN"><code class="docutils literal notranslate"><span class="pre">FINE_B_MIN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.FIT_MIN_DEPTH"><code class="docutils literal notranslate"><span class="pre">FIT_MIN_DEPTH</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.REJECT_SIGMA"><code class="docutils literal notranslate"><span class="pre">REJECT_SIGMA</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.DEPTH_PRIOR_SIGMA"><code class="docutils literal notranslate"><span class="pre">DEPTH_PRIOR_SIGMA</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.ROBUST_FIRST"><code class="docutils literal notranslate"><span class="pre">ROBUST_FIRST</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.ROBUST_SCALE"><code class="docutils literal notranslate"><span class="pre">ROBUST_SCALE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.DEPTH_BOUNDS"><code class="docutils literal notranslate"><span class="pre">DEPTH_BOUNDS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.SHIFT_STEP_KMS"><code class="docutils literal notranslate"><span class="pre">SHIFT_STEP_KMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.CLIP_ITERATIONS"><code class="docutils literal notranslate"><span class="pre">CLIP_ITERATIONS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.NUISANCE_MIN_TAU"><code class="docutils literal notranslate"><span class="pre">NUISANCE_MIN_TAU</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.NUISANCE_PRIOR_FRAC"><code class="docutils literal notranslate"><span class="pre">NUISANCE_PRIOR_FRAC</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.NUISANCE_WIDTH_MAX"><code class="docutils literal notranslate"><span class="pre">NUISANCE_WIDTH_MAX</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions"><code class="docutils literal notranslate"><span class="pre">TelluricOptions</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.template"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.template</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.nuisance"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.nuisance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.shifts_kms"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.shifts_kms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.weights"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.weights</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.per_exposure"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.per_exposure</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.clip_sigma"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.clip_sigma</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.nuisance_prior"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.nuisance_prior</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.exposures"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.exposures()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricOptions.__init__"><code class="docutils literal notranslate"><span class="pre">TelluricOptions.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit"><code class="docutils literal notranslate"><span class="pre">TelluricFit</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.depths"><code class="docutils literal notranslate"><span class="pre">TelluricFit.depths</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.depth_errors"><code class="docutils literal notranslate"><span class="pre">TelluricFit.depth_errors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.shift_kms"><code class="docutils literal notranslate"><span class="pre">TelluricFit.shift_kms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.shift_error"><code class="docutils literal notranslate"><span class="pre">TelluricFit.shift_error</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.transmission"><code class="docutils literal notranslate"><span class="pre">TelluricFit.transmission</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.shifts_kms"><code class="docutils literal notranslate"><span class="pre">TelluricFit.shifts_kms</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.weights"><code class="docutils literal notranslate"><span class="pre">TelluricFit.weights</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.chi2"><code class="docutils literal notranslate"><span class="pre">TelluricFit.chi2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.n_pix"><code class="docutils literal notranslate"><span class="pre">TelluricFit.n_pix</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.n_rejected"><code class="docutils literal notranslate"><span class="pre">TelluricFit.n_rejected</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.record"><code class="docutils literal notranslate"><span class="pre">TelluricFit.record()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricFit.__init__"><code class="docutils literal notranslate"><span class="pre">TelluricFit.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.__init__"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.n_depths"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.n_depths</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.depths_of"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.depths_of()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.exposure_transmissions"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.exposure_transmissions()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.exposure_weights"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.exposure_weights()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.transmission"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.transmission()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.full"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.full()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.nominal_depth"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.nominal_depth()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.fit"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.fit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TelluricTemplate.lines"><code class="docutils literal notranslate"><span class="pre">TelluricTemplate.lines()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines"><code class="docutils literal notranslate"><span class="pre">TemplateLines</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.lam_nm"><code class="docutils literal notranslate"><span class="pre">TemplateLines.lam_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.lo_nm"><code class="docutils literal notranslate"><span class="pre">TemplateLines.lo_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.hi_nm"><code class="docutils literal notranslate"><span class="pre">TemplateLines.hi_nm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.tau"><code class="docutils literal notranslate"><span class="pre">TemplateLines.tau</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.sigma_min"><code class="docutils literal notranslate"><span class="pre">TemplateLines.sigma_min</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.sigma_max"><code class="docutils literal notranslate"><span class="pre">TemplateLines.sigma_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.near"><code class="docutils literal notranslate"><span class="pre">TemplateLines.near()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.TemplateLines.__init__"><code class="docutils literal notranslate"><span class="pre">TemplateLines.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.template_lines"><code class="docutils literal notranslate"><span class="pre">template_lines()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.fit_tellurics"><code class="docutils literal notranslate"><span class="pre">fit_tellurics()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.nuisance_tau"><code class="docutils literal notranslate"><span class="pre">nuisance_tau()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.nuisance_derivatives"><code class="docutils literal notranslate"><span class="pre">nuisance_derivatives()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.depth_prior_sigma"><code class="docutils literal notranslate"><span class="pre">depth_prior_sigma()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="astrocook.fitting.tellurics.html#astrocook.fitting.tellurics.doublet_allowed"><code class="docutils literal notranslate"><span class="pre">doublet_allowed()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astrocook.fitting.upper_limits.html">astrocook.fitting.upper_limits module</a><ul>
