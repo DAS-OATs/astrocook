@@ -2487,3 +2487,188 @@ the fitted lines, 404 to 30); they stay open until the chain uses it. F155:
 the telluric model exists as a prototype. F190 (the column of a co-added
 spectrum): layer 2 could make the column on the result, given the shifts
 and the weights of the exposures.
+
+## 13. The DLAs and the BALs found first (PR 7e.4, 16 December 2026)
+
+4.5 and 4.6 (decision 3 of 7.1) in the prototype of step 1, with what 9.5
+item 4 left to this PR (the forest under the DLAs and sub-DLAs, the BAL
+trough) and 10.5 item 2 (the mean of the forest with the strong H I divided
+out). *Result: the search finds 68 of the 71 DLAs of the grid `realistic`
+with 2 false components in 134 mocks; with them the continuum under the
+wings of the DLAs of the development set at z_em 3-3.5 goes from -1 to -8
+per cent to -0.6 to +2.6; at z_em 4.5 it holds with the true components but
+runs away in the Ly-b region with the components found (one of two mocks).
+The BAL regions take the spurious lines of the red side of the mock `bal`
+from 64 of 314 to 0 of 210 and its continuum under the trough from -44 to
+-3 per cent, at the cost of the metal lines inside the regions. Everything
+is an option of `first_pass`, off.*
+
+### 13.1 What is in it
+
+`astrocook/fitting/strong_absorbers.py` and the options `damped`
+(`DampedOptions`) and `bal` (`BALOptions`) of `first_pass` (None, the
+defaults: off; no number changes without them, checked by the tests of 7e.2
+and by the `fallback` records, those of 7e.2).
+
+- *The damped components* (`find_damped`), after the starting continuum
+  (and the tellurics, 7e.3): seeded at the black runs of the spectrum
+  (below max(2.5 sigma, 5 per cent) of the starting continuum, gaps of up
+  to 3 pixels bridged, wider than 200 km/s, blueward of the Ly-a emission
+  plus 3000 km/s), the widest first; each fitted on +-8000 km/s with a
+  quadratic local continuum times the LSF of exp(-tau) of its Ly-a, the
+  pixels below the model rejected iteratively (the forest absorbs on the
+  wings: the fit is to their upper envelope), log N started from the width
+  of the run. Accepted if log N >= `logn_min` (19.5), the chi2 / N of the
+  wing pixels kept (outside the core and 3 FWHM) <= `wings_chi2_n` (2.0),
+  and the Ly-b black at the same z where it is covered. Not the matched
+  filter of 4.5 (a fit per black run is as cheap and gives log N), not the
+  zero level free (4.1; the mocks have none), not the low ions (5.5).
+- *In the model*: the damped transmission (the whole Lyman series) is a
+  factor of the model of every window and of the polish; the spline is
+  built again with no knot where a component absorbs more than 1 per cent
+  (`knots_depth`, as 4.5) but within 3000 km/s of an emission line (no wing
+  constrains the shape of an emission line: two DLAs merged at z_em 4.5
+  left 19000 km/s without knots over the Ly-a emission, and the continuum
+  went off by tens of per cent), and started again with the damped
+  transmission divided out. A coefficient of the spline is not fitted
+  where its basis function lies mostly (weight of the damped transmission
+  under 0.2) under a black core.
+- *The refit* (`refit`, on): after the forest and the red side, each
+  component's z (+-100 km/s), log N (18.5-22.5) and b (5-60) with the
+  coefficients of the spline that peak in its span, on the pixels where its
+  Ly-a absorbs more than 1 per cent (at least +-3000 km/s), the free lines
+  fixed; then the forest windows over the spans settled again. Its errors
+  from the Jacobian.
+- *The BAL regions* (`find_bal_regions`, level 1 of 4.6): the troughs by
+  the criterion of Weymann et al. (1991) (the flux, smoothed over 500 km/s,
+  below 0.9 of a stiff continuum, knots every 8000 km/s, over more than
+  2000 km/s, from 3000 to 25000 km/s blueward of the emission) in the frames
+  of CIV and SiIV on the red side, the edges extended to where the flux is
+  back to 0.97 (at most 1500 km/s); the same velocities masked for CIV,
+  SiIV, NV, Ly-a and OVI. The pixels of a region are out of every fit (y
+  nan, a stronger form of "no free lines inside" of 4.6) and the spline has
+  no knot inside. Level 2 (tau_BAL as a spline) is not done.
+- *Outputs*: `FirstPassResult.damped` (z, log N, b) and `damped_errors`,
+  `regions` (kind `dla` or `bal`, lam_lo, lam_hi; the `dla` regions the 1
+  per cent spans), `strong` (the record of the searches and of the refit),
+  `n_at_cap` (the free lines at the cap of the column).
+- *10.5 item 2*: the pixels of the regions are out of the mean of the
+  forest prior (`ForestPrior`), and the damped transmission is part of its
+  model.
+- *Lyman-limit systems* (log N 17-19, the continuum optical depth below the
+  limit): not done, as 4.5 said for the first prototype.
+
+### 13.2 The search on the grid `realistic`
+
+`benchmarks/strong_search.py` (the searches alone, on the 134 mocks;
+`benchmarks/results/strong_search.json`, `--report`), the true damped
+components those of the truth with log N >= 19, matched within 500 km/s:
+
+| class of log N | R | true | found (19.5) | median dlogN |
+|---|---|---|---|---|
+| >= 20.3 | 8900 | 47 | 44 | +0.00 |
+| >= 20.3 | 45000 | 21 | 21 | +0.10 |
+| >= 20.3 | 140000 | 3 | 3 | +0.02 |
+| 19-20.3 | all | 74 | 29 | +0.05 |
+
+The threshold: at 19.0 the search accepted 55 false components in 28 mocks
+(all of log N 19.0-19.8: blends of forest lines, two Lyman-limit systems
+together; 43 at R 8900), at 19.3 11, at 19.5 2 (in 2 mocks), while the
+DLAs were found the same (68 of 71) and the sub-DLAs went from 45 to 32 to
+29 of 74. 19.5 is the default: a component of 19-19.5 left to the free
+lines costs little (they reach 19), a false one costs the knots over
+thousands of km/s. The missed sub-DLAs: wings above the chi2 limit (the
+quadratic local continuum, near an emission line), no black run (at R 8900,
+or blended), the Ly-b not black. The BAL troughs: 16 of 16 mocks with a
+trough found, one false trough in the 118 without (base, R 8900, z_em 2.5,
+4200-8700 km/s); the regions found are wider than the true troughs by
+500-1500 km/s on each side (the edges extended to 0.97).
+
+### 13.3 The development set
+
+`benchmarks/first_pass_step1.py`, the fallback rule of 7e.2 and the
+variants `fallback_dla` (the search), `fallback_dla_true` (the true
+components given, `known`: the treatment apart from the search),
+`fallback_bal`, `fallback_bal_true` (the true troughs, in the frame of the
+perturbed z_em), on the mocks with a damped component of log N >= 19 or a
+BAL; `benchmarks/results/first_pass_step1_strong.json`, `--report` (the
+section "The strong absorbers"; `--dump` saves the arrays of a run). The
+continuum on the true damped wings (the pixels where the true components
+absorb 1-90 per cent, outside the red side), median bias and half the 16-84
+range, in per cent; for the fallback, on the 1 per cent span:
+
+| mock | fallback | found | dlogN | wings | true given | wings | lines at cap |
+|---|---|---|---|---|---|---|---|
+| dla (z_em 3.5, R 45000) | -1.4 (14.6) | 1/1 | +0.05 | -0.6 (2.3) | 1/1 | -0.6 (2.8) | 2 -> 0 |
+| r8900 | -7.2 (9.9) | 1/1 | +0.06 | +2.5 (10.2) | 1/1 | +2.6 (10.2) | 8 -> 0 |
+| crowded_r8900 | -7.9 (10.3) | 1/1 | +0.06 | +2.6 (10.2) | 1/1 | +2.3 (10.2) | 4 -> 0 |
+| base_z4.5 | -9.9 (35) | 2/3 | +0.04, -0.05 | +31 (855) | 3/3 | -7.3 (9.7) | 2 -> 1 |
+| subdla_lls (z_em 4.5) | -15.8 (7.4) | 2/4 | +0.13, +0.04 | +5 (525) | 4/4 | -1.7 (19.9) | 2 -> 2 |
+
+The forest outside the spans: within 1-2 per cent of the fallback (dla
+-1.3 -> -0.3, r8900 -3.5 -> -3.7, crowded -5.6 -> -5.2, base_z4.5 -5.9 ->
+-4.5, subdla_lls -5.7 -> -5.8). The red side unchanged (spurious lines
+92/1714 against 95/1705 pooled, the metals the same). No false damped
+component on the 6 mocks. The time is the same at z_em 3.5 and R 8900;
++40 per cent at z_em 4.5 with the components found (41 against 29
+minutes). The errors of log N from the Jacobian (0.00-0.01) are much
+smaller than the errors (0.04-0.13): they hold the continuum and the
+lines fixed.
+
+The fallback without the damped option is slow on a DLA: on the small mock
+of the tests (480-520 nm, a DLA of 20.4) 1300 s against 71 s with it, the
+free lines piling up on the wings (the SVD of the fit dominates).
+
+The BAL mock (`bal`, z_em 3.5, R 45000, the true trough 5300-10900 km/s):
+
+| variant | region (km/s) | true px masked | other px masked | cont on the trough, red | red outside: spurious / lines | metals | forest outside the regions | Ly-b outside |
+|---|---|---|---|---|---|---|---|---|
+| fallback | - | 0 | 0 | -43.5 (31.6) | 60/306 | 0.78 | -1.4 (9.3) | -1.7 |
+| bal | 4300-11300 | 1.00 | 3576 | -2.9 (3.8) | 0/210 | 0.62 | -1.1 (1.7) | +19 (12) |
+| bal_true | 4900-10500 | 1.00 | 1522 | -2.1 (3.2) | 0/222 | 0.66 | -0.7 (5.6) | +0.6 (11) |
+
+On the 5 mocks without a BAL the variants `fallback_bal` find no region and
+change nothing.
+
+### 13.4 Reading
+
+1. *The DLAs at z_em 3-3.5 are done.* Found, their column within 0.06 dex,
+   the continuum under the wings within 3 per cent (it was 1-8 per cent
+   low, the spline following the wings), no line at the cap of the column
+   left. The search is as good as the truth there: `fallback_dla` and
+   `fallback_dla_true` agree to 0.3 per cent.
+2. *At z_em 4.5 the Ly-b region under a DLA is not determined.* With the
+   true components the continuum of the wings is -7 and -2 per cent; with
+   those found (the proximate sub-DLA of 19.46 missed, the others within
+   0.13 dex) a DLA at the blue edge of the spectrum, in the Ly-b region,
+   leaves 10000 km/s without knots over a forest of transmission 0.1-0.3,
+   and the continuum there runs to 10-19 times the true one (the lines of
+   the windows absorb it all). Holding the coefficients under the black
+   core fixed did not change it (the stretch is the wings, not the core);
+   dropping the knots only where the DLA absorbs more than 10 per cent in
+   the Ly-b region took the run found to +12 per cent and the run with the
+   true components from -7 to +53 (not kept). The continuum of the Ly-b
+   region at z_em 4.5 needs what holds it elsewhere: the prior on the shape
+   (4.3 item 3, the red side or a PCA) or a bound on the continuum against
+   the forest; with a knot-free stretch it is free. A finding (F198).
+3. *The sub-DLAs*: 29 of 74 found at 19.5 on the grid. A component missed
+   stays as free lines (at the cap) and the spline follows its wings, as in
+   7e.2; it is the price of 2 false components instead of 55.
+4. *The BALs, level 1*: the mask does what it should on the red side (the
+   spurious lines from 20 to 0 per cent, the continuum under the trough
+   from -44 to -3) and on the forest outside the regions; the cost is the
+   metal lines inside the regions (0.78 to 0.62, the regions found 1000-1500
+   km/s wider than the trough on each side: the extension of the edges to
+   0.97), and the Ly-b region where the regions of Ly-a and OVI are wide and
+   the spline interpolates over them (+19 per cent with the found regions).
+   Level 2 (tau_BAL under the narrow lines) gives the metals back; a
+   narrower edge (0.95) is the cheap step.
+5. *The lines at the cap* (`n_at_cap`) go to 0 where the DLAs are found:
+   the cap of 19 is now a property of the free lines, as 4.5 wants; a line
+   at the cap is a damped component missed.
+
+*Proposed* (for Guido): `damped` on in the chain of 7e.5 at z_em <= 4 (or
+on everywhere with the Ly-b region at z_em 4.5 left to the prior on the
+shape); the BAL regions on, with the edges to 0.95, level 2 when the metals
+in the regions are needed; the Lyman-limit systems with the Ly-b forest of
+7e.7.
