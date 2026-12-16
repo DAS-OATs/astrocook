@@ -370,6 +370,12 @@ def run_dev_point(pt, cache):
     x = spec.x.value
     dy = spec.dy.value
     cont_true = continuum(truth, x)
+    if pt.get("dump"):
+        # The arrays of the run, to look at (``--dump``)
+        Path(pt["dump"]).mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(Path(pt["dump"]) / f"{pt['name']}_{pt['rule']}.npz", x=x,
+                            y=spec.y.value, dy=dy, cont=r.cont, model=r.model,
+                            cont_true=cont_true, damped=r.damped)
     tcol = spec._data.aux_cols.get("telluric")
     tell = None if tcol is None else np.asarray(tcol.values, dtype=float)
     tl = true_lines_realistic(truth, x, dy / cont_true)
@@ -448,6 +454,9 @@ def strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl, z
                          n_false=int((~used).sum()))
     span = sa.damped_mask(x, true_d, 0.01) & inner & (zone != "red")
     out["cont_damped_span"] = cont_stats(span)
+    # The wings alone (the true damped absorption 1-90 per cent): the core
+    # is black, its continuum unconstrained and harmless
+    out["cont_damped_wings"] = cont_stats(span & ~sa.damped_mask(x, true_d, 0.9))
     out["cont_forest_outside"] = cont_stats(inner & (zone == "forest") & ~span)
     out["cont_lyb_outside"] = cont_stats(inner & (zone == "lyb") & ~span)
     if bal_px.any():
@@ -680,9 +689,9 @@ def strong_report(recs):
         return
     print("\n## The strong absorbers (PR 7e.4)\n")
     print("| mock | rule | damped found / true (false) | dlogN (err) | cont damped span % "
-          "(scatter) | forest outside % (scatter) | lyb outside % | red: spurious / lines | "
+          "(scatter) | wings % (scatter) | forest outside % (scatter) | lyb outside % | red: spurious / lines | "
           "metals | lines at cap | time min |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
 
     def pc(c):
         return f"{100 * c['bias']:+.2f} ({100 * c['scatter']:.2f})" if c else "-"
@@ -694,6 +703,7 @@ def strong_report(recs):
         lyb = s.get("cont_lyb_outside")
         print(f"| {r['name']} | {r['rule']} | {d.get('n_found', 0)}/{d.get('n_true', 0)} "
               f"({d.get('n_false', 0)}) | {dl or '-'} | {pc(s.get('cont_damped_span'))} | "
+              f"{pc(s.get('cont_damped_wings'))} | "
               f"{pc(s.get('cont_forest_outside'))} | "
               f"{_fmt(lyb and 100 * lyb['bias'], 2)} | "
               f"{red and red['n_spurious']}/{red and red['n_fit']} | "
@@ -849,6 +859,8 @@ def main():
     ap.add_argument("--cache", default=str(Path(tempfile.gettempdir()) / "holistic_step1"))
     ap.add_argument("--output", default=str(RESULT))
     ap.add_argument("--report", default=None)
+    ap.add_argument("--dump", default=None,
+                    help="save the arrays of each run of the dev set in this folder (npz)")
     args = ap.parse_args()
     if args.report:
         report(args.report)
@@ -857,7 +869,8 @@ def main():
     if args.set in ("windows", "both"):
         pts += window_points(args.rules, args.kinds)
     if args.set in ("dev", "both"):
-        pts += dev_points(args.rules, args.names)
+        pts += [dict(p, dump=args.dump) if args.dump else p
+                for p in dev_points(args.rules, args.names)]
     # The longest first (the whole spectra), so the pool ends together
     pts.sort(key=lambda p: p["set"] != "dev")
     t0 = time.time()
