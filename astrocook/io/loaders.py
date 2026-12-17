@@ -4,6 +4,7 @@ import astropy.units as au
 import itertools
 import logging
 import numpy as np
+import os
 import re
 from typing import Callable, Dict, Optional, Tuple
 
