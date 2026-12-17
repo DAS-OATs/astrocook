@@ -97,10 +97,19 @@ STIFF_GRID = ("0.05", "0.02", "0.01", "0.005")
 #: ``tell3`` the nuisance components alone, on top of the column (layer 1:
 #: the mocks with the column; without it, as the fallback)
 TELL_VARIANTS = ("tell2", "tell2_noclip", "tell2_noshift", "tell23", "tell3")
+#: The strong absorbers found first (PR 7e.4, section 13), the fallback
+#: with: ``dla`` the damped components found and held in the model (no knot
+#: in their span, refitted after the forest); ``dla_true`` the same with
+#: the true components of log N >= 19 given (the treatment apart from the
+#: search); ``dla_norefit`` without the refit; ``bal`` the BAL troughs found
+#: and masked as regions; ``bal_true`` the true troughs given; ``strong``
+#: both searches
+STRONG_VARIANTS = ("dla", "dla_true", "dla_norefit", "bal", "bal_true", "strong")
 VARIANTS = ("fallback", "density", "density_lit",
             *(f"fallback_{k}" for k in [*PRIOR_VARIANTS, *ORACLE_SCALES]),
             *(f"fallback_stiff_{s}" for s in STIFF_GRID),
-            *(f"fallback_{k}" for k in TELL_VARIANTS))
+            *(f"fallback_{k}" for k in TELL_VARIANTS),
+            *(f"fallback_{k}" for k in STRONG_VARIANTS))
 
 
 def telluric_options(variant, truth):
@@ -135,7 +144,37 @@ def _variant(name):
     raise argparse.ArgumentTypeError(f"unknown variant {name!r}")
 
 
+def strong_options(variant, truth, z_em):
+    """The options ``damped`` and ``bal`` of a variant of the strong
+    absorbers for a mock (the oracles from its truth: the damped components
+    of log N >= 19, the BAL troughs in the frame of the z_em given)."""
+    from astrocook.fitting.strong_absorbers import BALOptions, DampedOptions
+    key = variant[len("fallback_"):]
+    out = {}
+    if key in ("dla", "strong"):
+        out["damped"] = DampedOptions()
+    if key == "dla_norefit":
+        out["damped"] = DampedOptions(refit=False)
+    if key == "dla_true":
+        out["damped"] = DampedOptions(known=tuple(
+            (c.z, c.logN, c.b) for c in truth.components
+            if c.series.startswith("Ly") and c.logN >= 19.0))
+    if key in ("bal", "strong"):
+        out["bal"] = BALOptions()
+    if key == "bal_true":
+        # The velocities of the truth are from the true z_em; the regions
+        # are marked from the z_em given
+        dv = C_KMS * np.log((1 + z_em) / (1 + truth.z_em))
+        out["bal"] = BALOptions(known=tuple((b.v_min_kms + dv, b.v_max_kms + dv)
+                                            for b in truth.bal_troughs))
+    return out
+
+
 def _rule_args(variant, z_em, true_transmission=None, truth=None):
+    if variant[len("fallback_"):] in STRONG_VARIANTS:
+        if truth is None:
+            raise ValueError(f"{variant}: the dev set only")
+        return dict(rule="fallback", **strong_options(variant, truth, z_em))
     if variant[len("fallback_"):] in TELL_VARIANTS:
         if truth is None:
             raise ValueError(f"{variant}: the dev set only")
@@ -331,6 +370,12 @@ def run_dev_point(pt, cache):
     x = spec.x.value
     dy = spec.dy.value
     cont_true = continuum(truth, x)
+    if pt.get("dump"):
+        # The arrays of the run, to look at (``--dump``)
+        Path(pt["dump"]).mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(Path(pt["dump"]) / f"{pt['name']}_{pt['rule']}.npz", x=x,
+                            y=spec.y.value, dy=dy, cont=r.cont, model=r.model,
+                            cont_true=cont_true, damped=r.damped)
     tcol = spec._data.aux_cols.get("telluric")
     tell = None if tcol is None else np.asarray(tcol.values, dtype=float)
     tl = true_lines_realistic(truth, x, dy / cont_true)
@@ -357,8 +402,83 @@ def run_dev_point(pt, cache):
                 forest_prior=r.forest_prior, forest_stiffness=r.forest_stiffness,
                 true_prior_transmission=t_prior,
                 tellurics=tellurics,
+                strong=strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl,
+                                      z_used),
                 doublets=red_doublets(r, truth, x, zone == "red", t_tell),
                 windows=[_window_rec(w) for w in r.windows])
+
+
+def strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl, z_used):
+    """The strong absorbers of a run (PR 7e.4): the damped components of
+    the truth (log N >= 19) against those of the model (matched within 500
+    km/s: the error of z and log N, the false and the missed), the record
+    of the search; the continuum on the pixels where the true damped
+    components absorb more than 1 per cent (forest and Ly-b region) and on
+    the rest of the forest; the BAL troughs of the truth against the regions
+    of the model, the continuum on the true BAL pixels by zone, the share of
+    them masked; the red side without the true BAL pixels; the free lines at
+    the cap of their column. None in a mock with neither."""
+    from astrocook.fitting import strong_absorbers as sa
+    true_d = [(c.z, c.logN, c.b) for c in truth.components
+              if c.series.startswith("Ly") and c.logN >= 19.0]
+    bal_px = np.interp(x, tmap.x_nm, tmap.depth["bal"]) > 0.01
+    if not true_d and not bal_px.any() and not r.regions and not len(r.damped):
+        return None
+    out = dict(n_at_cap=r.n_at_cap, record=r.strong,
+               regions=[{k: v for k, v in g.items()} for g in r.regions])
+
+    def cont_stats(m):
+        m = m & np.isfinite(r.cont)
+        if m.sum() < 20:
+            return None
+        q = r.cont[m] / cont_true[m] - 1.0
+        p16, p84 = np.percentile(q, [16, 84])
+        return dict(bias=float(np.median(q)), scatter=float((p84 - p16) / 2), n=int(m.sum()))
+    fit_d = np.asarray(r.damped).reshape(-1, 3)
+    err_d = np.asarray(r.damped_errors).reshape(-1, 3)
+    used = np.zeros(len(fit_d), bool)
+    matches = []
+    for z, logn, _b in true_d:
+        dv = C_KMS * np.abs(fit_d[:, 0] - z) / (1 + z) if len(fit_d) else np.zeros(0)
+        cand = np.flatnonzero((dv < 500.0) & ~used)
+        if cand.size:
+            j = int(cand[np.argmin(dv[cand])])
+            used[j] = True
+            matches.append(dict(z=z, logN=logn, found=True, dv=float(C_KMS * (fit_d[j, 0] - z) / (1 + z)),
+                                dlogN=float(fit_d[j, 1] - logn), logN_err=float(err_d[j, 1]),
+                                b=float(fit_d[j, 2])))
+        else:
+            matches.append(dict(z=z, logN=logn, found=False))
+    out["damped"] = dict(true=matches, false=[list(map(float, c)) for c in fit_d[~used]],
+                         n_true=len(true_d), n_found=sum(m["found"] for m in matches),
+                         n_false=int((~used).sum()))
+    span = sa.damped_mask(x, true_d, 0.01) & inner & (zone != "red")
+    out["cont_damped_span"] = cont_stats(span)
+    # The wings alone (the true damped absorption 1-90 per cent): the core
+    # is black, its continuum unconstrained and harmless
+    out["cont_damped_wings"] = cont_stats(span & ~sa.damped_mask(x, true_d, 0.9))
+    out["cont_forest_outside"] = cont_stats(inner & (zone == "forest") & ~span)
+    out["cont_lyb_outside"] = cont_stats(inner & (zone == "lyb") & ~span)
+    if bal_px.any():
+        masked = np.zeros(len(x), bool)
+        for g in r.regions:
+            if g["kind"] == "bal":
+                masked |= (x >= g["lam_lo"]) & (x <= g["lam_hi"])
+        out["bal"] = dict(
+            true=[[b.v_min_kms, b.v_max_kms] for b in truth.bal_troughs],
+            found=(r.strong or {}).get("bal", {}).get("ranges"),
+            frac_true_masked=float(np.mean(masked[bal_px & inner])),
+            n_masked_not_bal=int(np.sum(masked & ~bal_px & inner)),
+            cont_red=cont_stats(bal_px & inner & (zone == "red")),
+            cont_forest=cont_stats(bal_px & inner & (zone != "red")),
+            # The forest and the Ly-b region outside the true troughs and
+            # the regions masked (those have no data: their continuum is
+            # the interpolation of the spline)
+            cont_forest_outside=cont_stats(~bal_px & ~masked & inner & (zone == "forest")),
+            cont_lyb_outside=cont_stats(~bal_px & ~masked & inner & (zone == "lyb")),
+            red_outside=zone_metrics(x, zone, inner & (zone == "red") & ~bal_px, r.cont,
+                                     cont_true, dy, lam_fit, tl))
+    return out
 
 
 def red_doublets(r, truth, x, red, t_tell):
@@ -558,6 +678,61 @@ def report(path):
                   f"time median {np.median([r['seconds'] for r in g]) / 60:.1f} min")
     prior_report(recs)
     telluric_report(recs)
+    strong_report(recs)
+
+
+def strong_report(recs):
+    """The strong absorbers (PR 7e.4, section 13 of design/whole_model.md):
+    per mock with a damped component or a BAL trough and per variant, the
+    damped components (true found, false; the error of log N and its
+    estimate), the continuum on the true damped spans and on the rest of the
+    forest and of the Ly-b region, the BAL troughs (share of the true pixels
+    masked, the pixels masked outside, the continuum on the true pixels), the
+    red side, the lines at the cap of the column, the time."""
+    rs = [r for r in recs if r["set"] == "dev" and r.get("strong")]
+    if not rs:
+        return
+    print("\n## The strong absorbers (PR 7e.4)\n")
+    print("| mock | rule | damped found / true (false) | dlogN (err) | cont damped span % "
+          "(scatter) | wings % (scatter) | forest outside % (scatter) | lyb outside % | red: spurious / lines | "
+          "metals | lines at cap | time min |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+
+    def pc(c):
+        return f"{100 * c['bias']:+.2f} ({100 * c['scatter']:.2f})" if c else "-"
+    for r in sorted(rs, key=lambda r: (r["name"], r["rule"])):
+        s, red = r["strong"], r["zones"].get("red")
+        d = s.get("damped", {})
+        dl = "; ".join(f"{m['dlogN']:+.2f} ({m['logN_err']:.2f})" if m["found"] else
+                       f"missed {m['logN']:.2f}" for m in d.get("true", []))
+        lyb = s.get("cont_lyb_outside")
+        print(f"| {r['name']} | {r['rule']} | {d.get('n_found', 0)}/{d.get('n_true', 0)} "
+              f"({d.get('n_false', 0)}) | {dl or '-'} | {pc(s.get('cont_damped_span'))} | "
+              f"{pc(s.get('cont_damped_wings'))} | "
+              f"{pc(s.get('cont_forest_outside'))} | "
+              f"{_fmt(lyb and 100 * lyb['bias'], 2)} | "
+              f"{red and red['n_spurious']}/{red and red['n_fit']} | "
+              f"{_fmt(red and red['metal_completeness'], 2)} | {s['n_at_cap']} | "
+              f"{r['seconds'] / 60:.1f} |")
+    bal = [r for r in rs if r["strong"].get("bal")]
+    if bal:
+        print("\n### The BAL troughs\n")
+        print("| mock | rule | true (km/s) | found (km/s) | true px masked | other px masked | "
+              "cont on BAL px red % | forest % | forest outside % | lyb outside % | "
+              "red outside: spurious / lines | metals |")
+        print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for r in sorted(bal, key=lambda r: (r["name"], r["rule"])):
+            b = r["strong"]["bal"]
+            ro = b.get("red_outside") or {}
+            fnd = b.get("found")
+            print(f"| {r['name']} | {r['rule']} | "
+                  f"{', '.join(f'{lo:.0f}-{hi:.0f}' for lo, hi in b['true'])} | "
+                  f"{', '.join(f'{lo:.0f}-{hi:.0f}' for lo, hi in fnd) if fnd else '-'} | "
+                  f"{b['frac_true_masked']:.2f} | {b['n_masked_not_bal']} | "
+                  f"{pc(b.get('cont_red'))} | {pc(b.get('cont_forest'))} | "
+                  f"{pc(b.get('cont_forest_outside'))} | {pc(b.get('cont_lyb_outside'))} | "
+                  f"{ro.get('n_spurious')}/{ro.get('n_fit')} | "
+                  f"{_fmt(ro.get('metal_completeness'), 2)} |")
 
 
 def telluric_report(recs):
@@ -691,6 +866,8 @@ def main():
     ap.add_argument("--cache", default=str(Path(tempfile.gettempdir()) / "holistic_step1"))
     ap.add_argument("--output", default=str(RESULT))
     ap.add_argument("--report", default=None)
+    ap.add_argument("--dump", default=None,
+                    help="save the arrays of each run of the dev set in this folder (npz)")
     args = ap.parse_args()
     if args.report:
         report(args.report)
@@ -699,7 +876,8 @@ def main():
     if args.set in ("windows", "both"):
         pts += window_points(args.rules, args.kinds)
     if args.set in ("dev", "both"):
-        pts += dev_points(args.rules, args.names)
+        pts += [dict(p, dump=args.dump) if args.dump else p
+                for p in dev_points(args.rules, args.names)]
     # The longest first (the whole spectra), so the pool ends together
     pts.sort(key=lambda p: p["set"] != "dev")
     t0 = time.time()
