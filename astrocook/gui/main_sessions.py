@@ -9,7 +9,9 @@ of ``MainWindow``.
 """
 import logging
 import os
+import threading
 import time
+from contextlib import contextmanager
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any, List, Optional, cast
 
@@ -39,6 +41,35 @@ from astrocook.gui.errors import DATA_ERRORS, QT_ERRORS
 import copy
 from astrocook.gui._window_host import HostBase
 logger = logging.getLogger(__name__)
+
+
+@contextmanager
+def logged_errors():
+    """The messages of the errors logged by the package in this thread
+    while the block runs (a list, filled as they come): the reason why a
+    file was not loaded, which the loaders write in the log and the dialog
+    must show (F198: the window said only "Failed to load session", and
+    the macOS app shows no log). Without the traceback."""
+    messages: List[str] = []
+    thread = threading.get_ident()
+
+    class _Collect(logging.Handler):
+        def emit(self, record):
+            if record.thread == thread:
+                messages.append(record.getMessage())
+
+    handler = _Collect(level=logging.ERROR)
+    package = logging.getLogger('astrocook')
+    package.addHandler(handler)
+    try:
+        yield messages
+    finally:
+        package.removeHandler(handler)
+
+
+def _reason(messages: List[str], fallback: str) -> str:
+    """The errors of :func:`logged_errors` as the text of a dialog."""
+    return "\n".join(messages) if messages else fallback
 
 
 class SessionListModel(QStringListModel):
@@ -453,6 +484,16 @@ class MainSessionsMixin(HostBase):
             cast(Any, session)._source_path = file_path
         return session
 
+    def _load_session_or_raise(self, file_path: str, error_file: Optional[str] = None):
+        """:meth:`_load_session`, raising a ValueError with the errors it
+        logged when the file is not loaded (for the list of the failures of
+        the files opened in the background)."""
+        with logged_errors() as messages:
+            session = self._load_session(file_path, error_file)
+        if not session or session == 0:
+            raise ValueError(_reason(messages, "the loader could not read it"))
+        return session
+
     def open_files(self, paths: List[str]):
         """Open files: one as before (open_session_from_path), several in
         a background thread with a progress dialog (Guido: several sessions
@@ -489,7 +530,7 @@ class MainSessionsMixin(HostBase):
         dialog.setValue(0)
         errors = errors or {}
         worker = SessionLoadWorker(
-            paths, lambda p: self._load_session(p, errors.get(p)))
+            paths, lambda p: self._load_session_or_raise(p, errors.get(p)))
         failures = []
         started = time.perf_counter()
 
@@ -1220,7 +1261,8 @@ class MainSessionsMixin(HostBase):
         
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            new_session = self._load_session(file_path, error_file)
+            with logged_errors() as messages:
+                new_session = self._load_session(file_path, error_file)
 
             if new_session and new_session != 0:
                 self.add_session(new_session)
@@ -1229,8 +1271,11 @@ class MainSessionsMixin(HostBase):
                 self._update_ui_state(is_valid_session=True)
             else:
                 logger.debug("The session could not be loaded (the reason is logged above).")
-                self._show_custom_message("Load Error", "Failed to load session",
-                                          plain(os.path.basename(file_path)))
+                # The reason, not only the name of the file (F198)
+                self._show_custom_message(
+                    "Load Error", "Failed to load session",
+                    plain(_reason(messages, f"{os.path.basename(file_path)}: "
+                                            "the reason is in the log.")))
 
         except Exception as e:
             # The boundary of the opening of a file (B)
