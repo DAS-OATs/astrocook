@@ -118,6 +118,13 @@ EMISSION_KNOTS_KMS = 1000.0
 EMISSION_HALF_KMS = 3000.0
 #: The emission lines (rest nm) where the knots are denser
 EMISSION_NM = (121.567, 124.0, 140.0, 154.9, 190.9, 279.8)
+#: The emission lines (rest nm) whose knots stay inside the span of a damped
+#: component or a BAL region (PR 7e.4): those of ``EMISSION_NM`` and Ly-b /
+#: OVI (102.57, 103.38), not among the denser ones (the fallback unchanged):
+#: on the mocks at z_em 3.5 and R 8900 the wing of a DLA covered the Ly-b /
+#: OVI emission and the spline went off by +-15 per cent across it
+#: (``design/whole_model.md`` 13.5)
+EMISSION_KEEP_NM = EMISSION_NM + (102.57, 103.38)
 #: The asymmetric clipping of the starting continuum (section 1.1): the
 #: pixels below -CLIP_LOW or above CLIP_HIGH sigma rejected
 CLIP_LOW = 2.0
@@ -482,8 +489,9 @@ class GlobalSpline:
         if exclude:
             # The knots near the emission lines stay: no wing or trough
             # constrains the shape of an emission line
+            keep_v = [float(_dv(lam * (1 + z_em), self.x[0])) for lam in EMISSION_KEEP_NM]
             inner = [k for k in knots[1:-1]
-                     if any(abs(k - e) < EMISSION_HALF_KMS for e in em_v)
+                     if any(abs(k - e) < EMISSION_HALF_KMS for e in keep_v)
                      or not any(lo < k < hi for lo, hi in exclude)]
             knots = [knots[0], *inner, knots[-1]]
         self.inner = np.array(knots)
