@@ -101,6 +101,16 @@ def _generic(path, tunit=None):
     fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU.from_columns(cols)]).writeto(path)
 
 
+def _espresso_s1d(path):
+    unit = 'erg.s**(-1).cm**(-2).angstrom**(-1)'
+    primary = fits.PrimaryHDU()
+    primary.header['INSTRUME'] = 'ESPRESSO'
+    cols = [fits.Column(name='wavelength', format='D', array=WAVE_AA, unit='angstrom'),
+            fits.Column(name='flux_cal', format='D', array=np.ones(50), unit=unit),
+            fits.Column(name='error_cal', format='D', array=np.full(50, 0.1), unit=unit)]
+    fits.HDUList([primary, fits.BinTableHDU.from_columns(cols)]).writeto(path)
+
+
 def _simple_csv(path):
     path.write_text("".join(f"{w / 10},1.0,0.1\n" for w in WAVE_AA))
 
@@ -121,6 +131,7 @@ FORMATS = {
     'pypeit_stack': ('s.fits', _pypeit_stack),
     'pypeit_tellmodel': ('s.fits', _pypeit_tellmodel),
     'espresso_s2d_fits': ('s.fits', _espresso),
+    'espresso_s1d': ('s.fits', _espresso_s1d),
     'xshooter_fits': ('s.fits', _xshooter),
     'generic_spectrum': ('s.fits', _generic),
     'simple_csv': ('s.csv', _simple_csv),
@@ -149,6 +160,7 @@ UNITS = {
     # The transmission stays dimensionless (its object model is arb_flux)
     'pypeit_tellmodel': (au.dimensionless_unscaled, au.dimensionless_unscaled),
     'espresso_s2d_fits': (ARB, au.dimensionless_unscaled),
+    'espresso_s1d': (FLAM, None),               # new (F198): not read before
     'xshooter_fits': (FLAM, FLAM),              # TUNIT read; it was assumed
     'generic_spectrum': (ARB, au.dimensionless_unscaled),
     'simple_csv': (ARB, FLAM),                  # FLAM was assumed

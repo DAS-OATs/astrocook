@@ -120,6 +120,11 @@ def detect_file_format(file_path: str) -> str:
             if _is_espresso_telluric_corr(hdul):
                 return "espresso_telluric_corr"
 
+            # 3.6 ESPRESSO 1D product not corrected for the tellurics
+            # (S1D_*, F198: the generic loader knew no column wavelength)
+            if _espresso_s1d_columns(hdul) is not None:
+                return "espresso_s1d"
+
             # 4. X-Shooter Binary Table (Standard ESO)
             instrume = hdul[0].header.get('INSTRUME', '').upper()
             if ('XSHOOTER' in instrume) and 'BinTableHDU' in str(type(hdul[-1])):
@@ -1033,6 +1038,88 @@ def load_espresso_telluric_corr(file_path: str, **kwargs) -> SpectrumData:
             aux_cols=aux_cols,
             meta=meta
         )
+
+
+#: The flux and error of an ESPRESSO S1D product, in order of preference:
+#: the flux-calibrated ones (``*_FLUXCAL_*``), then the others (F198)
+ESPRESSO_S1D_FLUX = (('flux_cal', 'error_cal'), ('flux', 'error'))
+
+
+def _espresso_s1d_columns(hdul) -> Optional[Tuple[str, str]]:
+    """The names of the flux and of the error of a 1D product of the ESPRESSO
+    pipeline (``INSTRUME = ESPRESSO``, the first extension a table with
+    ``wavelength``, and ``flux_cal``-``error_cal`` or ``flux``-``error``),
+    or None if the file is not one. The product corrected by Molecfit
+    (with ``TELLURIC_DATA``) has a loader of its own."""
+    if 'ESPRESSO' not in str(hdul[0].header.get('INSTRUME', '')).upper():
+        return None
+    if len(hdul) < 2 or not isinstance(hdul[1], fits.BinTableHDU):
+        return None
+    if 'TELLURIC_DATA' in {h.name.upper() for h in hdul}:
+        return None
+    cols = {c.name.lower(): c.name for c in hdul[1].columns}
+    if 'wavelength' not in cols:
+        return None
+    for flux, error in ESPRESSO_S1D_FLUX:
+        if flux in cols and error in cols:
+            return cols[flux], cols[error]
+    return None
+
+
+@register_loader("espresso_s1d")
+def load_espresso_s1d(file_path: str, **kwargs) -> SpectrumData:
+    """
+    Loader of the 1D products of the ESPRESSO pipeline not corrected for the
+    tellurics (``*_S1D_*.fits``, e.g. ``S1D_SKYSUB_FLUXCAL_A``; F198), the
+    counterpart of :func:`load_espresso_telluric_corr`.
+
+    The first extension holds the spectrum: ``wavelength`` (the frame of
+    the product, barycentric; in its ``TUNIT``, Å without one), and the
+    flux with its error, ``flux_cal`` and ``error_cal`` if the file has
+    them, otherwise ``flux`` and ``error`` (in the ``TUNIT`` of the flux;
+    arbitrary units without one). The other columns are not read. A pixel
+    whose error is zero or not finite is not valid: its error is set to
+    infinity (the rule of :func:`load_fits_image_1d` and of ``ivar = 0``;
+    the pipeline writes flux and error 0 where it has no data). The pixels
+    without a finite wavelength or flux are dropped.
+    """
+    with fits.open(file_path) as hdul:
+        names = _espresso_s1d_columns(hdul)
+        if names is None:
+            raise ValueError(f"{os.path.basename(file_path)} is not an ESPRESSO S1D "
+                             "product: its first extension has no wavelength with "
+                             "flux_cal and error_cal (or flux and error).")
+        flux_name, error_name = names
+        header = hdul[0].header
+        table = tables._hdu_table(hdul[1])
+        x_name = tables.find_column(table, ['wavelength'])
+        if x_name is None or flux_name not in table.colnames \
+                or error_name not in table.colnames:
+            raise ValueError(f"{os.path.basename(file_path)}: the columns of the "
+                             "spectrum are not one value per pixel.")
+        wave = table[x_name]
+        x_file_unit = known_unit(wave.unit) or au.Angstrom
+        x = (np.asarray(wave, dtype=float) * x_file_unit).to_value(au.nm)
+        y = np.asarray(table[flux_name], dtype=float)
+        dy = np.asarray(table[error_name], dtype=float)
+        y_unit = _flux_unit(hdul[1].columns[flux_name].unit,
+                            f"the TUNIT of {flux_name}")
+        meta = dict(header)
+
+    invalid = ~np.isfinite(dy) | (dy == 0)
+    dy[invalid] = np.inf
+    order = np.argsort(x, kind='stable')
+    x, y, dy = x[order], y[order], dy[order]
+    keep = np.isfinite(x) & (x > 0) & np.isfinite(y)
+    x, y, dy = x[keep], y[keep], dy[keep]
+
+    xmin_col, xmax_col = _auto_limits(x, au.nm)
+    meta['ORIGIN'] = 'espresso_s1d_loader'
+    meta['FILENAME'] = file_path
+    return SpectrumData(
+        x=DataColumn(x, au.nm, "Wavelength"), xmin=xmin_col, xmax=xmax_col,
+        y=DataColumn(y, y_unit, "Flux"), dy=DataColumn(dy, y_unit, "Error"),
+        aux_cols={}, meta=meta)
 
 
 @register_loader("xshooter_fits")
