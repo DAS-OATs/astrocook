@@ -109,7 +109,12 @@ def pixel_sets(t, regions):
 
 def scale_errors(x, delta, sel, dv):
     n = max(3, int(round(SLOW_KMS / dv)))
-    slow = uniform_filter1d(delta, n, mode="nearest")
+    # The running mean over the pixels of the set only (a set is not
+    # contiguous: the cores and the other zones would leak into it)
+    w = sel.astype(float)
+    num = uniform_filter1d(np.where(sel, delta, 0.0), n, mode="constant")
+    den = uniform_filter1d(w, n, mode="constant")
+    slow = np.where(den > 0, num / np.where(den > 0, den, 1.0), 0.0)
     fast = delta - slow
     return dict(n=int(sel.sum()), median=float(np.median(delta[sel])),
                 rms=float(np.sqrt(np.mean(delta[sel] ** 2))),

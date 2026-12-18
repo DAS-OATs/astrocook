@@ -2595,18 +2595,21 @@ BAL; `benchmarks/results/first_pass_step1_strong.json`, `--report` (the
 section "The strong absorbers"; `--dump` saves the arrays of a run). The
 continuum on the true damped wings (the pixels where the true components
 absorb 1-90 per cent, outside the red side), median bias and half the 16-84
-range, in per cent; for the fallback, on the 1 per cent span:
+range, in per cent; for the fallback, on the 1 per cent span (on the
+wings alone, computed later: -1.0, -6.2, -6.4, -9.9, -15.2). The numbers of
+`r8900`, `crowded_r8900` and `bal` are those with the knots of the Ly-b /
+OVI emission kept (13.5):
 
 | mock | fallback | found | dlogN | wings | true given | wings | lines at cap |
 |---|---|---|---|---|---|---|---|
 | dla (z_em 3.5, R 45000) | -1.4 (14.6) | 1/1 | +0.05 | -0.6 (2.3) | 1/1 | -0.6 (2.8) | 2 -> 0 |
-| r8900 | -7.2 (9.9) | 1/1 | +0.06 | +2.5 (10.2) | 1/1 | +2.6 (10.2) | 8 -> 0 |
-| crowded_r8900 | -7.9 (10.3) | 1/1 | +0.06 | +2.6 (10.2) | 1/1 | +2.3 (10.2) | 4 -> 0 |
+| r8900 | -7.2 (9.9) | 1/1 | -0.15 | +0.6 (5.6) | 1/1 | +1.5 (6.7) | 8 -> 0 |
+| crowded_r8900 | -7.9 (10.3) | 1/1 | -0.15 | -0.1 (7.8) | 1/1 | -0.2 (8.6) | 4 -> 0 |
 | base_z4.5 | -9.9 (35) | 2/3 | +0.04, -0.05 | +31 (855) | 3/3 | -7.3 (9.7) | 2 -> 1 |
 | subdla_lls (z_em 4.5) | -15.8 (7.4) | 2/4 | +0.13, +0.04 | +5 (525) | 4/4 | -1.7 (19.9) | 2 -> 2 |
 
 The forest outside the spans: within 1-2 per cent of the fallback (dla
--1.3 -> -0.3, r8900 -3.5 -> -3.7, crowded -5.6 -> -5.2, base_z4.5 -5.9 ->
+-1.3 -> -0.3, r8900 -3.5 -> -3.0, crowded -5.6 -> -5.7, base_z4.5 -5.9 ->
 -4.5, subdla_lls -5.7 -> -5.8). The red side unchanged (spurious lines
 92/1714 against 95/1705 pooled, the metals the same). No false damped
 component on the 6 mocks. The time is the same at z_em 3.5 and R 8900;
@@ -2624,7 +2627,7 @@ The BAL mock (`bal`, z_em 3.5, R 45000, the true trough 5300-10900 km/s):
 | variant | region (km/s) | true px masked | other px masked | cont on the trough, red | red outside: spurious / lines | metals | forest outside the regions | Ly-b outside |
 |---|---|---|---|---|---|---|---|---|
 | fallback | - | 0 | 0 | -43.5 (31.6) | 60/306 | 0.78 | -1.4 (9.3) | -1.7 |
-| bal | 4300-11300 | 1.00 | 3576 | -2.9 (3.8) | 0/210 | 0.62 | -1.1 (1.7) | +19 (12) |
+| bal | 4300-11300 | 1.00 | 3576 | -2.9 (3.8) | 0/210 | 0.62 | -0.0 (3.4) | -1.7 (12) |
 | bal_true | 4900-10500 | 1.00 | 1522 | -2.1 (3.2) | 0/222 | 0.66 | -0.7 (5.6) | +0.6 (11) |
 
 On the 5 mocks without a BAL the variants `fallback_bal` find no region and
@@ -2632,11 +2635,14 @@ change nothing.
 
 ### 13.4 Reading
 
-1. *The DLAs at z_em 3-3.5 are done.* Found, their column within 0.06 dex,
-   the continuum under the wings within 3 per cent (it was 1-8 per cent
-   low, the spline following the wings), no line at the cap of the column
-   left. The search is as good as the truth there: `fallback_dla` and
-   `fallback_dla_true` agree to 0.3 per cent.
+1. *The DLAs at z_em 3-3.5 are done, at R 45000; at R 8900 the column is
+   0.15 dex low.* Found, the continuum under the wings within 1 per cent in
+   the median (it was 1-8 per cent low, the spline following the wings), no
+   line at the cap of the column left; the search is as good as the truth.
+   At R 8900 the knots kept at the Ly-b / OVI emission (13.5), inside the
+   wing, trade with it: the continuum is better (+-5 instead of +-15 per
+   cent) and the column 0.15 dex low (it was +0.06), with the true
+   components given too.
 2. *At z_em 4.5 the Ly-b region under a DLA is not determined.* With the
    true components the continuum of the wings is -7 and -2 per cent; with
    those found (the proximate sub-DLA of 19.46 missed, the others within
@@ -2659,8 +2665,8 @@ change nothing.
    from -44 to -3) and on the forest outside the regions; the cost is the
    metal lines inside the regions (0.78 to 0.62, the regions found 1000-1500
    km/s wider than the trough on each side: the extension of the edges to
-   0.97), and the Ly-b region where the regions of Ly-a and OVI are wide and
-   the spline interpolates over them (+19 per cent with the found regions).
+   0.97), and the regions of Ly-a and NV on the Ly-a / NV emission, where
+   the spline interpolates without data (+35 per cent, 13.5).
    Level 2 (tau_BAL under the narrow lines) gives the metals back; a
    narrower edge (0.95) is the cheap step.
 5. *The lines at the cap* (`n_at_cap`) go to 0 where the DLAs are found:
@@ -2672,3 +2678,75 @@ on everywhere with the Ly-b region at z_em 4.5 left to the prior on the
 shape); the BAL regions on, with the edges to 0.95, level 2 when the metals
 in the regions are needed; the Lyman-limit systems with the Ly-b forest of
 7e.7.
+
+### 13.5 After the figures (17-18 December 2026)
+
+The figures of the continuum before and after on each mock (a page for
+Guido, not in the repository: the scripts in the scratchpad of the session;
+`--dump` of `first_pass_step1.py` saves the arrays) showed two things the
+medians hid:
+
+- *The wing of a DLA over the Ly-b / OVI emission* (`r8900`,
+  `crowded_r8900`, z_em 3.5: the emission at 462 nm, the wing at 1 per cent
+  452-486 nm). Ly-b and OVI were not among the emission lines whose knots
+  stay (`EMISSION_NM`, the list of the denser knots); one cubic piece over
+  the wing missed the emission by +-15 per cent, the median +2.5 hiding it.
+  Now `EMISSION_KEEP_NM` (`EMISSION_NM` and 102.57, 103.38 nm) keeps the
+  knots within 3000 km/s of them inside a span or a region; the list of the
+  denser knots is unchanged, the fallback too (Guido, 17 December 2026).
+  The continuum of the wings goes to +0.6 (5.6) and -0.1 (7.8) per cent, the
+  column of the DLA to 0.15 dex low (13.4 item 1).
+- *The BAL regions on an emission line*: the regions of Ly-a and NV of the
+  mock `bal` fall on the Ly-a / NV emission (527-550 nm); masked, the
+  spline interpolates over the peak without data: up to +35 per cent (the
+  median on the true BAL pixels of the forest +34; up to +100 before the
+  knots of the Ly-b / OVI emission were kept, which also took the Ly-b
+  region outside the regions from +19 to -1.7 per cent). To be decided: the regions not masked on an
+  emission line, or level 2 (the data kept).
+
+### 13.6 The error of the continuum by scale and on the lines
+
+The median and the 16-84 range say how wrong the continuum is, not on which
+scale nor what it costs (Guido, 17 December 2026).
+`benchmarks/continuum_errors.py` (from the arrays of `--dump` and the truth;
+`benchmarks/results/continuum_errors.json`) splits delta = C / C_true - 1
+on a set of pixels into its slow part (the running mean over 8000 km/s on
+the set: level and tilt, which move the mean transmission of the forest)
+and the rest (the scale of the knots, which moves the single lines), and
+gives the error of the column of each true line, detected (3 sigma) and not
+saturated (tau_0 < 3), that the continuum alone makes, by the apparent
+optical depth: N' / N = 1 + int ln(1 + delta) dv / int tau dv over +-2
+sqrt(b^2 + b_inst^2) (for a profile fit about 0.6 of this: a constant
+offset under a Gaussian line). The wings of the true DLAs (RMS, slow, fast
+in per cent; the median |dlog N| of the lines with tau_0 0.3-1 and 1-3,
+and the share above 0.1 dex):
+
+| mock | variant | RMS | slow | fast | tau_0 0.3-1 | tau_0 1-3 |
+|---|---|---|---|---|---|---|
+| dla | before | 13.0 | 8.6 | 6.7 | 0.041 (0.37) | 0.031 (0.35) |
+| dla | found | 2.0 | 1.2 | 1.3 | 0.028 (0.01) | 0.009 (0.00) |
+| r8900 | before | 11.4 | 9.2 | 4.6 | 0.083 (0.63) | 0.049 (0.41) |
+| r8900 | found | 6.2 | 1.8 | 4.8 | 0.089 (0.48) | 0.034 (0.16) |
+| crowded_r8900 | before | 12.1 | 10.0 | 4.6 | 0.101 (0.67) | 0.054 (0.41) |
+| crowded_r8900 | found | 6.5 | 3.3 | 4.2 | 0.135 (0.72) | 0.053 (0.20) |
+| base_z4.5 | true given | 12.3 | 9.3 | 7.7 | 0.215 (0.78) | 0.067 (0.28) |
+
+Reading:
+1. *The DLAs remove the slow error, not the fast one.* At R 8900 the slow
+   part goes from 9-10 to 2-3 per cent, the part on the scale of the knots
+   stays at 4-5: it is the error of the continuum of the forest at R 8900
+   that 7e.2-bis and 7e.2-ter found (the shape from window to window), not
+   of the DLA. At R 45000 both go to 1-2 per cent.
+2. *The lines that the continuum decides are the weak ones.* For tau_0 <
+   0.3 (a depth of a few per cent, detected at S/N 100) the median |dlog N|
+   is 0.15-0.4 dex everywhere, before and after, even where the continuum
+   is within 2 per cent: such a line needs the continuum to 1 per cent or
+   better, which step 1 does not give. For tau_0 1-3 the DLA takes the share
+   above 0.1 dex from 35-41 per cent to 0-20.
+3. *The forest outside the DLAs* has an RMS of 5-10 per cent at both
+   resolutions, with 0.1-0.2 dex on the lines of tau_0 0.3-1: the continuum
+   of step 1 in the forest is the limit of the columns of the forest, and
+   the error of the continuum should be part of their error (the pull of the
+   continuum, with its covariance from the spline: a PR of its own,
+   proposed).
+
