@@ -102,6 +102,41 @@ def test_open_a_missing_or_bad_file(empty, monkeypatch, tmp_path, caplog):
     assert empty.session_histories == [] and len(shown) == 1
 
 
+def test_load_error_tells_the_reason(empty, monkeypatch, tmp_path):
+    """The dialog says why the file was not loaded, not only its name (F198:
+    the reason was only in the log, which the macOS app does not show)."""
+    from astropy.io import fits
+    bad = tmp_path / "table.fits"
+    table = fits.BinTableHDU.from_columns([fits.Column("lam", "D", array=[1.0, 2.0])])
+    fits.HDUList([fits.PrimaryHDU(), table]).writeto(bad)
+    shown = []
+    # The dialog of this line is QMessageBox.warning (_show_custom_message
+    # is on master only)
+    monkeypatch.setattr("astrocook.gui.main_sessions.QMessageBox.warning",
+                        lambda parent, title, text, *a, **k: shown.append((title, text)))
+    empty.open_session_from_path(str(bad))
+    assert empty.session_histories == []
+    (title, text), = shown
+    assert title == "Load Error"
+    assert "Could not read table.fits as generic_spectrum" in text
+    assert "Could not find Wavelength column" in text
+    assert "Traceback" not in text
+
+
+def test_logged_errors_are_those_of_this_thread():
+    import threading
+    from astrocook.gui.main_sessions import logged_errors
+    log = logging.getLogger("astrocook.io.loaders")
+    with logged_errors() as messages:
+        log.error("here")
+        log.warning("not an error")
+        thread = threading.Thread(target=lambda: log.error("elsewhere"))
+        thread.start()
+        thread.join()
+    log.error("after")
+    assert messages == ["here"]
+
+
 def test_open_with_the_dialog(qtbot, empty, monkeypatch, tmp_path):
     # Several files: loaded in the background, with a progress dialog; the
     # failures told once at the end, the outcome in the status bar (phase
@@ -120,6 +155,8 @@ def test_open_with_the_dialog(qtbot, empty, monkeypatch, tmp_path):
     qtbot.waitUntil(lambda: getattr(empty, "_loading_worker", None) is None, timeout=30000)
     assert _names(empty) == [SESSION_FILE.stem] * 2  # the bad file skipped
     assert len(warnings) == 1 and "bad.fits" in warnings[0]
+    # The reason of the failure, not a generic one (F198)
+    assert "could not read it" not in warnings[0]
     status = empty.status_recipe.text()
     assert status.startswith("Opened 2 sessions in ") and status.endswith(", 1 failed")
     assert empty._recent_files()[0] == str(SESSION_FILE)
