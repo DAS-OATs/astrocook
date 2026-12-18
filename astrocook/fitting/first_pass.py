@@ -118,14 +118,12 @@ EMISSION_KNOTS_KMS = 1000.0
 EMISSION_HALF_KMS = 3000.0
 #: The emission lines (rest nm) where the knots are denser
 EMISSION_NM = (121.567, 124.0, 140.0, 154.9, 190.9, 279.8)
-#: The emission lines (rest nm) whose knots stay inside the span of a damped
-#: component or a BAL region (PR 7e.4): those of ``EMISSION_NM`` and Ly-b /
-#: OVI (102.57, 103.38), not among the denser ones (the fallback unchanged;
-#: of these two only the knot nearest to each peak is kept):
-#: on the mocks at z_em 3.5 and R 8900 the wing of a DLA covered the Ly-b /
-#: OVI emission and the spline went off by +-15 per cent across it
-#: (``design/whole_model.md`` 13.5)
-EMISSION_KEEP_NM = EMISSION_NM + (102.57, 103.38)
+#: The peak of the Ly-b / OVI emission blend (rest nm): inside the span of
+#: a damped component or a BAL region one knot is put there (PR 7e.4; not a
+#: line of the denser knots, the fallback unchanged): on the mocks at z_em
+#: 3.5 and R 8900 the wing of a DLA covered it and the spline went off by
+#: +-15 per cent across it (``design/whole_model.md`` 13.5)
+LYB_OVI_NM = 102.9
 #: The asymmetric clipping of the starting continuum (section 1.1): the
 #: pixels below -CLIP_LOW or above CLIP_HIGH sigma rejected
 CLIP_LOW = 2.0
@@ -491,18 +489,17 @@ class GlobalSpline:
             # The knots near the emission lines stay: no wing or trough
             # constrains the shape of an emission line
             keep_v = [float(_dv(lam * (1 + z_em), self.x[0])) for lam in EMISSION_NM]
-            # Of Ly-b / OVI only the knot nearest to each peak: all those
-            # within EMISSION_HALF_KMS traded with the wing of a DLA (its
-            # column 0.15 dex low at R 8900, 13.5)
-            cand = np.array(knots[1:-1])
-            one = set()
-            for lam in EMISSION_KEEP_NM[len(EMISSION_NM):]:
-                e = float(_dv(lam * (1 + z_em), self.x[0]))
-                if len(cand) and np.min(np.abs(cand - e)) < EMISSION_HALF_KMS:
-                    one.add(float(cand[np.argmin(np.abs(cand - e))]))
             inner = [k for k in knots[1:-1]
-                     if any(abs(k - e) < EMISSION_HALF_KMS for e in keep_v) or k in one
+                     if any(abs(k - e) < EMISSION_HALF_KMS for e in keep_v)
                      or not any(lo < k < hi for lo, hi in exclude)]
+            # Ly-b / OVI: one knot at the peak of the blend, only when it
+            # falls in an excluded interval; all the knots within
+            # EMISSION_HALF_KMS traded with the wing of a DLA (its column
+            # 0.15 dex low at R 8900, 13.5)
+            e = float(_dv(LYB_OVI_NM * (1 + z_em), self.x[0]))
+            if any(lo < e < hi for lo, hi in exclude) and 0.0 < e < v_end:
+                inner = sorted([k for k in inner if abs(k - e) >= 0.25 * EMISSION_HALF_KMS]
+                               + [e])
             knots = [knots[0], *inner, knots[-1]]
         self.inner = np.array(knots)
         self.t = np.concatenate([[0.0] * 3, self.inner, [v_end] * 3])
