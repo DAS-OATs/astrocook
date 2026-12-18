@@ -421,7 +421,13 @@ class RecipeFile:
         ``export_ascii``, a FITS table (Astrocook, the Molecfit outputs
         with ``mtrans``); the axis is ``x``, ``lam``, ``lambda``, ``wave``
         or ``wavelength`` (in nm in a text file without units), its edges
-        ``xmin``-``xmax`` (``lammin``-``lammax``) if the file has them. The
+        ``xmin``-``xmax`` (``lammin``-``lammax``) if the file has them. For
+        the role ``telluric``, an ESO product that carries its Molecfit
+        model on the grid of its spectrum (the ESPRESSO
+        ``*_SCIENCE_TELLURIC_CORR*``, the X-Shooter products with
+        ``TELLURIC_DATA``) gives the transmission its loader reads, one
+        value per pixel of the spectrum; the ``lambda`` of
+        ``TELLURIC_DATA`` (topocentric) is not used (F199). The
         other columns are ignored (the ``dy`` of a Molecfit model is the
         error of the science spectrum, not of the model).
 

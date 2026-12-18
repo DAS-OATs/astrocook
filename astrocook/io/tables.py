@@ -51,6 +51,9 @@ ERROR_NAMES = ('dy', 'dF', 'err', 'error', 'sigma')
 
 #: Where :func:`read_table` read the table (``table.meta['format']``)
 FORMAT_KEY = 'format'
+#: The columns of the other extensions of a FITS file, by extension
+#: (``table.meta``; for the messages, F199)
+OTHER_EXTENSIONS_KEY = 'other_extensions'
 
 _NUMBER = re.compile(r'^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+)?$|^[+-]?(nan|inf)$',
                      re.IGNORECASE)
@@ -229,6 +232,7 @@ def _read_fits(path: str, wanted: Sequence[str]) -> Table:
                     table[col] = donor[col]
     table.meta[FORMAT_KEY] = 'fits'
     table.meta['EXTNAME'] = name
+    table.meta[OTHER_EXTENSIONS_KEY] = {n: list(t.colnames) for n, t in tables if n != name}
     for key in ('ORIGIN', 'INSTRUME', 'OBJECT'):
         if key in header:
             table.meta[key] = header[key]
