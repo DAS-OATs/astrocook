@@ -53,6 +53,28 @@ def _x_unit_heuristics(x_arr: np.ndarray) -> au.Unit:
         x_unit = au.nm
     return x_arr, x_unit
 
+def _axis_in_nm(x_arr: np.ndarray, unit_text, where: str):
+    """The axis of a table in the unit of its file (``TUNITn``), as
+    ``(x, unit)`` (F200, as F195 did for the generic loader): converted to
+    nm, except an axis in Å, which is left to :func:`_x_unit_heuristics`
+    (in nm above 3000, as before: the numbers of the files already read
+    right do not change). Without a unit, or with one that is not a length
+    or cannot be read, the heuristic (Å, in nm above 3000), as before."""
+    unit = tables._fits_unit(unit_text)
+    if unit is None or unit.physical_type != 'length':
+        if unit_text is not None and str(unit_text).strip():
+            logger.info(f"The unit of the wavelength in {where} ({unit_text!r}) "
+                        "cannot be read as a length: the wavelength is taken in "
+                        "Angstrom (in nm above 3000).")
+        return _x_unit_heuristics(x_arr)
+    if unit == au.Angstrom:
+        return _x_unit_heuristics(x_arr)
+    x = np.asarray(x_arr, dtype=float)
+    if unit == au.nm:
+        return x, au.nm
+    return (x * unit).to_value(au.nm), au.nm
+
+
 def _flux_unit(text, where: str):
     """The unit of the flux read in a header (``BUNIT``, ``TUNITn``), or the
     arbitrary flux of Astrocook if there is none or it cannot be read (phase
@@ -305,8 +327,8 @@ def load_pypeit_coadd(file_path: str, **kwargs) -> SpectrumData:
     dy = dy[sort_idx]
     mask_in = mask_in[sort_idx]
 
-    # 3. Units
-    x, x_unit = _x_unit_heuristics(x)
+    # 3. Units (the TUNIT of wave; without one, the heuristic: F200)
+    x, x_unit = _axis_in_nm(x, data['wave'].unit, "the TUNIT of wave")
     # Arbitrary (PR 8-bis: dimensionless); the unit of a fluxed spectrum
     # (FLUXED) waits for a sample file
     y_unit = ARBITRARY_FLUX
@@ -335,6 +357,7 @@ def load_pypeit_spec1d_multi(file_path: str, **kwargs) -> SpectrumData:
     Stitches echelle orders (extensions named 'ORDERxxxx') into one structure.
     """
     x_list, y_list, dy_list, mask_list, order_list = [], [], [], [], []
+    wave_unit = None  # the TUNIT of OPT_WAVE of the first order (F200)
 
     with fits.open(file_path) as hdul:
         meta = dict(hdul[0].header)
@@ -357,6 +380,8 @@ def load_pypeit_spec1d_multi(file_path: str, **kwargs) -> SpectrumData:
                 if 'OPT_WAVE' not in data.names: continue
 
                 wave = data['OPT_WAVE']
+                if wave_unit is None:
+                    wave_unit = hdu.columns['OPT_WAVE'].unit
                 flux = data['OPT_FLAM'] # Flux density
 
                 # Error (SIG preferred)
@@ -399,8 +424,8 @@ def load_pypeit_spec1d_multi(file_path: str, **kwargs) -> SpectrumData:
     q = q[sort_idx]
     o = o[sort_idx]
 
-    # Units
-    x, x_unit = _x_unit_heuristics(x)        
+    # Units (the TUNIT of OPT_WAVE; without one, the heuristic: F200)
+    x, x_unit = _axis_in_nm(x, wave_unit, "the TUNIT of OPT_WAVE")
     # Arbitrary (PR 8-bis: dimensionless); OPT_FLAM of a fluxed spectrum
     # waits for a sample file
     y_unit = ARBITRARY_FLUX
@@ -437,7 +462,8 @@ def load_pypeit_stack(file_path: str, **kwargs) -> SpectrumData:
 
     # 1. Wavelength
     x = row['wave_stack']
-    x, x_unit = _x_unit_heuristics(x)
+    # The TUNIT of wave_stack; without one, the heuristic (F200)
+    x, x_unit = _axis_in_nm(x, t['wave_stack'].unit, "the TUNIT of wave_stack")
 
     # 2. Flux
     y = row['flux_stack']
@@ -510,8 +536,10 @@ def load_pypeit_tellmodel(file_path: str, **kwargs) -> SpectrumData:
         dy = dy[sort_idx]
         obj_model = obj_model[sort_idx]
 
-        # Extract Units (Heuristic will convert Angstroms to nm if needed)
-        x, x_unit = _x_unit_heuristics(x)
+        # The TUNIT of WAVE; without one, the heuristic (Angstrom, in nm
+        # above 3000; F200)
+        x, x_unit = _axis_in_nm(x, hdul['MODEL'].columns['WAVE'].unit,
+                                "the TUNIT of WAVE")
         y_unit = au.dimensionless_unscaled
 
         # Build Core Columns
@@ -1145,9 +1173,10 @@ def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
         cols = data.columns.names
 
         # Wavelength
-        if 'WAVE' in cols: x = data['WAVE']
-        elif 'LAMBDA' in cols: x = data['LAMBDA']
+        if 'WAVE' in cols: x_name = 'WAVE'
+        elif 'LAMBDA' in cols: x_name = 'LAMBDA'
         else: raise ValueError("Could not find wavelength column (WAVE/LAMBDA)")
+        x = data[x_name]
 
         # Flux
         if 'FLUX' in cols: y = data['FLUX']
@@ -1164,8 +1193,10 @@ def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
         if y.ndim > 1: y = y.flatten()
         if dy.ndim > 1: dy = dy.flatten()
 
-        # 2. Units 
-        x, x_unit = _x_unit_heuristics(x)
+        # 2. Units: the TUNIT of the axis (the ESO products give WAVE in nm);
+        # without one, the heuristic (F200: the TUNIT was ignored, and an
+        # axis in nm was read as Angstrom, ten times too blue)
+        x, x_unit = _axis_in_nm(x, data.columns[x_name].unit, f"the TUNIT of {x_name}")
         # The TUNIT of FLUX, unless FLUXCAL says that it is not calibrated
         # (PR 8-bis: always erg/(Angstrom s cm2))
         if str(header.get('FLUXCAL', '')).strip().upper() == 'UNCALIBRATED':
