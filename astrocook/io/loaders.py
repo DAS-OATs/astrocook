@@ -53,19 +53,25 @@ def _x_unit_heuristics(x_arr: np.ndarray) -> au.Unit:
         x_unit = au.nm
     return x_arr, x_unit
 
-def _axis_in_nm(x_arr: np.ndarray, unit_text, where: str):
+def _axis_in_nm(x_arr: np.ndarray, unit_text, where: str, nm_below_3000: bool = False):
     """The axis of a table in the unit of its file (``TUNITn``), as
     ``(x, unit)`` (F200, as F195 did for the generic loader): converted to
     nm, except an axis in Å, which is left to :func:`_x_unit_heuristics`
     (in nm above 3000, as before: the numbers of the files already read
     right do not change). Without a unit, or with one that is not a length
-    or cannot be read, the heuristic (Å, in nm above 3000), as before."""
+    or cannot be read, the heuristic (Å, in nm above 3000), as before; with
+    ``nm_below_3000`` the values below 3000 are taken in nm instead (the rule
+    of :func:`tables.default_axis_unit`; the X-Shooter loader, F200: the ESO
+    products give the axis in nm, 300-2500)."""
     unit = tables._fits_unit(unit_text)
     if unit is None or unit.physical_type != 'length':
+        below = "nm" if nm_below_3000 else "Angstrom"
         if unit_text is not None and str(unit_text).strip():
             logger.info(f"The unit of the wavelength in {where} ({unit_text!r}) "
                         "cannot be read as a length: the wavelength is taken in "
-                        "Angstrom (in nm above 3000).")
+                        f"Angstrom above 3000, in {below} below.")
+        if nm_below_3000 and not np.nanmedian(np.asarray(x_arr, dtype=float)) > 3000:
+            return np.asarray(x_arr, dtype=float), au.nm
         return _x_unit_heuristics(x_arr)
     if unit == au.Angstrom:
         return _x_unit_heuristics(x_arr)
@@ -1208,9 +1214,11 @@ def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
         if dy.ndim > 1: dy = dy.flatten()
 
         # 2. Units: the TUNIT of the axis (the ESO products give WAVE in nm);
-        # without one, the heuristic (F200: the TUNIT was ignored, and an
-        # axis in nm was read as Angstrom, ten times too blue)
-        x, x_unit = _axis_in_nm(x, data.columns[x_name].unit, f"the TUNIT of {x_name}")
+        # without one, nm below 3000, Angstrom above (F200: the TUNIT was
+        # ignored, and an axis in nm was read as Angstrom, ten times too
+        # blue; Guido, 21 December 2026: nm without a unit)
+        x, x_unit = _axis_in_nm(x, data.columns[x_name].unit, f"the TUNIT of {x_name}",
+                                nm_below_3000=True)
         # The TUNIT of FLUX, unless FLUXCAL says that it is not calibrated
         # (PR 8-bis: always erg/(Angstrom s cm2))
         if str(header.get('FLUXCAL', '')).strip().upper() == 'UNCALIBRATED':

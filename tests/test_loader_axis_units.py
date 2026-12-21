@@ -1,6 +1,7 @@
 """The unit of the wavelength axis in the loaders of tables that call the
 heuristic (F200): the ``TUNIT`` of the axis is read; the heuristic (Å, in nm
-above 3000) only without one.
+above 3000) only without one; the X-Shooter loader takes the values below
+3000 without a unit in nm.
 
 Before F200 the X-Shooter loader ignored the ``TUNIT`` of ``WAVE``: the ESO
 products give it in nm (300-2500), read as Å, ten times too blue, without a
@@ -66,11 +67,18 @@ def test_xshooter_axis_in_angstrom_or_without_unit_is_unchanged(tmp_path, unit):
     np.testing.assert_array_equal(data.x.values, x)
 
 
-def test_xshooter_without_unit_below_3000_is_still_angstrom(tmp_path):
-    # Characterization: without a TUNIT the heuristic still takes values
-    # below 3000 as Angstrom (an axis in nm without a unit stays ten times
-    # too blue; F200, to decide with Guido)
-    data = _xshooter(tmp_path / 'x.fits', WAVE_NM, None)
+@pytest.mark.parametrize('wave', [WAVE_NM, WAVE_NM_NIR])
+def test_xshooter_without_unit_below_3000_is_nm(tmp_path, wave):
+    # Without a TUNIT, values below 3000 are nm (the ESO products, 300-2500;
+    # Guido, 21 December 2026); before, Angstrom, ten times too blue
+    data = _xshooter(tmp_path / 'x.fits', wave, None)
+    assert data.x.unit == au.nm
+    np.testing.assert_array_equal(data.x.values, wave)
+
+
+def test_pypeit_without_unit_below_3000_is_still_angstrom(tmp_path):
+    # The other loaders keep the heuristic: Angstrom below 3000
+    data = _pypeit_coadd(tmp_path / 's.fits', WAVE_NM, None)
     assert data.x.unit == au.Angstrom
     np.testing.assert_array_equal(data.x.values, WAVE_NM)
 
@@ -81,6 +89,12 @@ def test_xshooter_axis_with_an_unreadable_unit_uses_the_heuristic(tmp_path, capl
     np.testing.assert_array_equal(data.x.values, WAVE_NM * 10 / 10.0)
     assert data.x.unit == au.nm
     assert "cannot be read as a length" in caplog.text
+    caplog.clear()
+    with caplog.at_level(logging.INFO):
+        data = _xshooter(tmp_path / 'y.fits', WAVE_NM, 'not_a_unit')
+    np.testing.assert_array_equal(data.x.values, WAVE_NM)
+    assert data.x.unit == au.nm
+    assert "in nm below" in caplog.text
 
 
 # --- PypeIt ---------------------------------------------------------------------
