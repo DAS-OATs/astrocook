@@ -948,7 +948,13 @@
 <span class="sd">        ``export_ascii``, a FITS table (Astrocook, the Molecfit outputs</span>
 <span class="sd">        with ``mtrans``); the axis is ``x``, ``lam``, ``lambda``, ``wave``</span>
 <span class="sd">        or ``wavelength`` (in nm in a text file without units), its edges</span>
-<span class="sd">        ``xmin``-``xmax`` (``lammin``-``lammax``) if the file has them. The</span>
+<span class="sd">        ``xmin``-``xmax`` (``lammin``-``lammax``) if the file has them. For</span>
+<span class="sd">        the role ``telluric``, an ESO product that carries its Molecfit</span>
+<span class="sd">        model on the grid of its spectrum (the ESPRESSO</span>
+<span class="sd">        ``*_SCIENCE_TELLURIC_CORR*``, the X-Shooter products with</span>
+<span class="sd">        ``TELLURIC_DATA``) gives the transmission its loader reads, one</span>
+<span class="sd">        value per pixel of the spectrum; the ``lambda`` of</span>
+<span class="sd">        ``TELLURIC_DATA`` (topocentric) is not used (F199). The</span>
 <span class="sd">        other columns are ignored (the ``dy`` of a Molecfit model is the</span>
 <span class="sd">        error of the science spectrum, not of the model).</span>
 
