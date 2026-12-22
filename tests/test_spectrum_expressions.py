@@ -116,3 +116,21 @@ def test_region_bounds():
     assert hi.to_value(au.nm) == pytest.approx(121.567 * 4.0)
     with pytest.raises(ValueError, match="Unknown region"):
         _spec().get_region_bounds("nowhere")
+
+
+def test_context_says_what_it_resampled(caplog):
+    """F203: a warning names the columns taken from another grid."""
+    spec = _spec()
+    with caplog.at_level(logging.WARNING):
+        spec.prepare_expression_context("y - s1.y + s2.dy", {
+            "s1": _spec(n=51), "s2": _spec(lo=501.0, hi=511.0)},
+            other_names={"s1": "coarse"})
+    [message] = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert "F of 'coarse' (s1)" in message
+    assert "dF of s2" in message
+
+
+def test_context_is_silent_on_the_same_grid(caplog):
+    with caplog.at_level(logging.WARNING):
+        _spec().prepare_expression_context("y - s1.y", {"s1": _spec()})
+    assert not caplog.records

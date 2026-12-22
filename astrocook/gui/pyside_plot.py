@@ -807,7 +807,7 @@ class SpectrumPlotWidget(PlotMouseMixin, ContinuumEditorMixin, QWidget):
             elif aux_data.dtype.kind in 'fiu': # Float or Int
                 if view.is_scatter:
                     ax.plot(x_data, aux_data, label=aux_col_to_plot,
-                            linestyle='None', marker=view.scatter_ms, markersize=1,
+                            linestyle='None', marker='.', markersize=view.scatter_ms,
                             color='purple', rasterized=True)
                 elif view.use_decimation:
                     ax.plot(x_data, aux_data, label=aux_col_to_plot,

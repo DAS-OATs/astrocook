@@ -49,3 +49,36 @@ def test_the_expression_is_built_at_the_cursor(qapp):
     dialog._insert_text_into_expression("dF")
     assert expression.text() == "F * dF / cont"
     assert dialog.input_widgets["target_col"].text() == "F"
+
+
+def test_the_sessions_of_resample_are_one_per_row(qapp):
+    """F202: tall buttons, one per row, which scroll when they are many; the
+    label of the only parameter is above its field."""
+    from PySide6.QtWidgets import QFormLayout, QPushButton, QScrollArea, QWidget
+
+    from astrocook.gui.recipe_dialog import SESSIONS_SHOWN, RecipeDialog
+
+    session = _dialog().session
+
+    class History:
+        def __init__(self, name):
+            self.display_name = name
+            self.current_state = session
+
+    for n in (3, SESSIONS_SHOWN + 3):
+        parent = QWidget()
+        parent.session_histories = [History("s")] + [History(f"other_{i}") for i in range(n)]
+        dialog = RecipeDialog("flux", "resample", session, parent)
+        dialog.show()
+        qapp.processEvents()
+        buttons = [b for b in dialog.findChildren(QPushButton) if "(other_" in b.text()]
+        assert len(buttons) == n
+        assert len({b.x() for b in buttons}) == 1
+        assert len({b.y() for b in buttons}) == n
+        assert min(b.height() for b in buttons) >= 36
+        assert bool(dialog.findChildren(QScrollArea)) == (n > SESSIONS_SHOWN)
+        assert (dialog.findChild(QFormLayout).rowWrapPolicy()
+                == QFormLayout.RowWrapPolicy.WrapAllRows)
+        buttons[1].click()
+        assert dialog.input_widgets["target_session"].text() == "other_1"
+        dialog.close()
