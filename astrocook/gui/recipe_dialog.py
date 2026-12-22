@@ -5,7 +5,7 @@ import webbrowser
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QFrame, QGridLayout, QLabel, QLineEdit, QCheckBox,
     QPushButton, QDialogButtonBox, QWidget, QComboBox, QMessageBox, QVBoxLayout, QApplication,
-    QFileDialog, QHBoxLayout
+    QFileDialog, QHBoxLayout, QScrollArea
 )
 from PySide6.QtGui import QIntValidator, QDoubleValidator
 from PySide6.QtCore import Qt, QLocale, Signal, QEvent
@@ -22,6 +22,12 @@ logger = logging.getLogger(__name__)
 LABEL_WIDTH = 340
 #: Width of the description of the recipe (points), the label and the field
 DIALOG_TEXT_WIDTH = LABEL_WIDTH + 260
+#: Height of the buttons that choose a session, and how many are shown
+#: before their list scrolls
+SESSION_BUTTON_HEIGHT = 36
+SESSIONS_SHOWN = 6
+#: Width of the texts of a dialog whose labels are above their fields
+STACKED_WIDTH = 480
 
 class RecipeDialog(QDialog):
     """
@@ -147,16 +153,29 @@ class RecipeDialog(QDialog):
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(15) 
 
+        # Resample has one parameter: its label above the field, both as wide
+        # as the description and the list of sessions below (F202)
+        stacked = self.recipe_name == 'resample'
+
         # 1. Description
         if self.schema.details:
             desc_label = QLabel(self.schema.details)
             desc_label.setWordWrap(True)
             desc_label.setMaximumWidth(DIALOG_TEXT_WIDTH)
+            if stacked:
+                # A fixed width: the height of the wrapped text, and of the
+                # dialog, comes out right
+                desc_label.setFixedWidth(STACKED_WIDTH)
             main_layout.addWidget(desc_label)
 
         # 2. Parameters Form
         form_widget = QWidget()
         form_layout = QFormLayout(form_widget)
+        if stacked:
+            form_layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+            form_layout.setFieldGrowthPolicy(
+                QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            form_layout.setContentsMargins(0, 0, 0, 0)
         
         params = self.schema.params
         if not params:
@@ -182,7 +201,7 @@ class RecipeDialog(QDialog):
                 # label wraps, so that the dialog keeps a reasonable width
                 label = QLabel(f"{param_doc.rstrip('.')}:")
                 label.setWordWrap(True)
-                label.setFixedWidth(LABEL_WIDTH)
+                label.setFixedWidth(STACKED_WIDTH if stacked else LABEL_WIDTH)
                 # As rich text, which Qt wraps (a plain one is one line)
                 tooltip = f"<p>{html.escape(param_doc)}</p>"
                 label.setToolTip(tooltip)
@@ -276,6 +295,22 @@ class RecipeDialog(QDialog):
         self.raise_()
         self.activateWindow()
 
+    def _session_list_area(self, buttons: QWidget) -> QWidget:
+        """``buttons``, the list of the sessions, scrollable if there are
+        more than :data:`SESSIONS_SHOWN`."""
+        if len(self.session_alias_map) <= SESSIONS_SHOWN:
+            return buttons
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        area.setWidget(buttons)
+        area.setFixedHeight(SESSIONS_SHOWN * (SESSION_BUTTON_HEIGHT + 6))
+        # No horizontal bar: the area is as wide as the longest name
+        area.setMinimumWidth(buttons.sizeHint().width()
+                             + area.verticalScrollBar().sizeHint().width())
+        return area
+
     def _session_param(self):
         """The parameter of the recipe that names an open session, or None."""
         return next((p for p in self.schema.params if p.kind == 'session'), None)
@@ -361,21 +396,22 @@ class RecipeDialog(QDialog):
             title = QLabel(title_text)
             ref_layout.addWidget(title)
             
-            sess_grid_widget = QWidget()
-            sess_grid = QGridLayout(sess_grid_widget)
-            sess_grid.setSpacing(6)
-            
             if not self.session_alias_map:
                 ref_layout.addWidget(QLabel("(No other sessions open)"))
             else:
-                row, col = 0, 0
-                max_cols = 3
+                # One per row, as wide as the dialog and tall enough to be
+                # clicked (F202: three columns of small buttons)
+                sess_list_widget = QWidget()
+                sess_list = QVBoxLayout(sess_list_widget)
+                sess_list.setSpacing(6)
+                sess_list.setContentsMargins(0, 0, 0, 0)
                 sorted_aliases = sorted(self.session_alias_map.items(), key=lambda item: int(item[0][1:]))
                 
                 for alias, full_name in sorted_aliases:
                     button = QPushButton(full_name) 
                     button.setText(f"{alias} ({full_name})")
-                    button.setStyleSheet("text-align: left; padding: 5px;")
+                    button.setStyleSheet("text-align: left; padding: 6px 12px;")
+                    button.setMinimumHeight(SESSION_BUTTON_HEIGHT)
                     
                     # On click, the name goes in the parameter of the session
                     # (F105: it went to a field 'expression' that these
@@ -383,13 +419,9 @@ class RecipeDialog(QDialog):
                     button.clicked.connect(
                         lambda checked=False, t=full_name, p=session_param.name:
                         self._set_param_text(p, t))
-                    
-                    sess_grid.addWidget(button, row, col)
-                    col += 1
-                    if col >= max_cols:
-                        col = 0; row += 1
+                    sess_list.addWidget(button)
                 
-                ref_layout.addWidget(sess_grid_widget)
+                ref_layout.addWidget(self._session_list_area(sess_list_widget))
 
         # --- BLOCK 2: DELETE ---
         elif self.recipe_name == "delete":
