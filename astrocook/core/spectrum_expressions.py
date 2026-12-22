@@ -15,6 +15,7 @@ import re
 from typing import TYPE_CHECKING, Self, Dict, List, Optional, Tuple
 
 from astrocook.core.atomic_data import ATOM_DATA
+from astrocook.core.column_names import display_column
 from astrocook.core.structures import DataColumn, SpectrumData
 from astrocook.core._spectrum_host import HostBase
 
@@ -110,13 +111,16 @@ class ExpressionsMixin(HostBase):
     # --- Methods implementing the API ---
 
     def prepare_expression_context(self, expression: str, 
-                                   other_specs: Dict[str, 'Spectrum']) -> Tuple[str, Dict[str, np.ndarray]]:
+                                   other_specs: Dict[str, 'Spectrum'],
+                                   other_names: Optional[Dict[str, str]] = None
+                                   ) -> Tuple[str, Dict[str, np.ndarray]]:
         """
         Prepare context for cross-spectrum arithmetic expressions.
 
         Parses an expression for aliases (e.g., ``"s1.F"``), resolves them against
         provided spectrum objects, and resamples their data onto the current
-        spectrum's grid.
+        spectrum's grid. A column taken from a spectrum with another grid is
+        interpolated: a warning says which (F203).
 
         Parameters
         ----------
@@ -124,6 +128,9 @@ class ExpressionsMixin(HostBase):
             The raw expression string (e.g., ``"F - s1.F"``).
         other_specs : dict
             A dictionary mapping alias names to :class:`Spectrum` objects.
+        other_names : dict, optional
+            The names of the spectra of ``other_specs`` by alias, for the
+            warning.
 
         Returns
         -------
@@ -135,6 +142,7 @@ class ExpressionsMixin(HostBase):
         # Regex for "alias.column"
         regex = re.compile(r'([a-zA-Z0-9_]+)\s*\.\s*([a-zA-Z0-9_]+)')
         extra_vars = {}
+        resampled_names = []  # of the columns taken from another grid
         
         # We need the current grid in nm for resampling
         current_grid_nm = self.x.to_value(au.nm)
@@ -159,12 +167,24 @@ class ExpressionsMixin(HostBase):
                     raise ValueError(f"Column '{col_name}' in session '{alias}' cannot be used (non-numerical).")
                 
                 extra_vars[safe_var_name] = resampled
+                # The same grid to 1e-9 (0.3 m/s) is not a resampling: a
+                # change of unit leaves differences of rounding
+                grid = target_spec.x.to_value(au.nm)
+                if not (grid.shape == current_grid_nm.shape
+                        and np.allclose(grid, current_grid_nm, rtol=1e-9, atol=0)):
+                    name = (other_names or {}).get(alias)
+                    source = f"'{name}' ({alias})" if name else alias
+                    resampled_names.append(f"{display_column(col_name)} of {source}")
                 return safe_var_name
             except (ValueError, TypeError, KeyError) as e:
                 # We raise here to stop the process if a variable is invalid
                 raise ValueError(f"Failed to resample {alias}.{col_name}: {e}") from e
 
         final_expr = regex.sub(replacer, expression)
+        if resampled_names:
+            logger.warning("Resampled on the grid of this spectrum, which differs "
+                           "from theirs (linear interpolation, NaN outside their "
+                           f"range): {', '.join(resampled_names)}.")
         return final_expr, extra_vars
 
     def apply_expression(self, target_col: str, expression: str, 

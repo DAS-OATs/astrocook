@@ -482,7 +482,8 @@ class RecipeEdit:
                                + f" The alias '{alias}' is not resolved.")
 
         # 2. Delegate to Core (Business Logic)
-        return spec_of(self._session).prepare_expression_context(expression, resolved_specs)
+        return spec_of(self._session).prepare_expression_context(expression, resolved_specs,
+                                                                 other_names=alias_map)
     
     def _parse_resolution_string(self, resol_str: str) -> float:
         """

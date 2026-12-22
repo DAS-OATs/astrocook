@@ -58,6 +58,8 @@ The expressions are evaluated by [NumExpr](https://numexpr.readthedocs.io): the 
 The recipe dialog features **toolbars** above the input fields. Click buttons like `F`, `λ`, `log10`, or `sqrt` to instantly insert them into your expression syntax error-free.
 :::
 
+**Other sessions.** `s1.F` is the column `F` of another open session (the dialog lists the sessions with their aliases). If the two spectra do not have the same wavelengths, the column is interpolated linearly onto those of this spectrum (`NaN` outside the range of the other) and a warning says which columns were resampled.
+
 ### Creating New Columns
 
 You can also create new auxiliary columns. For example, to create a column representing the Signal-to-Noise Ratio:
