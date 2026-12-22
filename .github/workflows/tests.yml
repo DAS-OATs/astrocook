@@ -27,6 +27,10 @@ jobs:
         python-version: ["3.12", "3.13"]
     env:
       QT_QPA_PLATFORM: offscreen
+      # One BLAS thread per pytest-xdist worker: with the default (one per
+      # core in every worker) the threads compete for the cores, and four
+      # tests of the first pass took 4-16 times longer (B16)
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
 
