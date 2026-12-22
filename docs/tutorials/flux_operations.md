@@ -81,7 +81,7 @@ Resampling is different from rebinning. It interpolates your spectrum onto an ar
 4. **Target Session:** Click "Session B" in the list of the open sessions (or type its name); it is required.
 5. Click **Run**.
 
-Session A will now have exactly the same wavelength points as Session B, allowing you to use [Apply Expression](#editing-arithmetic) to compute `F / SessionB.F`.
+A new session opens, with the data of Session A on exactly the same wavelength points as Session B. There you can use [Apply Expression](#editing-arithmetic) to compute `F / s1.F`, where `s1` stands for the alias that the dialog shows next to the name of Session B (it can be `s2`, `s3`, ... with more sessions open).
 
 (flux-calibration)=
 ## 6. Flux Calibration
