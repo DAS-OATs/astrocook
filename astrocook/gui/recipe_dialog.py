@@ -1,12 +1,13 @@
 import logging
-from typing import Any, Dict, Optional, Set
+from typing import Any, Dict, Optional, Set, cast
 import html
 import webbrowser
 import astropy.units as au
+import numpy as np
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QFrame, QGridLayout, QLabel, QLineEdit, QCheckBox,
     QPushButton, QDialogButtonBox, QWidget, QComboBox, QMessageBox, QVBoxLayout, QApplication,
-    QFileDialog, QHBoxLayout, QScrollArea
+    QFileDialog, QHBoxLayout, QScrollArea, QLayout
 )
 from PySide6.QtGui import QIntValidator, QDoubleValidator
 from PySide6.QtCore import Qt, QLocale, Signal, QEvent
@@ -253,10 +254,19 @@ class RecipeDialog(QDialog):
                             self._last_focused_widget = widget
 
         if self.recipe_name == 'resample':
-            self.oversample_warning_label = QLabel("⚠️ **Warning:** Target grid is finer. This will oversample the data.")
-            self.oversample_warning_label.setStyleSheet(f"color: {themed(WARNING)};") 
+            self.oversample_warning_label = QLabel(
+                "⚠️ Warning: Target grid is finer. This will oversample the data.")
+            self.oversample_warning_label.setTextFormat(Qt.TextFormat.PlainText)
+            self.oversample_warning_label.setWordWrap(True)
+            self.oversample_warning_label.setFixedWidth(STACKED_WIDTH)
+            self.oversample_warning_label.setStyleSheet(f"color: {themed(WARNING)};")
             self.oversample_warning_label.setVisible(False)
             form_layout.addRow(self.oversample_warning_label)
+            # Typed, chosen with a button of the list, or filled in by the
+            # caller of the dialog
+            target = self.input_widgets['target_session']
+            target.textChanged.connect(self._check_oversample)
+            self._check_oversample(target.text())
 
         main_layout.addWidget(form_widget)
 
@@ -569,10 +579,6 @@ class RecipeDialog(QDialog):
 
         main_layout.addWidget(ref_container)
 
-    def _on_resample_target_changed(self, target_name: str):
-        # Legacy/Unused
-        pass 
-
     def _set_param_text(self, param_name: str, text: str):
         """Write ``text`` in the field of a parameter."""
         widget = self.input_widgets.get(param_name)
@@ -648,32 +654,45 @@ class RecipeDialog(QDialog):
         widget.setText(before + text + after)
         widget.setCursorPosition(len(before) + len(text))
 
-    def _check_oversample(self, target_name):
-        """Checks if the target session has a finer grid than the current one."""
-        if not hasattr(self, 'oversample_warning_label'): return
-        if not target_name:
-            self.oversample_warning_label.setVisible(False)
+    def _check_oversample(self, target_name: str):
+        """Show the warning of *Resample on Grid* if the pixels of the target
+        session are narrower than those of this one, where the two overlap."""
+        shown = self._is_finer(target_name.strip())
+        label = self.oversample_warning_label
+        if shown == (not label.isHidden()):
             return
-            
+        label.setVisible(shown)
+        if self.isVisible():
+            # The dialog makes room for the line (or gives it back): the list
+            # of the sessions below was squeezed
+            cast(QLayout, cast(QWidget, label.parentWidget()).layout()).activate()
+            cast(QLayout, self.layout()).activate()
+            self.adjustSize()
+
+    def _is_finer(self, target_name: str) -> bool:
+        """Whether the median pixel width of the session ``target_name``, in
+        nm, is below that of the spectrum, both over their common range (the
+        width of a pixel changes with wavelength, and the ranges may differ).
+        False without such a session or a common range."""
+        histories = getattr(self.parent_window, 'session_histories', [])
+        target = next((h.current_state.spec for h in histories
+                       if h.display_name == target_name), None)
+        spec = self.session.spec
+        if spec is None or target is None:
+            return False
         try:
-            target_hist = None
-            if self.parent_window:
-                for hist in self.parent_window.session_histories:
-                    if hist.display_name == target_name:
-                        target_hist = hist
-                        break
-            if not target_hist:
-                self.oversample_warning_label.setVisible(False)
-                return
-            
-            current_points = len(self.session.spec.x)
-            target_points = len(target_hist.current_state.spec.x)
-            if target_points > current_points:
-                self.oversample_warning_label.setVisible(True)
-            else:
-                self.oversample_warning_label.setVisible(False)
-        except (AttributeError, TypeError):
-            self.oversample_warning_label.setVisible(False)
+            x, x_t = spec.x.to_value(au.nm), target.x.to_value(au.nm)
+            width = (spec.xmax - spec.xmin).to_value(au.nm)
+            width_t = (target.xmax - target.xmin).to_value(au.nm)
+        except au.UnitConversionError:
+            return False    # an axis in velocity: the recipe fails on it
+        common = (x >= np.nanmin(x_t)) & (x <= np.nanmax(x_t))
+        common_t = (x_t >= np.nanmin(x)) & (x_t <= np.nanmax(x))
+        if not common.any() or not common_t.any():
+            return False
+        # The margin leaves out the rounding between two copies of one grid
+        return bool(np.nanmedian(width_t[common_t])
+                    < (1 - 1e-3) * np.nanmedian(width[common]))
 
     def _current_value(self, param_name: str):
         """Text and placeholder of a parameter whose default is

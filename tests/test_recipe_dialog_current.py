@@ -82,6 +82,7 @@ def _window_with(*names):
     class History:
         def __init__(self, name):
             self.display_name = name
+            self.current_state = _session()
 
     window = QWidget()
     window.session_histories = [History("my session")] + [History(n) for n in names]
