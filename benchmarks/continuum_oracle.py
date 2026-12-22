@@ -48,7 +48,7 @@ RESULT = ROOT / "benchmarks" / "results" / "continuum_oracle.json"
 CONFIGS = {
     "plain": None,
     "divide": TemplateOptions("divide"),
-    "hybrid": TemplateOptions("hybrid"),
+    "hybrid": TemplateOptions("hybrid", curvature=0.03),
 }
 
 

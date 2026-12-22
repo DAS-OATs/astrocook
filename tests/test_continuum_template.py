@@ -163,3 +163,47 @@ def test_options_checked():
     with pytest.raises(ValueError, match="forest_stiffness"):
         fp.first_pass_arrays(x, x, x, x, x, 9000.0, Z_EM, forest_stiffness=0.05,
                              template=ct.TemplateOptions())
+
+
+def _forest_spectrum():
+    """A blue continuum under a dense, saturated forest and a bare red
+    side, without noise."""
+    x = _grid(105.0, 140.0)
+    truth = 2.0 * (x / x[0]) ** -1.0
+    rng = np.random.default_rng(3)
+    v = C_KMS * np.log(x / x[0])
+    v_lya = C_KMS * np.log(121.567 * (1 + Z_EM) / x[0])
+    tau = np.zeros(len(x))
+    for v0, t0 in zip(rng.uniform(0, v_lya, 350), rng.exponential(3.0, 350), strict=True):
+        tau += t0 * np.exp(-0.5 * ((v - v0) / 40.0) ** 2)
+    return x, truth, truth * np.exp(-tau), v < v_lya
+
+
+def test_envelope_starts_the_forest_on_its_continuum():
+    x, truth, y, blue = _forest_spectrum()
+    dy = 0.01 * truth
+    good = np.ones(len(x), bool)
+    rms = {}
+    for envelope in (False, True):
+        sp = fp._make_spline(x, Z_EM, None, envelope=envelope)
+        assert sp.pending is envelope
+        sp.start(y, dy, good)
+        d = sp() / truth - 1.0
+        rms[envelope] = np.sqrt(np.mean(d[blue] ** 2))
+        assert np.sqrt(np.mean(d[~blue] ** 2)) < 0.05
+    assert rms[True] < 0.1
+    assert rms[True] < 0.5 * rms[False]
+
+
+def test_envelope_only_until_the_forest_is_fitted():
+    x, truth, y, blue = _forest_spectrum()
+    sp = fp._make_spline(x, Z_EM, None, envelope=True)
+    sp.start(y, 0.01 * truth, np.ones(len(x), bool))
+    w, wy = np.ones(len(x)), y.copy()
+    w1, wy1 = sp.with_envelope(w, wy)
+    assert np.count_nonzero(w1[blue]) == len(sp.envelope_at) > 5
+    np.testing.assert_array_equal(w1[~blue], w[~blue])
+    np.testing.assert_allclose(wy1[sp.envelope_at] / w1[sp.envelope_at], sp.envelope_y)
+    sp.pending = False
+    w2, wy2 = sp.with_envelope(w, wy)
+    assert w2 is w and wy2 is wy
