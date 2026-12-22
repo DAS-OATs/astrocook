@@ -8,7 +8,7 @@ from numpy.polynomial.polynomial import polyfit
 from scipy.interpolate import interp1d
 from scipy.ndimage import gaussian_filter1d, label, median_filter
 from scipy.stats import binned_statistic
-from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple
 
 from astrocook.core.atomic_data import ATOM_DATA, get_multiplet_velocity_lags, STANDARD_MULTIPLETS, xem_d
 from astrocook.core.structures import DataColumn, SpectrumData 
@@ -263,11 +263,36 @@ def rebin_spectrum(
     ) -> Tuple[au.Quantity, au.Quantity, au.Quantity, au.Quantity, au.Quantity,
                Optional[np.ndarray]]:
     """
+    The rebinning of :func:`rebin_with_columns`, without other columns than
+    the resolution.
+    """
+    return rebin_with_columns(x_in, xmin_in, xmax_in, spec_data, xstart, xend,
+                              dx, calc_unit, kappa, filling)[0]
+
+
+def rebin_with_columns(
+        x_in: au.Quantity, xmin_in: au.Quantity, xmax_in: au.Quantity,
+        spec_data: SpectrumData,
+        xstart: Optional[au.Quantity], xend: Optional[au.Quantity],
+        dx: au.Quantity, calc_unit: au.Unit,
+        kappa: Optional[float], filling: float,
+        mean_columns: Sequence[str] = ()
+    ) -> Tuple[Tuple[au.Quantity, au.Quantity, au.Quantity, au.Quantity, au.Quantity,
+                     Optional[np.ndarray]],
+               Dict[str, np.ndarray]]:
+    """
     High-performance vectorized rebinning (Inverse/Drizzle method)
     with optional local sigma clipping (single pass, upward only): pixels
     more than ``kappa`` sigma above a running median of the input pixels
     (spikes) are rejected; absorption features are never clipped, and a bin
     is never emptied by the clipping.
+
+    Returns the new ``x``, ``xmin``, ``xmax``, ``y``, ``dy`` and resolving
+    power (None without the column ``resol``), and the auxiliary columns
+    named in ``mean_columns``, each the linear mean of its input pixels with
+    the weights of the flux, over the pixels that the clipping of the flux
+    keeps (F190). A pixel whose value is not finite does not enter the mean
+    of its column; a new pixel with none is NaN.
     """
     # 1. Prepare Units and Arrays
     xunit_target = dx.unit
@@ -306,6 +331,9 @@ def rebin_spectrum(
         col = spec_data.aux_cols['resol']
         resol_val = column_to_resolving_power(col.values, col.unit)
 
+    mean_vals = {name: np.asarray(spec_data.aux_cols[name].values, dtype=float)
+                 for name in mean_columns}
+
     # Initial Mask (NaNs and bad pixels)
     valid_mask = np.isfinite(y_val) & (xmax_in_val > xmin_in_val) & (dy_val > 0)
     
@@ -331,6 +359,8 @@ def rebin_spectrum(
             den_res = np.zeros(N_out)
         else:
             num_res, den_res = None, None
+        # Weighted sum and sum of the weights of each of the mean columns
+        means = {name: (np.zeros(N_out), np.zeros(N_out)) for name in mean_vals}
 
         max_span = np.max(idx_end - idx_start) if len(idx_start) > 0 else 0
         
@@ -369,11 +399,17 @@ def rebin_spectrum(
                     inv_r_sq = 1.0 / (res_v[valid_sub][valid_res]**2)
                     np.add.at(num_res, bin_idx[valid_res], w_res * inv_r_sq)
                     np.add.at(den_res, bin_idx[valid_res], w_res)
-            
-        return num, den, var, num_res, den_res
+
+            for name, (num_col, den_col) in means.items():
+                col_v = mean_vals[name][mask_in][valid_sub]
+                ok = np.isfinite(col_v)
+                np.add.at(num_col, bin_idx[ok], col_v[ok] * weights[ok])
+                np.add.at(den_col, bin_idx[ok], weights[ok])
+
+        return num, den, var, num_res, den_res, means
 
     # --- PASS 1: Consensus ---
-    num1, den1, _, num_res1, den_res1 = _drizzle_pass(valid_mask)
+    num1, den1, _, num_res1, den_res1, _ = _drizzle_pass(valid_mask)
     
     # --- LOCAL CLIPPING (single pass, upward only) ---
     # Each pixel is compared with a running median of the input pixels
@@ -402,7 +438,8 @@ def rebin_spectrum(
         valid_mask = valid_mask & ~is_outlier
 
     # --- PASS 2: Final Rebinning ---
-    num_final, den_final, var_final, num_res_final, den_res_final = _drizzle_pass(valid_mask)
+    num_final, den_final, var_final, num_res_final, den_res_final, means_final = \
+        _drizzle_pass(valid_mask)
 
     # Never empty a bin by clipping: where all the pixels of a bin were
     # rejected, keep the one closest to the running median
@@ -416,7 +453,7 @@ def rebin_spectrum(
                 cand = out_idx[bin_of == b]
                 if len(cand):
                     valid_mask[cand[np.argmin(score[cand])]] = True
-            num_final, den_final, var_final, num_res_final, den_res_final = \
+            num_final, den_final, var_final, num_res_final, den_res_final, means_final = \
                 _drizzle_pass(valid_mask)
 
     # Finalize Output
@@ -438,6 +475,12 @@ def rebin_spectrum(
         inv_r_sq_out = num_res_final[valid_res_out] / den_res_final[valid_res_out]
         resol_out[valid_res_out] = 1.0 / np.sqrt(inv_r_sq_out)
 
+    columns_out = {}
+    for name, (num_col, den_col) in means_final.items():
+        has = den_col > 0
+        columns_out[name] = np.full(N_out, np.nan)
+        columns_out[name][has] = num_col[has] / den_col[has]
+
     # Reconstruct Quantities
     x_out = au.Quantity(x_out_val, xunit_target)
     xmin_out = au.Quantity(edges_out[:-1], xunit_target)
@@ -445,7 +488,7 @@ def rebin_spectrum(
     y_out = au.Quantity(y_out_val, spec_data.y.unit)
     dy_out = au.Quantity(dy_out_val, spec_data.y.unit)
     
-    return x_out, xmin_out, xmax_out, y_out, dy_out, resol_out
+    return (x_out, xmin_out, xmax_out, y_out, dy_out, resol_out), columns_out
 
 def running_mean(y: np.ndarray, h: int) -> np.ndarray:
     """

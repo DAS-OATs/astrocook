@@ -1,11 +1,13 @@
 import logging
-from typing import Any, Dict, Optional, Set
+from typing import Any, Dict, Optional, Set, cast
 import html
 import webbrowser
+import astropy.units as au
+import numpy as np
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QFrame, QGridLayout, QLabel, QLineEdit, QCheckBox,
     QPushButton, QDialogButtonBox, QWidget, QComboBox, QMessageBox, QVBoxLayout, QApplication,
-    QFileDialog, QHBoxLayout
+    QFileDialog, QHBoxLayout, QScrollArea, QLayout
 )
 from PySide6.QtGui import QIntValidator, QDoubleValidator
 from PySide6.QtCore import Qt, QLocale, Signal, QEvent
@@ -22,6 +24,12 @@ logger = logging.getLogger(__name__)
 LABEL_WIDTH = 340
 #: Width of the description of the recipe (points), the label and the field
 DIALOG_TEXT_WIDTH = LABEL_WIDTH + 260
+#: Height of the buttons that choose a session, and how many are shown
+#: before their list scrolls
+SESSION_BUTTON_HEIGHT = 36
+SESSIONS_SHOWN = 6
+#: Width of the texts of a dialog whose labels are above their fields
+STACKED_WIDTH = 480
 
 class RecipeDialog(QDialog):
     """
@@ -147,16 +155,29 @@ class RecipeDialog(QDialog):
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(15) 
 
+        # Resample has one parameter: its label above the field, both as wide
+        # as the description and the list of sessions below (F202)
+        stacked = self.recipe_name == 'resample'
+
         # 1. Description
         if self.schema.details:
             desc_label = QLabel(self.schema.details)
             desc_label.setWordWrap(True)
             desc_label.setMaximumWidth(DIALOG_TEXT_WIDTH)
+            if stacked:
+                # A fixed width: the height of the wrapped text, and of the
+                # dialog, comes out right
+                desc_label.setFixedWidth(STACKED_WIDTH)
             main_layout.addWidget(desc_label)
 
         # 2. Parameters Form
         form_widget = QWidget()
         form_layout = QFormLayout(form_widget)
+        if stacked:
+            form_layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+            form_layout.setFieldGrowthPolicy(
+                QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            form_layout.setContentsMargins(0, 0, 0, 0)
         
         params = self.schema.params
         if not params:
@@ -182,7 +203,7 @@ class RecipeDialog(QDialog):
                 # label wraps, so that the dialog keeps a reasonable width
                 label = QLabel(f"{param_doc.rstrip('.')}:")
                 label.setWordWrap(True)
-                label.setFixedWidth(LABEL_WIDTH)
+                label.setFixedWidth(STACKED_WIDTH if stacked else LABEL_WIDTH)
                 # As rich text, which Qt wraps (a plain one is one line)
                 tooltip = f"<p>{html.escape(param_doc)}</p>"
                 label.setToolTip(tooltip)
@@ -232,10 +253,19 @@ class RecipeDialog(QDialog):
                             self._last_focused_widget = widget
 
         if self.recipe_name == 'resample':
-            self.oversample_warning_label = QLabel("⚠️ **Warning:** Target grid is finer. This will oversample the data.")
-            self.oversample_warning_label.setStyleSheet(f"color: {themed(WARNING)};") 
+            self.oversample_warning_label = QLabel(
+                "⚠️ Warning: Target grid is finer. This will oversample the data.")
+            self.oversample_warning_label.setTextFormat(Qt.TextFormat.PlainText)
+            self.oversample_warning_label.setWordWrap(True)
+            self.oversample_warning_label.setFixedWidth(STACKED_WIDTH)
+            self.oversample_warning_label.setStyleSheet(f"color: {themed(WARNING)};")
             self.oversample_warning_label.setVisible(False)
             form_layout.addRow(self.oversample_warning_label)
+            # Typed, chosen with a button of the list, or filled in by the
+            # caller of the dialog
+            target = self.input_widgets['target_session']
+            target.textChanged.connect(self._check_oversample)
+            self._check_oversample(target.text())
 
         main_layout.addWidget(form_widget)
 
@@ -275,6 +305,22 @@ class RecipeDialog(QDialog):
         # window, as if the recipe had already run)
         self.raise_()
         self.activateWindow()
+
+    def _session_list_area(self, buttons: QWidget) -> QWidget:
+        """``buttons``, the list of the sessions, scrollable if there are
+        more than :data:`SESSIONS_SHOWN`."""
+        if len(self.session_alias_map) <= SESSIONS_SHOWN:
+            return buttons
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        area.setWidget(buttons)
+        area.setFixedHeight(SESSIONS_SHOWN * (SESSION_BUTTON_HEIGHT + 6))
+        # No horizontal bar: the area is as wide as the longest name
+        area.setMinimumWidth(buttons.sizeHint().width()
+                             + area.verticalScrollBar().sizeHint().width())
+        return area
 
     def _session_param(self):
         """The parameter of the recipe that names an open session, or None."""
@@ -361,21 +407,22 @@ class RecipeDialog(QDialog):
             title = QLabel(title_text)
             ref_layout.addWidget(title)
             
-            sess_grid_widget = QWidget()
-            sess_grid = QGridLayout(sess_grid_widget)
-            sess_grid.setSpacing(6)
-            
             if not self.session_alias_map:
                 ref_layout.addWidget(QLabel("(No other sessions open)"))
             else:
-                row, col = 0, 0
-                max_cols = 3
+                # One per row, as wide as the dialog and tall enough to be
+                # clicked (F202: three columns of small buttons)
+                sess_list_widget = QWidget()
+                sess_list = QVBoxLayout(sess_list_widget)
+                sess_list.setSpacing(6)
+                sess_list.setContentsMargins(0, 0, 0, 0)
                 sorted_aliases = sorted(self.session_alias_map.items(), key=lambda item: int(item[0][1:]))
                 
                 for alias, full_name in sorted_aliases:
                     button = QPushButton(full_name) 
                     button.setText(f"{alias} ({full_name})")
-                    button.setStyleSheet("text-align: left; padding: 5px;")
+                    button.setStyleSheet("text-align: left; padding: 6px 12px;")
+                    button.setMinimumHeight(SESSION_BUTTON_HEIGHT)
                     
                     # On click, the name goes in the parameter of the session
                     # (F105: it went to a field 'expression' that these
@@ -383,13 +430,9 @@ class RecipeDialog(QDialog):
                     button.clicked.connect(
                         lambda checked=False, t=full_name, p=session_param.name:
                         self._set_param_text(p, t))
-                    
-                    sess_grid.addWidget(button, row, col)
-                    col += 1
-                    if col >= max_cols:
-                        col = 0; row += 1
+                    sess_list.addWidget(button)
                 
-                ref_layout.addWidget(sess_grid_widget)
+                ref_layout.addWidget(self._session_list_area(sess_list_widget))
 
         # --- BLOCK 2: DELETE ---
         elif self.recipe_name == "delete":
@@ -536,10 +579,6 @@ class RecipeDialog(QDialog):
 
         main_layout.addWidget(ref_container)
 
-    def _on_resample_target_changed(self, target_name: str):
-        # Legacy/Unused
-        pass 
-
     def _set_param_text(self, param_name: str, text: str):
         """Write ``text`` in the field of a parameter."""
         widget = self.input_widgets.get(param_name)
@@ -615,32 +654,45 @@ class RecipeDialog(QDialog):
         widget.setText(before + text + after)
         widget.setCursorPosition(len(before) + len(text))
 
-    def _check_oversample(self, target_name):
-        """Checks if the target session has a finer grid than the current one."""
-        if not hasattr(self, 'oversample_warning_label'): return
-        if not target_name:
-            self.oversample_warning_label.setVisible(False)
+    def _check_oversample(self, target_name: str):
+        """Show the warning of *Resample on Grid* if the pixels of the target
+        session are narrower than those of this one, where the two overlap."""
+        shown = self._is_finer(target_name.strip())
+        label = self.oversample_warning_label
+        if shown == (not label.isHidden()):
             return
-            
+        label.setVisible(shown)
+        if self.isVisible():
+            # The dialog makes room for the line (or gives it back): the list
+            # of the sessions below was squeezed
+            cast(QLayout, cast(QWidget, label.parentWidget()).layout()).activate()
+            cast(QLayout, self.layout()).activate()
+            self.adjustSize()
+
+    def _is_finer(self, target_name: str) -> bool:
+        """Whether the median pixel width of the session ``target_name``, in
+        nm, is below that of the spectrum, both over their common range (the
+        width of a pixel changes with wavelength, and the ranges may differ).
+        False without such a session or a common range."""
+        histories = getattr(self.parent_window, 'session_histories', [])
+        target = next((h.current_state.spec for h in histories
+                       if h.display_name == target_name), None)
+        spec = self.session.spec
+        if spec is None or target is None:
+            return False
         try:
-            target_hist = None
-            if self.parent_window:
-                for hist in self.parent_window.session_histories:
-                    if hist.display_name == target_name:
-                        target_hist = hist
-                        break
-            if not target_hist:
-                self.oversample_warning_label.setVisible(False)
-                return
-            
-            current_points = len(self.session.spec.x)
-            target_points = len(target_hist.current_state.spec.x)
-            if target_points > current_points:
-                self.oversample_warning_label.setVisible(True)
-            else:
-                self.oversample_warning_label.setVisible(False)
-        except (AttributeError, TypeError):
-            self.oversample_warning_label.setVisible(False)
+            x, x_t = spec.x.to_value(au.nm), target.x.to_value(au.nm)
+            width = (spec.xmax - spec.xmin).to_value(au.nm)
+            width_t = (target.xmax - target.xmin).to_value(au.nm)
+        except au.UnitConversionError:
+            return False    # an axis in velocity: the recipe fails on it
+        common = (x >= np.nanmin(x_t)) & (x <= np.nanmax(x_t))
+        common_t = (x_t >= np.nanmin(x)) & (x_t <= np.nanmax(x))
+        if not common.any() or not common_t.any():
+            return False
+        # The margin leaves out the rounding between two copies of one grid
+        return bool(np.nanmedian(width_t[common_t])
+                    < (1 - 1e-3) * np.nanmedian(width[common]))
 
     def _current_value(self, param_name: str):
         """Text and placeholder of a parameter whose default is
