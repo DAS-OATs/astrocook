@@ -130,8 +130,46 @@ def telluric_options(variant, truth):
     }[key]
 
 
+def template_options(name):
+    """The options of the continuum on the template (PR 7e.4-bis, section
+    15) from the second part of a variant ``<variant>+<name>``: ``divide`` or
+    ``hybrid``, then any of ``_f<km/s>`` (the knots of the forest and of the
+    Ly-b region), ``_r<km/s>`` (of the red side), ``_c<sigma>`` (the prior on
+    the curvature; ``_c0``: off), ``_k`` or ``_n`` (the knots of the emission
+    lines kept, or not, in the span of a damped component)."""
+    from astrocook.fitting.continuum_template import TemplateOptions
+    mode, *rest = name.split("_")
+    opts = TemplateOptions(mode)
+    knots = dict(opts.knots_kms)
+    curvature, keep = opts.curvature, opts.keep_line_knots
+    for part in rest:
+        if part in ("k", "n"):
+            keep = part == "k"
+            continue
+        value = float(part[1:])
+        if part[0] == "f":
+            knots.update(forest=value, lyb=value)
+        elif part[0] == "r":
+            knots["red"] = value
+        elif part[0] == "c":
+            curvature = value or None
+        else:
+            raise ValueError(f"unknown option {part!r} of the template")
+    return TemplateOptions(mode, knots_kms=tuple(knots.items()), curvature=curvature,
+                           keep_line_knots=keep)
+
+
 def _variant(name):
-    """A variant of the list, or ``fallback_stiff_<s>`` for any s."""
+    """A variant of the list, ``fallback_stiff_<s>`` for any s, or a
+    variant and the template (``fallback_dla+hybrid``)."""
+    if "+" in name:
+        base, tpl = name.split("+", 1)
+        try:
+            template_options(tpl)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(str(exc)) from exc
+        _variant(base)
+        return name
     if name in VARIANTS:
         return name
     for pre in ("fallback_stiffdone_", "fallback_stiff_"):
@@ -171,6 +209,10 @@ def strong_options(variant, truth, z_em):
 
 
 def _rule_args(variant, z_em, true_transmission=None, truth=None):
+    if "+" in variant:
+        base, tpl = variant.split("+", 1)
+        return dict(_rule_args(base, z_em, true_transmission, truth),
+                    template=template_options(tpl))
     if variant[len("fallback_"):] in STRONG_VARIANTS:
         if truth is None:
             raise ValueError(f"{variant}: the dev set only")
@@ -401,7 +443,7 @@ def run_dev_point(pt, cache):
                 frac_in_band=float(np.mean(band)), seconds=r.seconds, wall=wall,
                 forest_prior=r.forest_prior, forest_stiffness=r.forest_stiffness,
                 true_prior_transmission=t_prior,
-                tellurics=tellurics,
+                tellurics=tellurics, template=r.template,
                 strong=strong_metrics(r, truth, x, cont_true, dy, zone, inner, tmap, lam_fit, tl,
                                       z_used),
                 doublets=red_doublets(r, truth, x, zone == "red", t_tell),

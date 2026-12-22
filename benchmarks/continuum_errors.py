@@ -24,7 +24,8 @@ for each run and each set of pixels:
 The sets of pixels: the wings of the true damped components (absorption 1-90
 per cent), the forest and the Ly-b region outside their 1 per cent spans and
 the BAL troughs, the true BAL pixels of the red side, the red side outside
-them.
+them; since PR 7e.4-bis, the pixels within ``LINE_HALF_KMS`` of the peak of
+each emission line (at the true z_em).
 
 Usage: ``python benchmarks/continuum_errors.py --dumps fallback=DIR
 fallback_dla=DIR ...`` (the files ``<mock>_<rule>.npz`` in each DIR); writes
@@ -64,6 +65,9 @@ TAU0_BINS = ((0.0, 0.3), (0.3, 1.0), (1.0, 3.0))
 SIGMA_MIN = 3.0
 #: The edges of the spectrum left out (km/s), as in first_pass_step1.py
 EDGE_KMS = 300.0
+#: The emission lines (rest nm) and half the width of their set (km/s)
+EMISSION_NM = {"OVI": 103.2, "Ly_a": 121.567, "NV": 124.0, "SiIV": 139.8, "CIV": 154.9}
+LINE_HALF_KMS = 3000.0
 NAMES = ("dla", "r8900", "crowded_r8900", "subdla_lls", "base_z4.5", "bal")
 
 
@@ -104,6 +108,9 @@ def pixel_sets(t, regions):
     if bal.any():
         out["bal_red"] = inner & bal & (zone == "red")
         out["bal_forest"] = inner & bal & (zone != "red")
+    for k, lam in EMISSION_NM.items():
+        v0 = C_KMS * np.log(lam * (1 + t["truth"].z_em) / x[0])
+        out[f"line {k}"] = inner & (np.abs(v - v0) < LINE_HALF_KMS)
     return out
 
 
@@ -172,12 +179,14 @@ def main():
     ap.add_argument("--dumps", nargs="+", required=True, help="rule=DIR")
     ap.add_argument("--names", nargs="*", default=list(NAMES))
     ap.add_argument("--records", default=str(ROOT / "benchmarks" / "results"
-                                              / "first_pass_step1_strong.json"),
+                                              / "first_pass_step1_strong.json"), nargs="+",
                     help="the records of the runs (the BAL regions of each)")
     ap.add_argument("--output", default=str(RESULT))
     args = ap.parse_args()
     dirs = dict(d.split("=", 1) for d in args.dumps)
-    recs = {(r["name"], r["rule"]): r for r in json.loads(Path(args.records).read_text())["records"]}
+    files = [args.records] if isinstance(args.records, str) else args.records
+    recs = {(r["name"], r["rule"]): r for f in files
+            for r in json.loads(Path(f).read_text())["records"]}
     rows = []
     for name in args.names:
         t = truth_of(name)
