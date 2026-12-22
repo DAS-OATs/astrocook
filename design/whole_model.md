@@ -2809,6 +2809,25 @@ the emission is, and where it has no data it interpolates.
    changes from object to object: the Baldwin effect, the blueshift of
    CIV), sparse where the ratio is smooth (the forest, the continuum
    between the lines).
+   *Two variants* (22 December 2026): (a) the flux divided by the
+   composite, the spline on the ratio with the knots of item 3; (b) the
+   hybrid: the composite split into a smooth continuum and the profiles of
+   its emission lines (the profiles of the composite, not Gaussians), each
+   line with a free amplitude and velocity shift fitted on its visible
+   part (the red wing of Ly-a, the CIV outside the forest), a spline with
+   few knots for the rest. The reason for (b): the emission lines vary
+   from quasar to quasar (the equivalent width by a factor 2, the Baldwin
+   effect; the CIV shifted by 0-3000 km/s; z_em from a catalogue off by
+   hundreds of km/s), and where the data are missing (under a BAL, the
+   wing of a DLA) (a) imposes the amplitude and position of the
+   composite, while (b) measures them on this quasar and extrapolates a
+   peak of the right shape. About 12 parameters instead of dense knots;
+   the shifts give z_em (7b.3). The knots of item 3 then model only what
+   the profiles of the composite miss. Neither variant removes the error
+   of the forest on the scale of the knots (4-5 per cent at R 8900, the
+   degeneracy of the continuum with the free lines): there the remedies are
+   the Lyman series in step 3 (item 6) and the declared uncertainty (item
+   5).
 4. *An oracle* in the same PR: the continuum fitted with the true lines
    given, the ceiling of any continuum fitted with the lines, against which
    the template is read.
@@ -2818,6 +2837,10 @@ the emission is, and where it has no data it interpolates.
    error (13.6 item 2) and today no error bar carries it.
 6. *The continuum free in step 3* (5.6): the identifications, the Lyman
    series above all, constrain it.
+
+*The measure on real continua*: the mocks have synthetic continua; the
+twins and the development spectra (`astrocook-data`, aggregates only in
+this repository) say how much the composite helps on a real quasar.
 
 z_em: the template needs it; the mocks know it, a real spectrum has it from
 its catalogue or from 7b.3 (which can use the same template).
