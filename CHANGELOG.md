@@ -1,8 +1,8 @@
 ## [Unreleased]
 
-## [2.9.4] - 2026-12-18
+## [2.10.0] - 2026-12-22
 
-A release on 2.9.3 from the 2.8.x line (`release/2.8.x`) with the fixes of F195 ([#885](https://github.com/DAS-OATs/astrocook/issues/885)), F198 (#896), F199 (#897) and F200 (#899, #900), the co-addition of the telluric transmission (F190, #902) and the fixes of the interface F201-F203 (#904), cherry-picked from master (no phase 7).
+A minor release on 2.9.3 (a new behaviour of the co-addition, F190: until 22 December prepared as 2.9.4) from the 2.8.x line (`release/2.8.x`) with the fixes of F195 ([#885](https://github.com/DAS-OATs/astrocook/issues/885)), F198 (#896), F199 (#897) and F200 (#899, #900), the co-addition of the telluric transmission (F190, #902) and the fixes of the interface F201-F203 (#904) and F205 (#905), cherry-picked from master (no phase 7).
 
 **Numerical results.** Fitting, identification and the automatic pipelines are not touched. The normalization of a co-added spectrum has the tellurics when all its spectra have the column `telluric` and are not corrected (F190; flux, error and resolution unchanged). What changes besides is how some files are read: the 1D ESPRESSO products (S1D, not read before, and those corrected for the tellurics), a text file whose wavelength has no unit and values above 3000, a FITS table read by the generic loader whose wavelength has a `TUNIT`, the X-Shooter products (in nm, which were read ten times too blue) and the PypeIt spectra whose wavelength has a `TUNIT` other than Å. *File > Import Model...* of the transmission of an ESO product (ESPRESSO corrected for the tellurics, X-Shooter) now gives the transmission of its loader, on the grid of the spectrum. A spectrum in nm, a file with the unit of its axis, an exported CSV file and the archives are read as in 2.9.3.
 
