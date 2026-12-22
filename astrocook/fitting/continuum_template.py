@@ -401,6 +401,7 @@ class TemplateSpline(GlobalSpline):
             a[ns:, ns:] = cols.T @ wc
             rhs = np.concatenate([r_s, cols.T @ rp])
             self._set_prior()
+            assert self.prior_a is not None
             pa = self.prior_a[:, free].toarray()
             # The shift itself at its place on the grid: its prior in full
             sig = np.array([self._shift_sigma(i) for i in range(k)])
