@@ -662,3 +662,29 @@ def test_ft8_a_failed_recipe_says_the_waiting_one_did_not_run(ready, monkeypatch
     window._on_recipe_error(("Recipe Failed: estimate_auto", "no pixels", None))
     assert window._pending_recipe is None
     assert "refit_all did not run" in shown[-1]["text"]
+
+
+@pytest.mark.parametrize("cut", [True, False])
+def test_apply_expression_says_what_it_resampled(window, monkeypatch, qtbot, cut):
+    """F203: the columns of a session on another grid are resampled, and a
+    dialog says which; on the same grid there is none."""
+    window.open_session_from_path(str(SESSION_FILE))
+    qtbot.wait(50)
+    other, active = window.session_histories[0], window.active_history
+    assert other is not active
+    if cut:
+        state = other.current_state
+        middle = float(np.median(state.spec.x.value))
+        other.add_state(state.with_new_spectrum(state.spec.split(f"x > {middle}")))
+    messages = _messages(window, monkeypatch)
+    before = len(active.states)
+    window._on_recipe_requested("edit", "apply_expression",
+                                {"target_col": "diff", "expression": "F - s1.F"},
+                                {"s1": other.display_name})
+    qtbot.waitUntil(lambda: len(active.states) > before and window.progress_dialog is None,
+                    timeout=60000)
+    qtbot.wait(50)
+    said = [m for m in messages if "Resampled" in str(m)]
+    assert bool(said) == cut
+    if cut:
+        assert f"F of '{other.display_name}' (s1)" in said[0]["text"]

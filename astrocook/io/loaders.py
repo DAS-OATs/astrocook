@@ -53,6 +53,34 @@ def _x_unit_heuristics(x_arr: np.ndarray) -> au.Unit:
         x_unit = au.nm
     return x_arr, x_unit
 
+def _axis_in_nm(x_arr: np.ndarray, unit_text, where: str, nm_below_3000: bool = False):
+    """The axis of a table in the unit of its file (``TUNITn``), as
+    ``(x, unit)`` (F200, as F195 did for the generic loader): converted to
+    nm, except an axis in Å, which is left to :func:`_x_unit_heuristics`
+    (in nm above 3000, as before: the numbers of the files already read
+    right do not change). Without a unit, or with one that is not a length
+    or cannot be read, the heuristic (Å, in nm above 3000), as before; with
+    ``nm_below_3000`` the values below 3000 are taken in nm instead (the rule
+    of :func:`tables.default_axis_unit`; the X-Shooter loader, F200: the ESO
+    products give the axis in nm, 300-2500)."""
+    unit = tables._fits_unit(unit_text)
+    if unit is None or unit.physical_type != 'length':
+        below = "nm" if nm_below_3000 else "Angstrom"
+        if unit_text is not None and str(unit_text).strip():
+            logger.info(f"The unit of the wavelength in {where} ({unit_text!r}) "
+                        "cannot be read as a length: the wavelength is taken in "
+                        f"Angstrom above 3000, in {below} below.")
+        if nm_below_3000 and not np.nanmedian(np.asarray(x_arr, dtype=float)) > 3000:
+            return np.asarray(x_arr, dtype=float), au.nm
+        return _x_unit_heuristics(x_arr)
+    if unit == au.Angstrom:
+        return _x_unit_heuristics(x_arr)
+    x = np.asarray(x_arr, dtype=float)
+    if unit == au.nm:
+        return x, au.nm
+    return (x * unit).to_value(au.nm), au.nm
+
+
 def _flux_unit(text, where: str):
     """The unit of the flux read in a header (``BUNIT``, ``TUNITn``), or the
     arbitrary flux of Astrocook if there is none or it cannot be read (phase
@@ -120,6 +148,11 @@ def detect_file_format(file_path: str) -> str:
             # its wavelength in micron as Å, its flux not corrected, no error)
             if _is_espresso_telluric_corr(hdul):
                 return "espresso_telluric_corr"
+
+            # 3.6 ESPRESSO 1D product not corrected for the tellurics
+            # (S1D_*, F198: the generic loader knew no column wavelength)
+            if _espresso_s1d_columns(hdul) is not None:
+                return "espresso_s1d"
 
             # 4. X-Shooter Binary Table (Standard ESO)
             instrume = hdul[0].header.get('INSTRUME', '').upper()
@@ -310,8 +343,8 @@ def load_pypeit_coadd(file_path: str, **kwargs) -> SpectrumData:
     dy = dy[sort_idx]
     mask_in = mask_in[sort_idx]
 
-    # 3. Units
-    x, x_unit = _x_unit_heuristics(x)
+    # 3. Units (the TUNIT of wave; without one, the heuristic: F200)
+    x, x_unit = _axis_in_nm(x, data['wave'].unit, "the TUNIT of wave")
     # Arbitrary (PR 8-bis: dimensionless); the unit of a fluxed spectrum
     # (FLUXED) waits for a sample file
     y_unit = ARBITRARY_FLUX
@@ -340,6 +373,7 @@ def load_pypeit_spec1d_multi(file_path: str, **kwargs) -> SpectrumData:
     Stitches echelle orders (extensions named 'ORDERxxxx') into one structure.
     """
     x_list, y_list, dy_list, mask_list, order_list = [], [], [], [], []
+    wave_unit = None  # the TUNIT of OPT_WAVE of the first order (F200)
 
     with fits.open(file_path) as hdul:
         meta = dict(hdul[0].header)
@@ -362,6 +396,8 @@ def load_pypeit_spec1d_multi(file_path: str, **kwargs) -> SpectrumData:
                 if 'OPT_WAVE' not in data.names: continue
 
                 wave = data['OPT_WAVE']
+                if wave_unit is None:
+                    wave_unit = hdu.columns['OPT_WAVE'].unit
                 flux = data['OPT_FLAM'] # Flux density
 
                 # Error (SIG preferred)
@@ -404,8 +440,8 @@ def load_pypeit_spec1d_multi(file_path: str, **kwargs) -> SpectrumData:
     q = q[sort_idx]
     o = o[sort_idx]
 
-    # Units
-    x, x_unit = _x_unit_heuristics(x)        
+    # Units (the TUNIT of OPT_WAVE; without one, the heuristic: F200)
+    x, x_unit = _axis_in_nm(x, wave_unit, "the TUNIT of OPT_WAVE")
     # Arbitrary (PR 8-bis: dimensionless); OPT_FLAM of a fluxed spectrum
     # waits for a sample file
     y_unit = ARBITRARY_FLUX
@@ -442,7 +478,8 @@ def load_pypeit_stack(file_path: str, **kwargs) -> SpectrumData:
 
     # 1. Wavelength
     x = row['wave_stack']
-    x, x_unit = _x_unit_heuristics(x)
+    # The TUNIT of wave_stack; without one, the heuristic (F200)
+    x, x_unit = _axis_in_nm(x, t['wave_stack'].unit, "the TUNIT of wave_stack")
 
     # 2. Flux
     y = row['flux_stack']
@@ -515,8 +552,10 @@ def load_pypeit_tellmodel(file_path: str, **kwargs) -> SpectrumData:
         dy = dy[sort_idx]
         obj_model = obj_model[sort_idx]
 
-        # Extract Units (Heuristic will convert Angstroms to nm if needed)
-        x, x_unit = _x_unit_heuristics(x)
+        # The TUNIT of WAVE; without one, the heuristic (Angstrom, in nm
+        # above 3000; F200)
+        x, x_unit = _axis_in_nm(x, hdul['MODEL'].columns['WAVE'].unit,
+                                "the TUNIT of WAVE")
         y_unit = au.dimensionless_unscaled
 
         # Build Core Columns
@@ -1050,6 +1089,88 @@ def load_espresso_telluric_corr(file_path: str, **kwargs) -> SpectrumData:
         )
 
 
+#: The flux and error of an ESPRESSO S1D product, in order of preference:
+#: the flux-calibrated ones (``*_FLUXCAL_*``), then the others (F198)
+ESPRESSO_S1D_FLUX = (('flux_cal', 'error_cal'), ('flux', 'error'))
+
+
+def _espresso_s1d_columns(hdul) -> Optional[Tuple[str, str]]:
+    """The names of the flux and of the error of a 1D product of the ESPRESSO
+    pipeline (``INSTRUME = ESPRESSO``, the first extension a table with
+    ``wavelength``, and ``flux_cal``-``error_cal`` or ``flux``-``error``),
+    or None if the file is not one. The product corrected by Molecfit
+    (with ``TELLURIC_DATA``) has a loader of its own."""
+    if 'ESPRESSO' not in str(hdul[0].header.get('INSTRUME', '')).upper():
+        return None
+    if len(hdul) < 2 or not isinstance(hdul[1], fits.BinTableHDU):
+        return None
+    if 'TELLURIC_DATA' in {h.name.upper() for h in hdul}:
+        return None
+    cols = {c.name.lower(): c.name for c in hdul[1].columns}
+    if 'wavelength' not in cols:
+        return None
+    for flux, error in ESPRESSO_S1D_FLUX:
+        if flux in cols and error in cols:
+            return cols[flux], cols[error]
+    return None
+
+
+@register_loader("espresso_s1d")
+def load_espresso_s1d(file_path: str, **kwargs) -> SpectrumData:
+    """
+    Loader of the 1D products of the ESPRESSO pipeline not corrected for the
+    tellurics (``*_S1D_*.fits``, e.g. ``S1D_SKYSUB_FLUXCAL_A``; F198), the
+    counterpart of :func:`load_espresso_telluric_corr`.
+
+    The first extension holds the spectrum: ``wavelength`` (the frame of
+    the product, barycentric; in its ``TUNIT``, Å without one), and the
+    flux with its error, ``flux_cal`` and ``error_cal`` if the file has
+    them, otherwise ``flux`` and ``error`` (in the ``TUNIT`` of the flux;
+    arbitrary units without one). The other columns are not read. A pixel
+    whose error is zero or not finite is not valid: its error is set to
+    infinity (the rule of :func:`load_fits_image_1d` and of ``ivar = 0``;
+    the pipeline writes flux and error 0 where it has no data). The pixels
+    without a finite wavelength or flux are dropped.
+    """
+    with fits.open(file_path) as hdul:
+        names = _espresso_s1d_columns(hdul)
+        if names is None:
+            raise ValueError(f"{os.path.basename(file_path)} is not an ESPRESSO S1D "
+                             "product: its first extension has no wavelength with "
+                             "flux_cal and error_cal (or flux and error).")
+        flux_name, error_name = names
+        header = hdul[0].header
+        table = tables._hdu_table(hdul[1])
+        x_name = tables.find_column(table, ['wavelength'])
+        if x_name is None or flux_name not in table.colnames \
+                or error_name not in table.colnames:
+            raise ValueError(f"{os.path.basename(file_path)}: the columns of the "
+                             "spectrum are not one value per pixel.")
+        wave = table[x_name]
+        x_file_unit = known_unit(wave.unit) or au.Angstrom
+        x = (np.asarray(wave, dtype=float) * x_file_unit).to_value(au.nm)
+        y = np.asarray(table[flux_name], dtype=float)
+        dy = np.asarray(table[error_name], dtype=float)
+        y_unit = _flux_unit(hdul[1].columns[flux_name].unit,
+                            f"the TUNIT of {flux_name}")
+        meta = dict(header)
+
+    invalid = ~np.isfinite(dy) | (dy == 0)
+    dy[invalid] = np.inf
+    order = np.argsort(x, kind='stable')
+    x, y, dy = x[order], y[order], dy[order]
+    keep = np.isfinite(x) & (x > 0) & np.isfinite(y)
+    x, y, dy = x[keep], y[keep], dy[keep]
+
+    xmin_col, xmax_col = _auto_limits(x, au.nm)
+    meta['ORIGIN'] = 'espresso_s1d_loader'
+    meta['FILENAME'] = file_path
+    return SpectrumData(
+        x=DataColumn(x, au.nm, "Wavelength"), xmin=xmin_col, xmax=xmax_col,
+        y=DataColumn(y, y_unit, "Flux"), dy=DataColumn(dy, y_unit, "Error"),
+        aux_cols={}, meta=meta)
+
+
 @register_loader("xshooter_fits")
 def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
     """
@@ -1072,9 +1193,10 @@ def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
         cols = data.columns.names
 
         # Wavelength
-        if 'WAVE' in cols: x = data['WAVE']
-        elif 'LAMBDA' in cols: x = data['LAMBDA']
+        if 'WAVE' in cols: x_name = 'WAVE'
+        elif 'LAMBDA' in cols: x_name = 'LAMBDA'
         else: raise ValueError("Could not find wavelength column (WAVE/LAMBDA)")
+        x = data[x_name]
 
         # Flux
         if 'FLUX' in cols: y = data['FLUX']
@@ -1091,8 +1213,12 @@ def load_xshooter_fits(file_path: str, **kwargs) -> SpectrumData:
         if y.ndim > 1: y = y.flatten()
         if dy.ndim > 1: dy = dy.flatten()
 
-        # 2. Units 
-        x, x_unit = _x_unit_heuristics(x)
+        # 2. Units: the TUNIT of the axis (the ESO products give WAVE in nm);
+        # without one, nm below 3000, Angstrom above (F200: the TUNIT was
+        # ignored, and an axis in nm was read as Angstrom, ten times too
+        # blue; Guido, 21 December 2026: nm without a unit)
+        x, x_unit = _axis_in_nm(x, data.columns[x_name].unit, f"the TUNIT of {x_name}",
+                                nm_below_3000=True)
         # The TUNIT of FLUX, unless FLUXCAL says that it is not calibrated
         # (PR 8-bis: always erg/(Angstrom s cm2))
         if str(header.get('FLUXCAL', '')).strip().upper() == 'UNCALIBRATED':

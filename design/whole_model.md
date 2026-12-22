@@ -2696,6 +2696,22 @@ medians hid:
   denser knots is unchanged, the fallback too (Guido, 17 December 2026).
   The continuum of the wings goes to +0.6 (5.6) and -0.1 (7.8) per cent, the
   column of the DLA to 0.15 dex low (13.4 item 1).
+  *One knot at the peak instead* (Guido, 18 December 2026): of the two
+  lines, the knot nearest to each peak is the same pair at R 8900 (knots
+  every 4000 km/s, the peaks 2400 km/s apart), so the results were the
+  same; one knot at the peak of the blend (102.9 nm), the others in the
+  wing dropped, takes the column back (-0.03 dex, 0.00 with the true
+  component given), but the continuum of the wing to RMS 10.9 per cent
+  (6.2 with two knots), +20 per cent on the red wing (one cubic piece over
+  13000 km/s), and the lines of tau_0 1-3 off by more than 0.1 dex from 16
+  to 30 per cent; on the mock `bal` it never enters (the OVI region does
+  not hold the peak), and the numbers go back to those without the knots
+  (the Ly-b region +19 per cent). The column is right by a compensation of
+  two errors of the continuum: kept, the two knots (Guido, 22 December
+  2026), the column of such a DLA a known limit (F208): inside a wing the
+  emission and the wing are degenerate without a model of the shape of the
+  emission (the refit with the low ions of 7e.5, or the prior on the shape
+  of 4.3 item 3, as F207).
 - *The BAL regions on an emission line*: the regions of Ly-a and NV of the
   mock `bal` fall on the Ly-a / NV emission (527-550 nm); masked, the
   spline interpolates over the peak without data: up to +35 per cent (the

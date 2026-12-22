@@ -279,19 +279,111 @@ MODEL_ROLES = {
 
 # --- The sources ------------------------------------------------------------------
 
-def _not_found(role: ModelRole, column: str, available, where: str) -> RecipeFailed:
+def _not_found(role: ModelRole, column: str, available, where: str,
+               others: Optional[dict] = None) -> RecipeFailed:
     asked = (f"no column {column}" if column else
              f"no column of a {role.label} ({', '.join(role.names)})")
+    # The columns of the other extensions of a FITS file (F199: the message
+    # named those of the first table only)
+    elsewhere = "".join(f"; the extension {ext} has {', '.join(cols)}"
+                        for ext, cols in (others or {}).items())
     return RecipeFailed(f"{where} has {asked}: its columns are "
-                        f"{', '.join(available)}. Name the column of the model.")
+                        f"{', '.join(available)}{elsewhere}. Name the column of the model.")
+
+
+#: The loaders of the products that carry a telluric model on the grid of
+#: their science spectrum, one value per pixel (the ``mtrans`` of the
+#: Molecfit extension ``TELLURIC_DATA``): for the role ``telluric`` the
+#: transmission of such a file is the one its loader reads, on the grid of
+#: the spectrum, not a column of the raw table, whose axis is in the frame
+#: of the tellurics (F199)
+TELLURIC_PRODUCT_LOADERS = ('espresso_telluric_corr', 'xshooter_fits')
+#: The names of the column of a telluric product that ask for its
+#: transmission (matched ignoring the case)
+TELLURIC_PRODUCT_COLUMNS = (TELLURIC_COLUMN, 'mtrans')
+
+
+def _telluric_product(path: str) -> Optional[str]:
+    """The loader of ``path`` if it is a product of
+    :data:`TELLURIC_PRODUCT_LOADERS` with a ``TELLURIC_DATA`` extension,
+    else None."""
+    from astropy.io import fits
+
+    from astrocook.io.loaders import detect_file_format
+    fmt = detect_file_format(path)
+    if fmt not in TELLURIC_PRODUCT_LOADERS:
+        return None
+    try:
+        with fits.open(path) as hdul:
+            if 'TELLURIC_DATA' not in {h.name.upper() for h in hdul}:
+                return None
+    except OSError:
+        return None
+    return fmt
+
+
+def _mtrans_length(path: str) -> Optional[int]:
+    """The number of values of ``mtrans`` in ``TELLURIC_DATA``, or None."""
+    from astropy.io import fits
+    with fits.open(path) as hdul:
+        data = hdul['TELLURIC_DATA'].data
+        if data is None or 'mtrans' not in data.columns.names:
+            return None
+        return int(np.asarray(data['mtrans']).size)
+
+
+def source_from_telluric_product(path: str, loader: str, column: str) -> ModelSource:
+    """The transmission of a product that carries a telluric model on the
+    grid of its science spectrum (:data:`TELLURIC_PRODUCT_LOADERS`): the
+    column ``telluric`` of the spectrum its loader reads, on the axis of
+    that spectrum (F199). Another column is refused, and so is a file whose
+    loader reads no transmission: the axis of ``TELLURIC_DATA`` is in the
+    frame of the tellurics (topocentric), not that of the spectrum."""
+    from astrocook.io.loaders import get_loader
+    where = os.path.basename(path)
+    if column and column.lower() not in {n.lower() for n in TELLURIC_PRODUCT_COLUMNS}:
+        raise RecipeFailed(
+            f"{where} is a product of the loader {loader}, which carries the telluric "
+            "model (the mtrans of TELLURIC_DATA) on the grid of its spectrum: the "
+            "transmission is read by the loader, one value per pixel of the spectrum. "
+            f"Leave the column empty (or name it {' or '.join(TELLURIC_PRODUCT_COLUMNS)}) "
+            f"instead of {column}: the axis of TELLURIC_DATA is in the frame of the "
+            "tellurics, not that of the spectrum.")
+    read = get_loader(loader)
+    assert read is not None  # a name of TELLURIC_PRODUCT_LOADERS
+    try:
+        data = read(path)
+    except (ValueError, OSError, KeyError) as e:
+        raise RecipeFailed(f"{where} cannot be read by the loader {loader}: {e}") from e
+    tel = data.aux_cols.get(TELLURIC_COLUMN)
+    if tel is None:
+        n_mtrans = _mtrans_length(path)
+        why = ("its TELLURIC_DATA has no column mtrans" if n_mtrans is None else
+               f"the mtrans of TELLURIC_DATA has {n_mtrans} values, the spectrum "
+               f"{len(data.x.values)} pixels")
+        raise RecipeFailed(
+            f"{where} is a product of the loader {loader}, but {why}: the transmission "
+            "cannot be put on the grid of the spectrum. Its wavelength (lambda) is in "
+            "the frame of the tellurics, not that of the spectrum, and is not used.")
+    return ModelSource(data.x.values * data.x.unit, data.xmin.values * data.xmin.unit,
+                       data.xmax.values * data.xmax.unit,
+                       np.asarray(tel.values, dtype=float), au.dimensionless_unscaled,
+                       f"mtrans of TELLURIC_DATA, read by the loader {loader}", where)
 
 
 def source_from_file(path: str, role: ModelRole, column: str) -> ModelSource:
-    """The model in a file (a table read by name, :mod:`astrocook.io.tables`)."""
+    """The model in a file (a table read by name, :mod:`astrocook.io.tables`);
+    for the role ``telluric``, the transmission of a product that carries
+    it on the grid of its spectrum by its loader
+    (:func:`source_from_telluric_product`, F199)."""
     from astrocook.io import tables
     where = os.path.basename(path)
     if not os.path.exists(path):
         raise RecipeFailed(f"{path} does not exist.")
+    if role.column == TELLURIC_COLUMN:
+        loader = _telluric_product(path)
+        if loader is not None:
+            return source_from_telluric_product(path, loader, column)
     try:
         table = tables.read_table(path, wanted=(column,) if column else role.names)
         x, xmin, xmax = tables.axis_of(table)
@@ -304,7 +396,8 @@ def source_from_file(path: str, role: ModelRole, column: str) -> ModelSource:
                 (tables.AXIS_NAMES, tables.XMIN_NAMES, tables.XMAX_NAMES)}
         name = tables.find_column(table, role.names, exclude=[a for a in axis if a])
     if name is None:
-        raise _not_found(role, column, table.colnames, where)
+        raise _not_found(role, column, table.colnames, where,
+                         table.meta.get(tables.OTHER_EXTENSIONS_KEY))
     try:
         values = np.asarray(table[name], dtype=float)
     except (TypeError, ValueError) as e:

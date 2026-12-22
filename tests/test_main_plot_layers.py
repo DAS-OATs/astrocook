@@ -381,3 +381,21 @@ def test_signal_to_noise_with_a_missing_error_column(window, columns, caplog):
     np.testing.assert_allclose(_lines(ax)["Spectrum"].get_ydata(), spec.y.value / spec.dy.value)
     assert "The error column 'no_such_column' cannot be used for the S/N" in caplog.text
     assert window.snr_col_combo.currentIndex() == 0
+
+
+def test_auxiliary_column_in_scatter_style(window, columns):
+    """The auxiliary column is drawn as points of the size of the flux's
+    (F201: marker and size were swapped, and it could not be seen)."""
+    columns._data.meta["plot_style"] = "scatter"
+    window.aux_col_combo.blockSignals(True)
+    if window.aux_col_combo.findText("running_std") < 0:
+        window.aux_col_combo.addItem("running_std")
+    window.aux_col_combo.setCurrentText("running_std")
+    window.aux_col_combo.blockSignals(False)
+    ax = _replot(window)
+    line = _lines(ax)["running_std"]
+    flux = next(l for label, l in _lines(ax).items() if label != "running_std"
+                and l.get_marker() == ".")
+    assert line.get_marker() == "."
+    assert line.get_markersize() == flux.get_markersize() > 1
+    assert line.get_linestyle() == "None"

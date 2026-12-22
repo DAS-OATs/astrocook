@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Self, cast, Dict, List, Optional
 
 from astrocook.core.spectrum_operations import convert_axis_velocity, follow_mask, rebin_spectrum
 from astrocook.core.structures import DataColumn, SpectrumData
+from astrocook.core.telluric import (TELLURIC_COLUMN, TELLURIC_CORRECTED,
+                                     is_telluric_corrected)
 from astrocook.core._spectrum_host import HostBase
 
 if TYPE_CHECKING:
@@ -348,10 +350,27 @@ class CombineMixin(HostBase):
         -------
         Spectrum
             The resulting co-added spectrum.
+
+        Notes
+        -----
+        The auxiliary columns are not carried to the result, with a warning
+        (F72), but for two. ``resol`` is the mean of 1/R^2 of the inputs.
+        ``telluric`` (F190, agreed with Guido, December 2026) is the mean of
+        the transmissions of the inputs, pixel by pixel with the weights of
+        the flux (the scaling of ``equalize_order`` included) over the
+        pixels that its clipping keeps: the transmission of the combined
+        flux, as in the mocks (F189). Tellurics co-added apart from the flux
+        get other weights: on spectra scaled by a factor s, off by s^2.
+
+        If an input has no ``telluric``, the result has none, with a
+        warning, as for ``resol``. The same if the flux of some inputs only
+        is corrected for the tellurics (``TELLURIC_CORRECTED`` of the
+        metadata), and the result has not the flag either; if the inputs
+        agree, it keeps the column and the flag.
         """
         from astrocook.core.spectrum_operations import (
             compute_flux_scaling, 
-            rebin_spectrum, 
+            rebin_with_columns,
             convert_axis_velocity
         )
         from astrocook.core.structures import SpectrumData, DataColumn
@@ -439,6 +458,19 @@ class CombineMixin(HostBase):
             logger.warning("Some of the spectra to combine have no resolution: "
                            "the combined spectrum has no resolution column.")
 
+        # --- The telluric transmission (F190), by the same rule ---
+        has_telluric = [TELLURIC_COLUMN in s._data.aux_cols for s in all_specs]
+        corrected = [is_telluric_corrected(s.meta) for s in all_specs]
+        mixed_correction = any(corrected) and not all(corrected)
+        track_telluric = all(has_telluric) and not mixed_correction
+        if mixed_correction:
+            logger.warning("Some of the spectra to combine are corrected for the tellurics, "
+                           f"others are not: the combined spectrum has no column "
+                           f"'{TELLURIC_COLUMN}' and no flag {TELLURIC_CORRECTED}.")
+        elif any(has_telluric) and not track_telluric:
+            logger.warning("Some of the spectra to combine have no telluric transmission: "
+                           f"the combined spectrum has no column '{TELLURIC_COLUMN}'.")
+
         # 3. Concatenate (The "Manual Stitch")
         flat_x = np.concatenate(big_x_list)
         flat_xmin = np.concatenate(big_xmin_list)
@@ -463,6 +495,10 @@ class CombineMixin(HostBase):
         temp_aux = {}
         if track_resolution:
             temp_aux['resol'] = DataColumn(flat_resol, au.dimensionless_unscaled)
+        if track_telluric:
+            temp_aux[TELLURIC_COLUMN] = DataColumn(
+                np.concatenate([s._data.aux_cols[TELLURIC_COLUMN].values for s in all_specs]),
+                au.dimensionless_unscaled)
 
         temp_data = SpectrumData(
             x=DataColumn(flat_x, calc_unit),
@@ -476,12 +512,13 @@ class CombineMixin(HostBase):
 
         # 6. Rebin (Vectorized Drizzle)
         # Returns new arrays in `calc_unit` (km/s)
-        reb_x, reb_xmin, reb_xmax, reb_y, reb_dy, reb_resol = rebin_spectrum(
+        (reb_x, reb_xmin, reb_xmax, reb_y, reb_dy, reb_resol), reb_columns = rebin_with_columns(
             temp_data.x.quantity, temp_data.xmin.quantity, temp_data.xmax.quantity,
             temp_data,
             xstart_conv, xend_conv,
             dx, calc_unit,
-            kappa, filling=np.nan
+            kappa, filling=np.nan,
+            mean_columns=[TELLURIC_COLUMN] if track_telluric else []
         )
 
         # 7. Convert Back to Original Unit (e.g. nm)
@@ -506,19 +543,30 @@ class CombineMixin(HostBase):
         # Optional: Add a note about the co-add origin
         new_meta['ORIGIN'] = 'coadd'
 
+        # Neither corrected nor not: no flag, whichever spectrum is the first
+        if mixed_correction:
+            for key in [k for k in new_meta if str(k).upper() == TELLURIC_CORRECTED]:
+                del new_meta[key]
+
         # --- Restore the co-added resolution array ---
         new_aux_cols = {}
 
         # The other columns (masks included) are not carried: those of
         # spectra of different S/N are to be made again on the result (F72,
-        # agreed with Guido); say so instead of dropping them silently
-        dropped = sorted({n for s in all_specs for n in s._data.aux_cols} - {'resol'})
+        # agreed with Guido); say so instead of dropping them silently. The
+        # telluric transmission is (F190), or has a warning of its own
+        dropped = sorted({n for s in all_specs for n in s._data.aux_cols}
+                         - {'resol', TELLURIC_COLUMN})
         if dropped:
             logger.warning(f"The columns {dropped} of the spectra are not carried to "
                            "the co-added spectrum: make them again on the result.")
         
         if reb_resol is not None:
             new_aux_cols['resol'] = DataColumn(reb_resol, au.dimensionless_unscaled, description="Co-added IVW resolution")
+        if track_telluric:
+            new_aux_cols[TELLURIC_COLUMN] = DataColumn(
+                reb_columns[TELLURIC_COLUMN], au.dimensionless_unscaled,
+                description="Telluric transmission (co-added with the weights of the flux)")
 
         # 8. Wrap in Logic Class
         final_spec_data = SpectrumData(
