@@ -136,13 +136,16 @@ def template_options(name):
     ``hybrid``, then any of ``_f<km/s>`` (the knots of the forest and of the
     Ly-b region), ``_r<km/s>`` (of the red side), ``_c<sigma>`` (the prior on
     the curvature; ``_c0``: off), ``_k`` or ``_n`` (the knots of the emission
-    lines kept, or not, in the span of a damped component)."""
+    lines kept, or not, in the span of a damped component), ``_e`` (the
+    start of the forest on the envelope, read by :func:`_rule_args`)."""
     from astrocook.fitting.continuum_template import TemplateOptions
     mode, *rest = name.split("_")
     opts = TemplateOptions(mode)
     knots = dict(opts.knots_kms)
     curvature, keep = opts.curvature, opts.keep_line_knots
     for part in rest:
+        if part == "e":
+            continue
         if part in ("k", "n"):
             keep = part == "k"
             continue
@@ -161,11 +164,13 @@ def template_options(name):
 
 def _variant(name):
     """A variant of the list, ``fallback_stiff_<s>`` for any s, or a
-    variant and the template (``fallback_dla+hybrid``)."""
+    variant and the template (``fallback_dla+hybrid``) or the start of the
+    forest on the envelope (``fallback_dla+env``)."""
     if "+" in name:
         base, tpl = name.split("+", 1)
         try:
-            template_options(tpl)
+            if tpl != "env":
+                template_options(tpl)
         except ValueError as exc:
             raise argparse.ArgumentTypeError(str(exc)) from exc
         _variant(base)
@@ -211,8 +216,10 @@ def strong_options(variant, truth, z_em):
 def _rule_args(variant, z_em, true_transmission=None, truth=None):
     if "+" in variant:
         base, tpl = variant.split("+", 1)
-        return dict(_rule_args(base, z_em, true_transmission, truth),
-                    template=template_options(tpl))
+        out = _rule_args(base, z_em, true_transmission, truth)
+        if tpl == "env":
+            return dict(out, envelope=True)
+        return dict(out, template=template_options(tpl), envelope="e" in tpl.split("_"))
     if variant[len("fallback_"):] in STRONG_VARIANTS:
         if truth is None:
             raise ValueError(f"{variant}: the dev set only")
