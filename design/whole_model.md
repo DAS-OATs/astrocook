@@ -2795,11 +2795,15 @@ the emission is, and where it has no data it interpolates.
    quasar composite at z_em (`core/templates.py`, `qso_composite`, the
    file of V1), the spline fitted to the ratio: the fitter knows where the
    emission lines are, and the spline models only how this quasar differs
-   from the composite. To check first: the source of the composite, and
-   whether its blue side carries the mean absorption of the forest (a
-   composite of absorbed spectra), which the ratio would then have to undo;
-   the emission lines of the mocks are after Vanden Berk et al. 2001, so a
-   composite from the same source makes the measure optimistic, stated.
+   from the composite. The composite (Guido, 22 December 2026;
+   `docs/templates.md`): Stevans et al. 2014 below 1200 A and Harris et
+   al. 2016 at 1130-2500 A, both corrected for the H I absorption, so the
+   blue side is an unabsorbed continuum and the ratio has no mean forest
+   to undo; Vanden Berk et al. 2001 at 2500-3900 A; Glikman et al. 2006
+   above 3600 A. The emission lines of the mocks take their positions from
+   Vanden Berk et al. 2001 (`QSO_EMISSION_LINES_FULL`) and are Gaussians,
+   not the profiles of the composite: the measure on the mocks is of a
+   template that does not match the true shape, not optimistic.
 3. *The knots placed strategically*, not on a uniform grid: on the peak
    and the sides of each emission line of the template (where the ratio
    changes from object to object: the Baldwin effect, the blueshift of

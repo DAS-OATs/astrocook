@@ -16,6 +16,12 @@ def qso_composite() -> Tuple[np.ndarray, np.ndarray]:
 
     Read once from ``qso_composite.dat`` (the same file as V1).
 
+    The composite of Stevans et al. (2014; HST/COS, below 1200 A rest,
+    corrected for the H I absorption), Harris et al. (2016; BOSS,
+    1130-2500 A, also corrected), Vanden Berk et al. (2001; SDSS,
+    2500-3900 A) and Glikman et al. (2006; SDSS, above 3600 A), rescaled
+    and rebinned to 100 km/s (``docs/templates.md``).
+
     Returns
     -------
     x : numpy.ndarray
