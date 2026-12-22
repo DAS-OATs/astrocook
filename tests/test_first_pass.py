@@ -248,8 +248,6 @@ def _forest_mock(seed=4):
     return truth, generate(truth)
 
 
-# Slow: 220 s on 4 workers without coverage (22 December 2026)
-@pytest.mark.slow
 def test_first_pass_forest_prior_moves_the_continuum():
     """The prior pulls the mean of y / C towards its target: a target far
     from the data with a narrow sigma raises the continuum, everywhere it
@@ -289,8 +287,6 @@ def test_stiffness_terms_derivatives():
     assert np.allclose(jac.toarray(), num, rtol=1e-4, atol=1e-4)
 
 
-# Slow: 166 s on 4 workers without coverage (22 December 2026)
-@pytest.mark.slow
 def test_first_pass_forest_stiffness():
     """Off: no change; on with a tight s: the continuum of the forest is
     smoother (smaller second differences of the coefficients) and the
