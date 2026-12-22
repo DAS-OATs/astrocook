@@ -2656,7 +2656,7 @@ change nothing.
    true components from -7 to +53 (not kept). The continuum of the Ly-b
    region at z_em 4.5 needs what holds it elsewhere: the prior on the shape
    (4.3 item 3, the red side or a PCA) or a bound on the continuum against
-   the forest; with a knot-free stretch it is free. A finding (F198).
+   the forest; with a knot-free stretch it is free. A finding (F207).
 3. *The sub-DLAs*: 29 of 74 found at 19.5 on the grid. A component missed
    stays as free lines (at the cap) and the spline follows its wings, as in
    7e.2; it is the price of 3 false components instead of 55.
