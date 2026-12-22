@@ -13,6 +13,7 @@ import pytest
 
 from astrocook.core.spectrum import Spectrum
 from astrocook.core.structures import DataColumn, SpectrumData
+from astrocook.core.telluric import is_telluric_corrected
 
 FLUX = au.erg / au.cm**2 / au.s / au.nm
 
@@ -130,8 +131,9 @@ def test_rebin_interpolates_the_integer_columns():
     assert np.any((inner > 1.0) & (inner < 2.0))
 
 
-def test_coadd_warns_that_it_drops_all_columns_but_the_resolution(caplog):
-    # F72: no auxiliary column of the inputs (a mask included) is carried to
+def test_coadd_warns_that_it_drops_the_other_columns(caplog):
+    # F72: no auxiliary column of the inputs (a mask included) but resol and
+    # telluric (F190) is carried to
     # the co-added spectrum (the masks are made again on the result): said
     mask = lambda x: {"abs_mask": DataColumn(x > 505.0, au.dimensionless_unscaled),
                       "cont": DataColumn(np.ones(x.size), FLUX)}
@@ -140,6 +142,88 @@ def test_coadd_warns_that_it_drops_all_columns_but_the_resolution(caplog):
         new = a.coadd([b], None, None, 0.05 * au.nm, equalize_order=-1)
     assert not new.has_aux_column("abs_mask") and not new.has_aux_column("cont")
     assert "['abs_mask', 'cont'] of the spectra are not carried" in caplog.text
+
+
+def _flat(trans, flux=1.0, err=0.1, n=40, meta=None):
+    """A constant flux on pixels of 0.1 nm, with a column telluric (None:
+    without)."""
+    x = 500.0 + 0.1 * np.arange(n)
+    aux = {} if trans is None else {
+        "telluric": DataColumn(np.broadcast_to(trans, n).astype(float),
+                               au.dimensionless_unscaled)}
+    data = SpectrumData(
+        x=DataColumn(x, au.nm), xmin=DataColumn(x - 0.05, au.nm),
+        xmax=DataColumn(x + 0.05, au.nm), y=DataColumn(np.full(n, flux), FLUX),
+        dy=DataColumn(np.full(n, err), FLUX), aux_cols=aux, meta=meta or {}, z_em=3.0)
+    return Spectrum(data)
+
+
+def _coadd_flat(specs, kappa=None, equalize_order=-1):
+    return specs[0].coadd(specs[1:], 499.95 * au.nm, None, 0.2 * au.nm, kappa=kappa,
+                          equalize_order=equalize_order)
+
+
+def test_coadd_carries_the_telluric_with_the_weights_of_the_flux(caplog):
+    # F190: errors 0.1 and 0.2, weights 4 and 1
+    with caplog.at_level(logging.WARNING):
+        new = _coadd_flat([_flat(0.9), _flat(0.4, err=0.2)])
+    np.testing.assert_allclose(new.get_column("telluric").value[:19], 0.8)
+    assert "telluric" not in caplog.text
+    # The scaling enters the weights: the second spectrum 10 times fainter,
+    # of the same relative error, counts as the first
+    new = _coadd_flat([_flat(0.9), _flat(0.4, flux=0.1, err=0.01)], equalize_order=0)
+    np.testing.assert_allclose(new.get_column("telluric").value[:19], 0.65)
+
+
+def test_coadd_telluric_follows_the_clipping():
+    a, b = _flat(0.9), _flat(0.4)
+    y = b.y.value.copy()
+    y[10] = 100.0
+    b = b.update_column("y", y * FLUX)
+    column = _coadd_flat([a, b], kappa=5.0).get_column("telluric").value
+    # The new pixel 5 holds the old 10 and 11: of b only the 11 is kept
+    assert column[5] == pytest.approx((0.9 + 0.9 + 0.4) / 3)
+    np.testing.assert_allclose(np.delete(column[:19], 5), 0.65)
+
+
+def test_coadd_telluric_ignores_the_missing_values():
+    # As resol: the mean of the values that exist, NaN where there is none
+    a, b = np.full(40, 0.9), np.full(40, 0.4)
+    a[:4] = np.nan
+    b[:2] = np.nan
+    column = _coadd_flat([_flat(a), _flat(b)]).get_column("telluric").value
+    assert np.isnan(column[0])
+    assert column[1] == pytest.approx(0.4)
+    np.testing.assert_allclose(column[2:19], 0.65)
+
+
+@pytest.mark.parametrize("trans", [(0.9, None), (None, 0.9)])
+def test_coadd_has_no_telluric_if_an_input_has_none(caplog, trans):
+    with caplog.at_level(logging.WARNING):
+        new = _coadd_flat([_flat(t) for t in trans])
+    assert not new.has_aux_column("telluric")
+    assert "have no telluric transmission" in caplog.text
+
+
+@pytest.mark.parametrize("first", [True, False])
+def test_coadd_has_no_telluric_if_the_corrections_differ(caplog, first):
+    metas = [{"TELLURIC_CORRECTED": first}, {"TELLURIC_CORRECTED": not first}]
+    with caplog.at_level(logging.WARNING):
+        new = _coadd_flat([_flat(0.9, meta=m) for m in metas])
+    assert not new.has_aux_column("telluric")
+    # The combined flux is neither: no flag, whichever is the first
+    assert "TELLURIC_CORRECTED" not in new.meta
+    assert "are corrected for the tellurics, others are not" in caplog.text
+
+
+def test_coadd_keeps_the_telluric_of_corrected_spectra(caplog):
+    # The flag may be a string (a header) or a bool
+    with caplog.at_level(logging.WARNING):
+        new = _coadd_flat([_flat(0.9, meta={"TELLURIC_CORRECTED": "T"}),
+                           _flat(0.4, meta={"TELLURIC_CORRECTED": True})])
+    np.testing.assert_allclose(new.get_column("telluric").value[:19], 0.65)
+    assert is_telluric_corrected(new.meta)
+    assert "telluric" not in caplog.text
 
 
 # --- resample_on_grid, get_resampled_column ---------------------------------------------
