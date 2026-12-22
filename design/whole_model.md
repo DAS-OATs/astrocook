@@ -972,6 +972,10 @@ until a measure shows it helps where the data do not hold the continuum
 (R 8900, low S/N). Item 2 measured in PR 7e.2-bis (section 10): not enough (its
 sigma is the size of the bias, it acts on the level and the error is in
 the shape, and the literature F(z) is 2-15 per cent off the mocks, F192).
+Item 3 *as a trained predictor* (a PCA, the autoencoder) is not pursued
+(Guido, 22 December 2026): the training it needs is not feasible at high
+resolution, the primary target of Astrocook. The shape comes instead from
+a template, section 14.
 
 *The starting continuum* (7b.2, reduced): only to seed step 1. The spline
 fitted to the flux with an asymmetric clipping (below 2 sigma, above 3
@@ -1424,6 +1428,10 @@ pipeline:
   from the previous solution;
 - F121 (the acceptance of an ion): the comparison of 5.4, and no ion kept
   at a bound of the fit (as 7-quater).
+The coefficients of the continuum are among the parameters refitted (22
+December 2026, after section 13.6): the identifications, the Lyman series
+above all (7e.7: the Ly-a and Ly-b of one absorber must agree), constrain
+the continuum of the forest more than the free lines of step 1 do.
 The current recipes (`optimize_system`, `doublets_auto`, `metals_auto`)
 are kept as they are, for the replay of the logs and for who wants them.
 
@@ -2765,4 +2773,75 @@ Reading:
    the error of the continuum should be part of their error (the pull of the
    continuum, with its covariance from the spline: a PR of its own,
    proposed).
+
+## 14. The continuum after 7e.4: the plan (Guido, 22 December 2026)
+
+*Where it stands* (sections 10-13): the slow error of the continuum (level
+and tilt over 8000 km/s) is 2-3 per cent once the DLAs are found first;
+the error on the scale of the knots in the forest stays 4-5 per cent at R
+8900, and over the whole forest 5-10 per cent at both resolutions; the
+largest errors, those a user sees, are on the emission lines: +15 per cent
+on the Ly-b / OVI emission under the wing of a DLA (F208), up to +35 where
+a BAL region covers the Ly-a / NV emission (13.5), the Ly-b region at
+z_em 4.5 under a DLA (F207). A prior on the level (7e.2-bis) and a penalty
+on the curvature (7e.2-ter) did not help: the spline does not know where
+the emission is, and where it has no data it interpolates.
+
+*Decided*:
+1. No predictor of the continuum trained on a library (PCA, autoencoders,
+   4.3 item 3): the training is not feasible at high resolution, the
+   primary target of Astrocook.
+2. *The continuum on a template* (PR 7e.4-bis): the flux divided by a
+   quasar composite at z_em (`core/templates.py`, `qso_composite`, the
+   file of V1), the spline fitted to the ratio: the fitter knows where the
+   emission lines are, and the spline models only how this quasar differs
+   from the composite. The composite (Guido, 22 December 2026;
+   `docs/templates.md`): Stevans et al. 2014 below 1200 A and Harris et
+   al. 2016 at 1130-2500 A, both corrected for the H I absorption, so the
+   blue side is an unabsorbed continuum and the ratio has no mean forest
+   to undo; Vanden Berk et al. 2001 at 2500-3900 A; Glikman et al. 2006
+   above 3600 A. The emission lines of the mocks take their positions from
+   Vanden Berk et al. 2001 (`QSO_EMISSION_LINES_FULL`) and are Gaussians,
+   not the profiles of the composite: the measure on the mocks is of a
+   template that does not match the true shape, not optimistic.
+3. *The knots placed strategically*, not on a uniform grid: on the peak
+   and the sides of each emission line of the template (where the ratio
+   changes from object to object: the Baldwin effect, the blueshift of
+   CIV), sparse where the ratio is smooth (the forest, the continuum
+   between the lines).
+   *Two variants* (22 December 2026): (a) the flux divided by the
+   composite, the spline on the ratio with the knots of item 3; (b) the
+   hybrid: the composite split into a smooth continuum and the profiles of
+   its emission lines (the profiles of the composite, not Gaussians), each
+   line with a free amplitude and velocity shift fitted on its visible
+   part (the red wing of Ly-a, the CIV outside the forest), a spline with
+   few knots for the rest. The reason for (b): the emission lines vary
+   from quasar to quasar (the equivalent width by a factor 2, the Baldwin
+   effect; the CIV shifted by 0-3000 km/s; z_em from a catalogue off by
+   hundreds of km/s), and where the data are missing (under a BAL, the
+   wing of a DLA) (a) imposes the amplitude and position of the
+   composite, while (b) measures them on this quasar and extrapolates a
+   peak of the right shape. About 12 parameters instead of dense knots;
+   the shifts give z_em (7b.3). The knots of item 3 then model only what
+   the profiles of the composite miss. Neither variant removes the error
+   of the forest on the scale of the knots (4-5 per cent at R 8900, the
+   degeneracy of the continuum with the free lines): there the remedies are
+   the Lyman series in step 3 (item 6) and the declared uncertainty (item
+   5).
+4. *An oracle* in the same PR: the continuum fitted with the true lines
+   given, the ceiling of any continuum fitted with the lines, against which
+   the template is read.
+5. *The uncertainty of the continuum* (PR 7e.4-ter, 7b.4): the covariance
+   of the coefficients of the spline, as a band and in the errors of the
+   columns; on the weak lines of the forest the continuum is the largest
+   error (13.6 item 2) and today no error bar carries it.
+6. *The continuum free in step 3* (5.6): the identifications, the Lyman
+   series above all, constrain it.
+
+*The measure on real continua*: the mocks have synthetic continua; the
+twins and the development spectra (`astrocook-data`, aggregates only in
+this repository) say how much the composite helps on a real quasar.
+
+z_em: the template needs it; the mocks know it, a real spectrum has it from
+its catalogue or from 7b.3 (which can use the same template).
 
