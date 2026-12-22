@@ -698,6 +698,12 @@
 <li><p>A new, combined session will be created.</p></li>
 </ol>
 <p>The first session listed is the reference: the others are scaled to its flux by a polynomial of order <code class="docutils literal notranslate"><span class="pre">equalize_order</span></code> (0, a constant factor, the default, up to 5), or not scaled if it is <code class="docutils literal notranslate"><span class="pre">None</span></code> (the session logs written before version 2.7 say <code class="docutils literal notranslate"><span class="pre">-1</span></code>, which is the same).</p>
+<p><strong>Columns.</strong> The other columns of the spectra (continuum, model, masks, …) are not carried to the result, with a warning: make them again on it. Two are: the resolution (<code class="docutils literal notranslate"><span class="pre">resol</span></code>, <a class="reference internal" href="#editing-resolution-tracking">below</a>) and the telluric transmission (<code class="docutils literal notranslate"><span class="pre">telluric</span></code>). The transmissions are averaged pixel by pixel with the weights of the flux, the scaling of <code class="docutils literal notranslate"><span class="pre">equalize_order</span></code> included, over the pixels that the <code class="docutils literal notranslate"><span class="pre">kappa</span></code> clipping keeps, so the column of the result is the transmission of the combined flux. Do not co-add the telluric models apart from the spectra: they would get other weights (if a spectrum is scaled by a factor <span class="math notranslate nohighlight">\(s\)</span>, wrong by <span class="math notranslate nohighlight">\(s^2\)</span>). Import the model of each spectrum into it (<strong>File &gt; Import Model…</strong>, see <a class="reference internal" href="external_models.html"><span class="std std-doc">External Models</span></a>) and co-add the spectra.</p>
+<ul class="simple">
+<li><p>If one of the spectra has no <code class="docutils literal notranslate"><span class="pre">telluric</span></code> column, the result has none, with a warning.</p></li>
+<li><p>If the flux of some of the spectra is corrected for the tellurics and that of others is not (<code class="docutils literal notranslate"><span class="pre">TELLURIC_CORRECTED</span></code> in the metadata), the result has neither the column nor the flag, with a warning. If they agree, it keeps both.</p></li>
+<li><p>Where only some of the spectra have a value of the transmission, the mean is over those; where none has, it is NaN.</p></li>
+</ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>You can also access this tool via <strong>Edit &gt; Co-add Spectra…</strong>. This opens a dialog where you can manually type the names of the sessions to combine (comma-separated, this session among them), which is useful for scripting.</p>
@@ -736,8 +742,8 @@ If the stitched spectra <strong>overlap</strong>, the pixels of the overlap regi
 <p>Astrocook automatically sorts the arms from bluest to reddest before processing, ensuring a mathematically continuous final spectrum.</p>
 <img alt="Context menu for co-adding multiple sessions" class="align-center" src="../images/editing_multiselect_coadd.png" />
 </section>
-<section id="resolution-tracking-during-operations">
-<h3>Resolution Tracking during Operations<a class="headerlink" href="#resolution-tracking-during-operations" title="Link to this heading">#</a></h3>
+<section id="editing-resolution-tracking">
+<span id="resolution-tracking-during-operations"></span><h3>Resolution Tracking during Operations<a class="headerlink" href="#editing-resolution-tracking" title="Link to this heading">#</a></h3>
 <p>When combining multiple spectra, Astrocook rigorously tracks instrumental resolving power (<span class="math notranslate nohighlight">\(R\)</span>) pixel-by-pixel:</p>
 <ul class="simple">
 <li><p><strong>Stitching:</strong> When stitching spectra end-to-end, their respective <code class="docutils literal notranslate"><span class="pre">resol</span></code> columns are seamlessly concatenated.</p></li>
@@ -819,7 +825,7 @@ If the stitched spectra <strong>overlap</strong>, the pixels of the overlap regi
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#co-adding-spectra">Co-adding Spectra</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stitching">Stitching</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#equalize-and-stitch-arms">Equalize and Stitch Arms</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#resolution-tracking-during-operations">Resolution Tracking during Operations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#editing-resolution-tracking">Resolution Tracking during Operations</a></li>
 </ul>
 </li>
 </ul>

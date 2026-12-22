@@ -1024,6 +1024,20 @@ converts the result back to the original wavelength unit.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum">Spectrum</a></p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>The auxiliary columns are not carried to the result, with a warning
+(F72), but for two. <code class="docutils literal notranslate"><span class="pre">resol</span></code> is the mean of 1/R^2 of the inputs.
+<code class="docutils literal notranslate"><span class="pre">telluric</span></code> (F190, agreed with Guido, December 2026) is the mean of
+the transmissions of the inputs, pixel by pixel with the weights of
+the flux (the scaling of <code class="docutils literal notranslate"><span class="pre">equalize_order</span></code> included) over the
+pixels that its clipping keeps: the transmission of the combined
+flux, as in the mocks (F189). Tellurics co-added apart from the flux
+get other weights: on spectra scaled by a factor s, off by s^2.</p>
+<p>If an input has no <code class="docutils literal notranslate"><span class="pre">telluric</span></code>, the result has none, with a
+warning, as for <code class="docutils literal notranslate"><span class="pre">resol</span></code>. The same if the flux of some inputs only
+is corrected for the tellurics (<code class="docutils literal notranslate"><span class="pre">TELLURIC_CORRECTED</span></code> of the
+metadata), and the result has not the flag either; if the inputs
+agree, it keeps the column and the flag.</p>
 </dd></dl>
 
 <dl class="py method">
