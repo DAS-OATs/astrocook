@@ -974,7 +974,8 @@
                                <span class="o">+</span> <span class="sa">f</span><span class="s2">" The alias '</span><span class="si">{</span><span class="n">alias</span><span class="si">}</span><span class="s2">' is not resolved."</span><span class="p">)</span>
 
         <span class="c1"># 2. Delegate to Core (Business Logic)</span>
-        <span class="k">return</span> <span class="n">spec_of</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="p">)</span><span class="o">.</span><span class="n">prepare_expression_context</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="n">resolved_specs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">spec_of</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_session</span><span class="p">)</span><span class="o">.</span><span class="n">prepare_expression_context</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="n">resolved_specs</span><span class="p">,</span>
+                                                                 <span class="n">other_names</span><span class="o">=</span><span class="n">alias_map</span><span class="p">)</span>
     
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_resolution_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">resol_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
