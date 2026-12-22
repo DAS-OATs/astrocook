@@ -40,6 +40,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from scipy import sparse
 from scipy.interpolate import BSpline, PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 
 from astrocook.core.templates import qso_composite
 from astrocook.fitting.first_pass import GlobalSpline
@@ -100,6 +101,12 @@ class TemplateOptions:
             raise ValueError(f"TemplateOptions: unknown mode {self.mode!r}, one of {MODES}")
 
 
+#: The smoothing of the composite below 1200 A (the sigma of a Gaussian, km/s, small
+#: against the emission lines, FWHM 3000 and more) and the step of its grid
+SMOOTH_KMS = 400.0
+STEP_KMS = 50.0
+
+
 @functools.cache
 def _log_composite() -> PchipInterpolator:
     """The logarithm of the composite against the logarithm of the rest
@@ -111,7 +118,15 @@ def _log_composite() -> PchipInterpolator:
     start = np.flatnonzero(np.concatenate([[True], np.diff(y) != 0]))
     stop = np.append(start[1:], len(y))
     xc = np.array([math.sqrt(x[i] * x[j - 1]) for i, j in zip(start, stop, strict=True)])
-    return PchipInterpolator(np.log(xc / 10.0), np.log(y[start]), extrapolate=False)
+    f = PchipInterpolator(np.log(xc / 10.0), np.log(y[start]), extrapolate=False)
+    # Where two pieces overlap (1130-1200 A) the steps are left as teeth of
+    # 1-2 per cent every 1400 km/s: smoothed below 1200 A, and not redward
+    # (the peak of the Ly-a is narrow), the two joined over 1190-1200 A
+    u = np.arange(f.x[0], f.x[-1], STEP_KMS / C_KMS)
+    y0 = f(u)
+    smooth = gaussian_filter1d(y0, SMOOTH_KMS / STEP_KMS, mode="nearest")
+    w = np.clip((np.exp(u) - 119.0) / 1.0, 0.0, 1.0)
+    return PchipInterpolator(u, w * y0 + (1.0 - w) * smooth, extrapolate=False)
 
 
 def composite(rest_nm) -> np.ndarray:
