@@ -145,7 +145,7 @@ def test_first_pass_with_a_damped_component(mode):
     x = spec.x.value
     r = fp.first_pass_arrays(x, spec.xmin.value, spec.xmax.value, spec.y.value, spec.dy.value,
                              truth.resol, truth.z_em, damped=sa.DampedOptions(),
-                             template=ct.TemplateOptions(mode))
+                             template=ct.TemplateOptions(mode, keep_line_knots=mode == "divide"))
     assert len(r.damped) == 1
     assert r.damped[0, 1] == pytest.approx(20.4, abs=0.1)
     assert r.template is not None and r.template["options"]["mode"] == mode
