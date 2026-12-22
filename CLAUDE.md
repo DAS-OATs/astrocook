@@ -193,8 +193,8 @@ DOI of the software, 10.5281/zenodo.1346736 (`CITATION.cff`, README, `docs/credi
   `python run_astrocook.py` (launcher in `astrocook/_run_astrocook.py`)
   (headless: `QT_QPA_PLATFORM=offscreen`).
 - Tests: `pytest` (config in `pyproject.toml`), in parallel with
-  `pytest -n auto` (pytest-xdist, ~3 minutes instead of ~7; the CI does
-  so); coverage with `pytest --cov=astrocook` (86%, the GUI 85%, the core
+  `OMP_NUM_THREADS=1 pytest -n auto` (pytest-xdist, ~3 minutes instead of ~7;
+  the CI does so, one BLAS thread per worker); coverage with `pytest --cov=astrocook` (86%, the GUI 85%, the core
   92%, after phase 6-bis): before changing production code, add
   characterization tests for the behaviour involved.
 - Which tests to run locally (agreed with Guido, November 2026): the test
