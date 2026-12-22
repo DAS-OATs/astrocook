@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>astrocook.recipes.file module &#8212; Astrocook 2.9.3 documentation</title>
+    <title>astrocook.recipes.file module &#8212; Astrocook 2.10.0 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../static/documentation_options.js?v=2fd2eeca"></script>
+    <script src="../static/documentation_options.js?v=67920a36"></script>
     <script src="../static/doctools.js?v=fd6eb6e6"></script>
     <script src="../static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
@@ -47,7 +47,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.10.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.9.3" />
+  <meta name="docsearch:version" content="2.10.0" />
   
     
     <script src="../static/searchtools.js"></script>
@@ -720,7 +720,13 @@ also commented (<code class="docutils literal notranslate"><span class="pre">#</
 <code class="docutils literal notranslate"><span class="pre">export_ascii</span></code>, a FITS table (Astrocook, the Molecfit outputs
 with <code class="docutils literal notranslate"><span class="pre">mtrans</span></code>); the axis is <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">lam</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda</span></code>, <code class="docutils literal notranslate"><span class="pre">wave</span></code>
 or <code class="docutils literal notranslate"><span class="pre">wavelength</span></code> (in nm in a text file without units), its edges
-<code class="docutils literal notranslate"><span class="pre">xmin</span></code>-<code class="docutils literal notranslate"><span class="pre">xmax</span></code> (<code class="docutils literal notranslate"><span class="pre">lammin</span></code>-<code class="docutils literal notranslate"><span class="pre">lammax</span></code>) if the file has them. The
+<code class="docutils literal notranslate"><span class="pre">xmin</span></code>-<code class="docutils literal notranslate"><span class="pre">xmax</span></code> (<code class="docutils literal notranslate"><span class="pre">lammin</span></code>-<code class="docutils literal notranslate"><span class="pre">lammax</span></code>) if the file has them. For
+the role <code class="docutils literal notranslate"><span class="pre">telluric</span></code>, an ESO product that carries its Molecfit
+model on the grid of its spectrum (the ESPRESSO
+<code class="docutils literal notranslate"><span class="pre">*_SCIENCE_TELLURIC_CORR*</span></code>, the X-Shooter products with
+<code class="docutils literal notranslate"><span class="pre">TELLURIC_DATA</span></code>) gives the transmission its loader reads, one
+value per pixel of the spectrum; the <code class="docutils literal notranslate"><span class="pre">lambda</span></code> of
+<code class="docutils literal notranslate"><span class="pre">TELLURIC_DATA</span></code> (topocentric) is not used (F199). The
 other columns are ignored (the <code class="docutils literal notranslate"><span class="pre">dy</span></code> of a Molecfit model is the
 error of the science spectrum, not of the model).</p>
 <dl class="field-list simple">

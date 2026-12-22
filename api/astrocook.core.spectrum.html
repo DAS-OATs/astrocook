@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>astrocook.core.spectrum module &#8212; Astrocook 2.9.3 documentation</title>
+    <title>astrocook.core.spectrum module &#8212; Astrocook 2.10.0 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../static/documentation_options.js?v=2fd2eeca"></script>
+    <script src="../static/documentation_options.js?v=67920a36"></script>
     <script src="../static/doctools.js?v=fd6eb6e6"></script>
     <script src="../static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
@@ -47,7 +47,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.10.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.9.3" />
+  <meta name="docsearch:version" content="2.10.0" />
   
     
     <script src="../static/searchtools.js"></script>
@@ -971,6 +971,20 @@ converts the result back to the original wavelength unit.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum">Spectrum</a></p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>The auxiliary columns are not carried to the result (F72), but for
+two. <code class="docutils literal notranslate"><span class="pre">resol</span></code> is the mean of 1/R^2 of the inputs.
+<code class="docutils literal notranslate"><span class="pre">telluric</span></code> (F190, agreed with Guido, December 2026) is the mean of
+the transmissions of the inputs, pixel by pixel with the weights of
+the flux (the scaling of <code class="docutils literal notranslate"><span class="pre">equalize_order</span></code> included) over the
+pixels that its clipping keeps: the transmission of the combined
+flux, as in the mocks (F189). Tellurics co-added apart from the flux
+get other weights: on spectra scaled by a factor s, off by s^2.</p>
+<p>If an input has no <code class="docutils literal notranslate"><span class="pre">telluric</span></code>, the result has none, with a
+warning, as for <code class="docutils literal notranslate"><span class="pre">resol</span></code>. The same if the flux of some inputs only
+is corrected for the tellurics (<code class="docutils literal notranslate"><span class="pre">TELLURIC_CORRECTED</span></code> of the
+metadata), and the result has not the flag either; if the inputs
+agree, it keeps the column and the flag.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1279,16 +1293,19 @@ associated absorbers and the uncertainty of <code class="docutils literal notran
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astrocook.core.spectrum.Spectrum.prepare_expression_context">
-<span class="sig-name descname"><span class="pre">prepare_expression_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_specs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum"><span class="pre">Spectrum</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#astrocook.core.spectrum.Spectrum.prepare_expression_context" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">prepare_expression_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_specs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum"><span class="pre">Spectrum</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#astrocook.core.spectrum.Spectrum.prepare_expression_context" title="Link to this definition">#</a></dt>
 <dd><p>Prepare context for cross-spectrum arithmetic expressions.</p>
 <p>Parses an expression for aliases (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;s1.F&quot;</span></code>), resolves them against
 provided spectrum objects, and resamples their data onto the current
-spectrum’s grid.</p>
+spectrum’s grid. A column taken from a spectrum with another grid is
+interpolated: a warning says which (F203).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>expression</strong> (<em>str</em>) – The raw expression string (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;F</span> <span class="pre">-</span> <span class="pre">s1.F&quot;</span></code>).</p></li>
 <li><p><strong>other_specs</strong> (<em>dict</em>) – A dictionary mapping alias names to <a class="reference internal" href="#astrocook.core.spectrum.Spectrum" title="astrocook.core.spectrum.Spectrum"><code class="xref py py-class docutils literal notranslate"><span class="pre">Spectrum</span></code></a> objects.</p></li>
+<li><p><strong>other_names</strong> (<em>dict</em><em>, </em><a class="reference internal" href="astrocook.recipes.registry.html#astrocook.recipes.registry.ParamSpec.optional" title="astrocook.recipes.registry.ParamSpec.optional"><em>optional</em></a>) – The names of the spectra of <code class="docutils literal notranslate"><span class="pre">other_specs</span></code> by alias, for the
+warning.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

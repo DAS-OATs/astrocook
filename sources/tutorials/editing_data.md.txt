@@ -58,6 +58,8 @@ The expressions are evaluated by [NumExpr](https://numexpr.readthedocs.io): the 
 The recipe dialog features **toolbars** above the input fields. Click buttons like `F`, `λ`, `log10`, or `sqrt` to instantly insert them into your expression syntax error-free.
 :::
 
+**Other sessions.** `s1.F` is the column `F` of another open session (the dialog lists the sessions with their aliases). If the two spectra do not have the same wavelengths, the column is interpolated linearly onto those of this spectrum (`NaN` outside the range of the other) and a warning says which columns were resampled.
+
 ### Creating New Columns
 
 You can also create new auxiliary columns. For example, to create a column representing the Signal-to-Noise Ratio:
@@ -170,6 +172,12 @@ This operation defines common grid and rebins all spectra at once into it (weigh
 
 The first session listed is the reference: the others are scaled to its flux by a polynomial of order `equalize_order` (0, a constant factor, the default, up to 5), or not scaled if it is `None` (the session logs written before version 2.7 say `-1`, which is the same).
 
+**Columns.** The other columns of the spectra (continuum, model, masks, ...) are not carried to the result: make them again on it. Two are: the resolution (`resol`, [below](#editing-resolution-tracking)) and the telluric transmission (`telluric`). The transmissions are averaged pixel by pixel with the weights of the flux, the scaling of `equalize_order` included, over the pixels that the `kappa` clipping keeps, so the column of the result is the transmission of the combined flux. Do not co-add the telluric models apart from the spectra: they would get other weights (if a spectrum is scaled by a factor $s$, wrong by $s^2$). Import the model of each spectrum into it (**File > Import Model...**, see [External Models](external_models.md)) and co-add the spectra.
+
+* If one of the spectra has no `telluric` column, the result has none, with a warning.
+* If the flux of some of the spectra is corrected for the tellurics and that of others is not (`TELLURIC_CORRECTED` in the metadata), the result has neither the column nor the flag, with a warning. If they agree, it keeps both.
+* Where only some of the spectra have a value of the transmission, the mean is over those; where none has, it is NaN.
+
 :::{note}
 You can also access this tool via **Edit > Co-add Spectra...**. This opens a dialog where you can manually type the names of the sessions to combine (comma-separated, this session among them), which is useful for scripting.
 :::
@@ -205,6 +213,7 @@ Astrocook automatically sorts the arms from bluest to reddest before processing,
 :align: center
 ```
 
+(editing-resolution-tracking)=
 ### Resolution Tracking during Operations
 
 When combining multiple spectra, Astrocook rigorously tracks instrumental resolving power ($R$) pixel-by-pixel:

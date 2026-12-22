@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>External Models &#8212; Astrocook 2.9.3 documentation</title>
+    <title>External Models &#8212; Astrocook 2.10.0 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../static/documentation_options.js?v=2fd2eeca"></script>
+    <script src="../static/documentation_options.js?v=67920a36"></script>
     <script src="../static/doctools.js?v=fd6eb6e6"></script>
     <script src="../static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../static/design-tabs.js?v=fcb327ea"></script>
@@ -47,7 +47,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.9.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.10.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.9.3" />
+  <meta name="docsearch:version" content="2.10.0" />
   
     
     <script src="../static/searchtools.js"></script>
@@ -554,13 +554,14 @@
 </li>
 <li><p>the <strong>CSV</strong> written by <strong>File &gt; Export to ASCII…</strong> (with its units);</p></li>
 <li><p>a <strong>FITS table</strong>: a file of Astrocook, or a Molecfit output with the column <code class="docutils literal notranslate"><span class="pre">mtrans</span></code> (when the extension of the model has no wavelength, as the <code class="docutils literal notranslate"><span class="pre">TELLURIC_DATA</span></code> of an ESO product, that of another extension of the same length is used).</p></li>
+<li><p>an <strong>ESO product that carries its telluric model</strong>: the 1D ESPRESSO products corrected by Molecfit (<code class="docutils literal notranslate"><span class="pre">*_SCIENCE_TELLURIC_CORR*.fits</span></code>) and the X-Shooter products with a <code class="docutils literal notranslate"><span class="pre">TELLURIC_DATA</span></code> extension. For a telluric model (and for that role only), the transmission of these files is read as when they are opened as spectra: the <code class="docutils literal notranslate"><span class="pre">mtrans</span></code> of <code class="docutils literal notranslate"><span class="pre">TELLURIC_DATA</span></code>, one value per pixel of the science spectrum, on its wavelengths. The <code class="docutils literal notranslate"><span class="pre">lambda</span></code> of <code class="docutils literal notranslate"><span class="pre">TELLURIC_DATA</span></code> is not used: it is in micron and in the frame of the tellurics (topocentric), while the spectrum is barycentric (on an ESPRESSO product, 8.4 km/s apart, about ten pixels). Leave the column empty, or name it <code class="docutils literal notranslate"><span class="pre">telluric</span></code> or <code class="docutils literal notranslate"><span class="pre">mtrans</span></code>; another column is refused, and so is a product whose <code class="docutils literal notranslate"><span class="pre">mtrans</span></code> does not have one value per pixel of the spectrum.</p></li>
 </ul>
-<p>The wavelength is the column <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">lam</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda</span></code>, <code class="docutils literal notranslate"><span class="pre">wave</span></code> or <code class="docutils literal notranslate"><span class="pre">wavelength</span></code>, in the unit of the file; a text table has no units, and its wavelength is taken in nm (a FITS table without a unit: Å above 3000, nm below, as for the spectra). The edges of the pixels are <code class="docutils literal notranslate"><span class="pre">xmin</span></code> and <code class="docutils literal notranslate"><span class="pre">xmax</span></code> (or <code class="docutils literal notranslate"><span class="pre">lammin</span></code>, <code class="docutils literal notranslate"><span class="pre">lammax</span></code>) when the file has them, otherwise halfway between the centres. The column of a telluric model is found by these names, in this order, ignoring the case: <code class="docutils literal notranslate"><span class="pre">telluric</span></code>, <code class="docutils literal notranslate"><span class="pre">telluric_model</span></code>, <code class="docutils literal notranslate"><span class="pre">trans_molecfit</span></code>, <code class="docutils literal notranslate"><span class="pre">mtrans</span></code> (the <code class="docutils literal notranslate"><span class="pre">TELLURIC</span></code> of PypeIt); that of a continuum by <code class="docutils literal notranslate"><span class="pre">cont</span></code> or <code class="docutils literal notranslate"><span class="pre">continuum</span></code>, that of an absorption model by <code class="docutils literal notranslate"><span class="pre">model</span></code>. The other columns are ignored: the <code class="docutils literal notranslate"><span class="pre">dy</span></code> of the Molecfit models above is the error of the science spectrum, kept there for the co-addition, not an error of the model, and the error of the spectrum is not changed.</p>
+<p>The wavelength is the column <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">lam</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda</span></code>, <code class="docutils literal notranslate"><span class="pre">wave</span></code> or <code class="docutils literal notranslate"><span class="pre">wavelength</span></code>, in the unit of the file; without one (a text table has no units), it is taken in Å above 3000 and in nm below, as for the spectra. The edges of the pixels are <code class="docutils literal notranslate"><span class="pre">xmin</span></code> and <code class="docutils literal notranslate"><span class="pre">xmax</span></code> (or <code class="docutils literal notranslate"><span class="pre">lammin</span></code>, <code class="docutils literal notranslate"><span class="pre">lammax</span></code>) when the file has them, otherwise halfway between the centres. The column of a telluric model is found by these names, in this order, ignoring the case: <code class="docutils literal notranslate"><span class="pre">telluric</span></code>, <code class="docutils literal notranslate"><span class="pre">telluric_model</span></code>, <code class="docutils literal notranslate"><span class="pre">trans_molecfit</span></code>, <code class="docutils literal notranslate"><span class="pre">mtrans</span></code> (the <code class="docutils literal notranslate"><span class="pre">TELLURIC</span></code> of PypeIt); that of a continuum by <code class="docutils literal notranslate"><span class="pre">cont</span></code> or <code class="docutils literal notranslate"><span class="pre">continuum</span></code>, that of an absorption model by <code class="docutils literal notranslate"><span class="pre">model</span></code>. The other columns are ignored: the <code class="docutils literal notranslate"><span class="pre">dy</span></code> of the Molecfit models above is the error of the science spectrum, kept there for the co-addition, not an error of the model, and the error of the spectrum is not changed.</p>
 <p>A transmission is dimensionless: a column with a unit is refused, and values outside 0-1 are reported as a warning.</p>
 </section>
 <section id="from-the-grid-of-the-model-to-that-of-the-spectrum">
 <h2>3. From the Grid of the Model to that of the Spectrum<a class="headerlink" href="#from-the-grid-of-the-model-to-that-of-the-spectrum" title="Link to this heading">#</a></h2>
-<p>The model is taken in the frame of the spectrum: no shift is applied (the Molecfit models of a barycentric spectrum are barycentric).</p>
+<p>The model is taken in the frame of the spectrum: no shift is applied (the Molecfit models of a barycentric spectrum are barycentric); the ESO products above are the exception, read by pixel).</p>
 <ul class="simple">
 <li><p>Where the model is on the grid of the spectrum (the same pixels, within a tenth of a pixel, over the part where they overlap: a model of 380-780 nm on the grid of a spectrum of 400-700 nm, or the reverse), its values are <strong>copied</strong>.</p></li>
 <li><p>Otherwise each pixel of the spectrum gets the <strong>average</strong> of the model over the pixel (from <code class="docutils literal notranslate"><span class="pre">λmin</span></code> to <code class="docutils literal notranslate"><span class="pre">λmax</span></code>), each pixel of the model weighted by how much of it falls in the pixel: the equivalent width of a telluric line is the same on the two grids.</p></li>
