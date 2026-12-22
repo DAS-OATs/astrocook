@@ -1,0 +1,7 @@
+astrocook.fitting.strong\_absorbers module
+==========================================
+
+.. automodule:: astrocook.fitting.strong_absorbers
+   :members:
+   :show-inheritance:
+   :undoc-members:

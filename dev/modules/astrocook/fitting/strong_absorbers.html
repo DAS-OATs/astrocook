@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>astrocook.fitting.strong_absorbers &#8212; Astrocook dev documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../static/css/custom.css?v=e8a3a7b7" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="../../../static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'modules/astrocook/fitting/strong_absorbers';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://das-oats.github.io/astrocook/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="dev" />
+  
+    
+    <script src="../../../static/searchtools.js"></script>
+    <script src="../../../static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../static/icon_3d_HR.png" class="logo__image only-light" alt=""/>
+    <img src="../../../static/icon_3d_HR.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Astrocook</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../science.html">
+    Science
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../science.html">
+    Science
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../credits.html">
+    Credits
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/das-oats/astrocook" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">astrocook.fitting.strong_absorbers</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for astrocook.fitting.strong_absorbers</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""The strong absorbers found before step 1: a prototype (phase 7, PR 7e.4;</span>
+<span class="sd">``design/whole_model.md``, sections 4.5, 4.6 and 13).</span>
+
+<span class="sd">Two things that the free lines of the first pass</span>
+<span class="sd">(:mod:`astrocook.fitting.first_pass`) cannot describe, found first, on the</span>
+<span class="sd">starting continuum, before the windows:</span>
+
+<span class="sd">- *damped H I components* (:func:`find_damped`; sub-DLAs and DLAs, log N &gt;=</span>
+<span class="sd">  19): a Voigt component with its whole Lyman series, whose wings span</span>
+<span class="sd">  thousands of km/s and are degenerate with the continuum. Seeded at the</span>
+<span class="sd">  black runs of the spectrum (the core), confirmed by the fit of the core</span>
+<span class="sd">  and its wings on an upper envelope of the flux (a local continuum free,</span>
+<span class="sd">  the pixels below the model rejected: the forest absorbs on top of the</span>
+<span class="sd">  wings) against the same pixels without the damped wings, and by the Ly-b</span>
+<span class="sd">  at the same z where it is covered. The first pass then holds it in the</span>
+<span class="sd">  model of every window it reaches, puts no knot of the spline where it</span>
+<span class="sd">  absorbs more than ``knots_depth`` (but near the emission lines), and</span>
+<span class="sd">  refits its z, log N and b after the forest with the lines and the</span>
+<span class="sd">  continuum around it.</span>
+<span class="sd">- *BAL regions* (:func:`find_bal_regions`): the troughs of a broad</span>
+<span class="sd">  absorption line by the classical criterion (Weymann et al. 1991, ApJ 373,</span>
+<span class="sd">  23: the flux below 0.9 of the continuum over more than 2000 km/s, from</span>
+<span class="sd">  3000 to 25000 km/s blueward of the emission), searched in the frames of</span>
+<span class="sd">  CIV and SiIV on the red side against a stiff continuum (knots every</span>
+<span class="sd">  ``knots_kms``, the pixels below it rejected), the same velocities then</span>
+<span class="sd">  marked for the other ions (NV, Ly-a, OVI: in the forest, where the</span>
+<span class="sd">  criterion cannot be applied). Level 1 of 4.6: a region, masked in the</span>
+<span class="sd">  first pass (no pixel fitted, no knot inside, no free line), the</span>
+<span class="sd">  continuum interpolated across it.</span>
+
+<span class="sd">Not here: the Lyman-limit systems (log N 17.2-19; a free line of the first</span>
+<span class="sd">pass has its column up to 19, and their limit is not in the spectra of the</span>
+<span class="sd">mocks: 4.5), the zero level (no offset in the mocks), the BAL troughs as</span>
+<span class="sd">components (level 2 of 4.6), the low ions of the DLAs (step 2 of the</span>
+<span class="sd">expert, 7e.5). A prototype: nothing of the package calls it but the first</span>
+<span class="sd">pass, with its options ``damped`` and ``bal`` (None: off, the defaults).</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">median_filter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">least_squares</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.core.atomic_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ATOM_DATA</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.fitting.lsf</span><span class="w"> </span><span class="kn">import</span> <span class="n">C_KMS</span><span class="p">,</span> <span class="n">PixelLSF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">astrocook.fitting.voigt_fitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">voigt_optical_depth</span>
+
+<span class="c1">#: The Lyman series of a damped component (every Ly_ line with an</span>
+<span class="c1">#: oscillator strength, as the mocks: ``astrocook.mocks.physics``)</span>
+<span class="n">LYMAN_LINES</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ATOM_DATA</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Ly_"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">ATOM_DATA</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="s2">"f"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">LYA_ANG</span> <span class="o">=</span> <span class="n">ATOM_DATA</span><span class="p">[</span><span class="s2">"Ly_a"</span><span class="p">][</span><span class="s2">"wave"</span><span class="p">]</span>
+<span class="n">LYB_ANG</span> <span class="o">=</span> <span class="n">ATOM_DATA</span><span class="p">[</span><span class="s2">"Ly_b"</span><span class="p">][</span><span class="s2">"wave"</span><span class="p">]</span>
+<span class="c1">#: The fine grid of the LSF of the fits here (km/s): a damped core is wide</span>
+<span class="n">FINE_B_MIN</span> <span class="o">=</span> <span class="mf">3.0</span>
+
+
+<div class="viewcode-block" id="DampedOptions">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.DampedOptions">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DampedOptions</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The search and the treatment of the damped components (4.5).</span>
+
+<span class="sd">    ``logn_min``: the smallest column accepted, as fitted by the search</span>
+<span class="sd">    (above the cap of the free lines of the first pass, ``LOGN_BOUNDS``,</span>
+<span class="sd">    19: below it a free line does the job). 19.5 and not 19: on the 134</span>
+<span class="sd">    mocks of the grid ``realistic`` (``benchmarks/strong_search.py``) the</span>
+<span class="sd">    search accepted 55 false components at 19 (all of 19.0-19.8: forest</span>
+<span class="sd">    blends, two Lyman-limit systems together), 3 at 19.5, while the true</span>
+<span class="sd">    ones of log N &gt;= 20.3 were found the same (68 of 71) and those of</span>
+<span class="sd">    19-20.3 went from 45 to 29 of 74 (section 13). ``span_depth``: the</span>
+<span class="sd">    span of the component (its region ``dla``, the pixels of its refit),</span>
+<span class="sd">    where it absorbs more than this (4.5: 1 per cent). ``knots_depth``: no</span>
+<span class="sd">    knot of the spline where it absorbs more than this, the 1 per cent of</span>
+<span class="sd">    4.5: on the mock ``dla`` 0.1 (knots in the wings beyond +-2000 km/s for</span>
+<span class="sd">    log N 20.4) took the continuum of the wings from +0.3 to +40 per cent,</span>
+<span class="sd">    the knots trading with the wings (section 13); the knots near the</span>
+<span class="sd">    emission lines are kept in any case (two components of the mocks at z_em</span>
+<span class="sd">    4.5 merged left 19000 km/s without knots over the Ly-a emission).</span>
+<span class="sd">    ``min_core_kms``:</span>
+<span class="sd">    the black runs tried as seeds (narrower ones are free lines).</span>
+<span class="sd">    ``wings_chi2_n``: the largest chi2 / N of the pixels of the wings kept</span>
+<span class="sd">    by the fit (outside the black run and its LSF): the wings of a wrong</span>
+<span class="sd">    column, or of a blend of forest lines fitted as one damped component,</span>
+<span class="sd">    leave the flux above the model, which the clipping keeps (on the</span>
+<span class="sd">    development set the true components 1.1-1.6, one at 3.8 within 3000</span>
+<span class="sd">    km/s of the Ly-a emission, where the quadratic continuum of the fit does</span>
+<span class="sd">    not follow the emission line; the false ones 3.4-19).</span>
+<span class="sd">    ``lyb_black``: the largest median flux at the core of the Ly-b, over</span>
+<span class="sd">    the upper envelope around it, when the Ly-b is covered. ``refit``: z,</span>
+<span class="sd">    log N and b refitted after the forest, with the free lines fixed and</span>
+<span class="sd">    the coefficients of the spline around the component free. ``known``:</span>
+<span class="sd">    the components given (z, log N, b), no search (the oracle of the</span>
+<span class="sd">    measure: the treatment apart from the search)."""</span>
+    <span class="n">logn_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">19.5</span>
+    <span class="n">span_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span>
+    <span class="n">knots_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span>
+    <span class="n">min_core_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">200.0</span>
+    <span class="n">wings_chi2_n</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span>
+    <span class="n">lyb_black</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.3</span>
+    <span class="n">refit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">known</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="BALOptions">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.BALOptions">[docs]</a>
+<span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BALOptions</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The search of the BAL troughs as regions (4.6, level 1).</span>
+
+<span class="sd">    ``depth``, ``min_width_kms``, ``v_range_kms``: the criterion of</span>
+<span class="sd">    Weymann et al. (1991) (the smoothed flux below ``depth`` of the</span>
+<span class="sd">    continuum over more than ``min_width_kms``, in the outflow velocities</span>
+<span class="sd">    ``v_range_kms`` of the frame of each ion of ``frames``). ``smooth_kms``:</span>
+<span class="sd">    the running median of the flux over the continuum (the narrow lines</span>
+<span class="sd">    out). ``knots_kms``: the knots of the stiff continuum of the search on</span>
+<span class="sd">    the red side (a trough of a few thousand km/s is not followed by it).</span>
+<span class="sd">    ``edge_depth``, ``edge_max_kms``: each region extended outward while</span>
+<span class="sd">    the smoothed flux stays below ``edge_depth``, by at most</span>
+<span class="sd">    ``edge_max_kms`` (the edges of a trough absorb less than 1 - depth).</span>
+<span class="sd">    ``ions``: the ions whose lines are marked at the velocities found.</span>
+<span class="sd">    ``known``: the velocity ranges given (km/s, outflow positive), no</span>
+<span class="sd">    search (the oracle of the measure)."""</span>
+    <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span>
+    <span class="n">min_width_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2000.0</span>
+    <span class="n">v_range_kms</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">3000.0</span><span class="p">,</span> <span class="mf">25000.0</span><span class="p">)</span>
+    <span class="n">smooth_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">500.0</span>
+    <span class="n">knots_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">8000.0</span>
+    <span class="n">edge_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.97</span>
+    <span class="n">edge_max_kms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1500.0</span>
+    <span class="n">frames</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"CIV"</span><span class="p">,</span> <span class="s2">"SiIV"</span><span class="p">)</span>
+    <span class="n">ions</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"CIV"</span><span class="p">,</span> <span class="s2">"SiIV"</span><span class="p">,</span> <span class="s2">"NV"</span><span class="p">,</span> <span class="s2">"Ly_a"</span><span class="p">,</span> <span class="s2">"OVI"</span><span class="p">)</span>
+    <span class="n">known</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<span class="c1"># --- The damped components ------------------------------------------------</span>
+
+<div class="viewcode-block" id="damped_tau">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.damped_tau">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">damped_tau</span><span class="p">(</span><span class="n">lam_ang</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">comps</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The optical depth of the damped components (z, log N, b each) on</span>
+<span class="sd">    the wavelengths ``lam_ang`` (Angstrom), their whole Lyman series."""</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">tau</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lam_ang</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">tau</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">ATOM_DATA</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">LYMAN_LINES</span><span class="p">]</span>
+    <span class="n">n_l</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+    <span class="n">rep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">n_l</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tau</span> <span class="o">+</span> <span class="n">voigt_optical_depth</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lam_ang</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="n">ln</span><span class="p">[</span><span class="s2">"wave"</span><span class="p">]</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="n">ln</span><span class="p">[</span><span class="s2">"f"</span><span class="p">]</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="n">ln</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">]</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)),</span>
+        <span class="n">rep</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">10.0</span> <span class="o">**</span> <span class="n">rep</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">rep</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">])</span></div>
+
+
+
+<div class="viewcode-block" id="damped_flux">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.damped_flux">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">damped_flux</span><span class="p">(</span><span class="n">x_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xmin_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xmax_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">resol</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                <span class="n">comps</span><span class="p">,</span> <span class="n">block</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The transmission of the damped components on the pixels, through the</span>
+<span class="sd">    LSF of each pixel (blocks of ``block`` pixels, as the model of the first</span>
+<span class="sd">    pass)."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x_nm</span><span class="p">))</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">out</span>
+    <span class="n">reach</span> <span class="o">=</span> <span class="n">damped_mask</span><span class="p">(</span><span class="n">x_nm</span><span class="p">,</span> <span class="n">arr</span><span class="p">,</span> <span class="mf">1e-4</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">lo</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x_nm</span><span class="p">),</span> <span class="n">block</span><span class="p">):</span>
+        <span class="n">sl</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">block</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x_nm</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">reach</span><span class="p">[</span><span class="n">sl</span><span class="p">]):</span>
+            <span class="k">continue</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">resol</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span>
+        <span class="n">lsf</span> <span class="o">=</span> <span class="n">PixelLSF</span><span class="p">(</span><span class="n">xmin_nm</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">xmax_nm</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">r_min</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span>
+                       <span class="n">r_max</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">b_min</span><span class="o">=</span><span class="n">FINE_B_MIN</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="o">=</span> <span class="n">lsf</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">damped_tau</span><span class="p">(</span><span class="n">lsf</span><span class="o">.</span><span class="n">x_fine</span><span class="p">,</span> <span class="n">arr</span><span class="p">)),</span>
+                            <span class="n">r</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="damped_mask">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.damped_mask">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">damped_mask</span><span class="p">(</span><span class="n">x_nm</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">comps</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The pixels where the damped components absorb more than ``depth``</span>
+<span class="sd">    (before the LSF: the wings are much wider than it)."""</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">comps</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x_nm</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">damped_tau</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x_nm</span><span class="p">)</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">arr</span><span class="p">)))</span> <span class="o">&gt;</span> <span class="n">depth</span></div>
+
+
+
+<div class="viewcode-block" id="intervals">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.intervals">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">intervals</span><span class="p">(</span><span class="n">mask</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The runs of True of a boolean array, as (first, last) indices."""</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="kc">False</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="nb">bool</span><span class="p">),</span> <span class="p">[</span><span class="kc">False</span><span class="p">]])</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
+    <span class="n">starts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">d</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">ends</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">d</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">ends</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_DampedFit</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The fit of one damped Ly-a on a stretch of pixels: a quadratic local</span>
+<span class="sd">    continuum in velocity times the LSF of the damped transmission, on an</span>
+<span class="sd">    upper envelope of the flux (the pixels below the model by more than</span>
+<span class="sd">    ``CLIP`` sigma rejected, iteratively: the forest on the wings)."""</span>
+
+    <span class="n">CLIP</span> <span class="o">=</span> <span class="mf">2.0</span>
+    <span class="n">ITERATIONS</span> <span class="o">=</span> <span class="mi">8</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">resol</span><span class="p">,</span> <span class="n">z0</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">=</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">dy</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">=</span> <span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="p">(</span><span class="n">LYA_ANG</span> <span class="o">/</span> <span class="mf">10.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z0</span><span class="p">)))</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">resol</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">lsf</span> <span class="o">=</span> <span class="n">PixelLSF</span><span class="p">(</span><span class="n">xmin</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">*</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">r_min</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">r_max</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span>
+                       <span class="n">b_min</span><span class="o">=</span><span class="n">FINE_B_MIN</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lam_fine</span> <span class="o">=</span> <span class="n">lsf</span><span class="o">.</span><span class="n">x_fine</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mat</span> <span class="o">=</span> <span class="n">lsf</span><span class="o">.</span><span class="n">matrix</span><span class="p">(</span><span class="n">r</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">r</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">v</span><span class="p">))),</span> <span class="mf">1.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+        <span class="n">z</span><span class="p">,</span> <span class="n">logn</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">a2</span> <span class="o">=</span> <span class="n">p</span>
+        <span class="n">cont</span> <span class="o">=</span> <span class="n">a0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">a1</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">+</span> <span class="n">a2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">tau</span> <span class="o">=</span> <span class="n">voigt_optical_depth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lam_fine</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">LYA_ANG</span><span class="p">]),</span>
+                                  <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">ATOM_DATA</span><span class="p">[</span><span class="s2">"Ly_a"</span><span class="p">][</span><span class="s2">"f"</span><span class="p">]]),</span>
+                                  <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">ATOM_DATA</span><span class="p">[</span><span class="s2">"Ly_a"</span><span class="p">][</span><span class="s2">"gamma"</span><span class="p">]]),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">z</span><span class="p">]),</span>
+                                  <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">10.0</span> <span class="o">**</span> <span class="n">logn</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">b</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="n">cont</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mat</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">tau</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">p0</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The parameters, the pixels kept and the residuals."""</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p0</span><span class="p">,</span> <span class="nb">float</span><span class="p">),</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ITERATIONS</span><span class="p">):</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">res</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">):</span>
+                <span class="k">return</span> <span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">q</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span><span class="p">)[</span><span class="n">keep</span><span class="p">]</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">least_squares</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="n">x_scale</span><span class="o">=</span><span class="s2">"jac"</span><span class="p">,</span> <span class="n">max_nfev</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span><span class="o">.</span><span class="n">x</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span> <span class="o">&gt;</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">CLIP</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+            <span class="c1"># Grown by one pixel: the wings of a forest line</span>
+            <span class="n">new</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="kc">True</span><span class="p">],</span> <span class="n">new</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">new</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="p">[</span><span class="kc">True</span><span class="p">]])</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">keep</span><span class="p">)</span> <span class="ow">or</span> <span class="n">new</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">keep</span> <span class="o">=</span> <span class="n">new</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span>
+        <span class="k">return</span> <span class="n">p</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">r</span>
+
+
+<div class="viewcode-block" id="find_damped">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.find_damped">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_damped</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">resol</span><span class="p">,</span> <span class="n">z_em</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">cont</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">good</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+                <span class="n">opts</span><span class="p">:</span> <span class="n">DampedOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The damped components (z, log N, b) found first, and the record of</span>
+<span class="sd">    each seed tried (4.5): the black runs of the spectrum (the flux below</span>
+<span class="sd">    max(2.5 dy, 0.05 ``cont``) with gaps of at most 3 pixels) at least</span>
+<span class="sd">    ``min_core_kms`` wide, blueward of the Ly-a emission (3000 km/s redward</span>
+<span class="sd">    allowed), the widest first; each fitted (:class:`_DampedFit`) on +-8000</span>
+<span class="sd">    km/s, and accepted if its log N is at least ``logn_min``, if the chi2 /</span>
+<span class="sd">    N of the pixels of its wings is at most ``wings_chi2_n``, and if its</span>
+<span class="sd">    Ly-b, where covered, is black."""</span>
+    <span class="k">if</span> <span class="n">opts</span><span class="o">.</span><span class="n">known</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">opts</span><span class="o">.</span><span class="n">known</span><span class="p">],</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">known</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">resol</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">resol</span><span class="p">,</span> <span class="nb">float</span><span class="p">),</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="n">black</span> <span class="o">=</span> <span class="n">good</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">y</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">2.5</span> <span class="o">*</span> <span class="n">dy</span><span class="p">,</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">cont</span><span class="p">))</span>
+    <span class="c1"># The runs, gaps of at most 3 pixels closed (the noise of a black core)</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">runs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">black</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">idx</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">prev</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">idx</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idx</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">-</span> <span class="n">prev</span> <span class="o">&gt;</span> <span class="n">gap</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">runs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">start</span><span class="p">,</span> <span class="n">prev</span><span class="p">))</span>
+                <span class="n">start</span> <span class="o">=</span> <span class="n">i</span>
+            <span class="n">prev</span> <span class="o">=</span> <span class="n">i</span>
+        <span class="n">runs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">start</span><span class="p">,</span> <span class="n">prev</span><span class="p">))</span>
+    <span class="n">lam_em</span> <span class="o">=</span> <span class="n">LYA_ANG</span> <span class="o">/</span> <span class="mf">10.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z_em</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">3000.0</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+    <span class="n">cands</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i0</span><span class="p">,</span> <span class="n">i1</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="n">C_KMS</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i1</span><span class="p">]</span> <span class="o">/</span> <span class="n">x</span><span class="p">[</span><span class="n">i0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">width</span> <span class="o">&gt;=</span> <span class="n">opts</span><span class="o">.</span><span class="n">min_core_kms</span> <span class="ow">and</span> <span class="n">x</span><span class="p">[</span><span class="n">i1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lam_em</span><span class="p">:</span>
+            <span class="n">cands</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">width</span><span class="p">,</span> <span class="n">i0</span><span class="p">,</span> <span class="n">i1</span><span class="p">))</span>
+    <span class="n">cands</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">found</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">records</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">taken</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">width</span><span class="p">,</span> <span class="n">i0</span><span class="p">,</span> <span class="n">i1</span> <span class="ow">in</span> <span class="n">cands</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">taken</span><span class="p">[</span><span class="n">i0</span><span class="p">:</span><span class="n">i1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]):</span>
+            <span class="k">continue</span>
+        <span class="n">lam0</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="n">i1</span><span class="p">])</span>
+        <span class="n">z0</span> <span class="o">=</span> <span class="n">lam0</span> <span class="o">*</span> <span class="mf">10.0</span> <span class="o">/</span> <span class="n">LYA_ANG</span> <span class="o">-</span> <span class="mf">1.0</span>
+        <span class="n">rec</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">lam0</span><span class="p">),</span> <span class="n">width_kms</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">width</span><span class="p">),</span> <span class="n">z0</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">z0</span><span class="p">))</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+        <span class="n">sel</span> <span class="o">=</span> <span class="n">good</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">lam0</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">8000.0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sel</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">50</span><span class="p">:</span>
+            <span class="n">rec</span><span class="p">[</span><span class="s2">"reason"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"few pixels"</span>
+            <span class="k">continue</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">_DampedFit</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">xmin</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">xmax</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">dy</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">resol</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="n">z0</span><span class="p">)</span>
+        <span class="n">dz</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">width</span> <span class="o">/</span> <span class="n">C_KMS</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z0</span><span class="p">)</span>
+        <span class="c1"># The starting column from the width of the core: black over +-w/2</span>
+        <span class="c1"># is about log N 19 at 190 km/s, 20 at 590, 21 at 1860 (b 20 km/s)</span>
+        <span class="n">logn0</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mf">19.0</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">190.0</span><span class="p">),</span> <span class="mf">18.5</span><span class="p">,</span> <span class="mf">22.0</span><span class="p">))</span>
+        <span class="n">a0</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">sel</span><span class="p">],</span> <span class="mi">95</span><span class="p">))</span>
+        <span class="n">p0</span> <span class="o">=</span> <span class="p">[</span><span class="n">z0</span><span class="p">,</span> <span class="n">logn0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">a0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>
+        <span class="n">lo</span> <span class="o">=</span> <span class="p">[</span><span class="n">z0</span> <span class="o">-</span> <span class="n">dz</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">]</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="p">[</span><span class="n">z0</span> <span class="o">+</span> <span class="n">dz</span><span class="p">,</span> <span class="mf">22.5</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">10.0</span> <span class="o">*</span> <span class="n">a0</span> <span class="o">+</span> <span class="mf">1e-30</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]</span>
+        <span class="n">p</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">p0</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="n">rec</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">logN</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">b</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span>
+        <span class="c1"># The wings: the kept pixels outside the black run (and its LSF)</span>
+        <span class="n">xs</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">sel</span><span class="p">]</span>
+        <span class="n">margin</span> <span class="o">=</span> <span class="mf">3.0</span> <span class="o">*</span> <span class="n">C_KMS</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">resol</span><span class="p">[</span><span class="n">sel</span><span class="p">]))</span>
+        <span class="n">core</span> <span class="o">=</span> <span class="p">(</span><span class="n">xs</span> <span class="o">&gt;=</span> <span class="n">x</span><span class="p">[</span><span class="n">i0</span><span class="p">]</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">margin</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">))</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xs</span> <span class="o">&lt;=</span> <span class="n">x</span><span class="p">[</span><span class="n">i1</span><span class="p">]</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">margin</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">))</span>
+        <span class="n">wings</span> <span class="o">=</span> <span class="n">keep</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">core</span>
+        <span class="n">chi2_n</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">wings</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">wings</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">rec</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">n_wings</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">wings</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="n">chi2_n_wings</span><span class="o">=</span><span class="n">chi2_n</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">logn_min</span><span class="p">:</span>
+            <span class="n">rec</span><span class="p">[</span><span class="s2">"reason"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"log N"</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">wings</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">20</span> <span class="ow">or</span> <span class="n">chi2_n</span> <span class="o">&gt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">wings_chi2_n</span><span class="p">:</span>
+            <span class="n">rec</span><span class="p">[</span><span class="s2">"reason"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"wings"</span>
+            <span class="k">continue</span>
+        <span class="c1"># The Ly-b, where covered</span>
+        <span class="n">lyb</span> <span class="o">=</span> <span class="n">LYB_ANG</span> <span class="o">/</span> <span class="mf">10.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">near</span> <span class="o">=</span> <span class="n">good</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">lyb</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">50.0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">near</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">:</span>
+            <span class="n">env</span> <span class="o">=</span> <span class="n">good</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">lyb</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">3000.0</span><span class="p">)</span>
+            <span class="n">top</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">env</span><span class="p">],</span> <span class="mi">95</span><span class="p">))</span> <span class="k">if</span> <span class="n">env</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">20</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+            <span class="n">ratio</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">near</span><span class="p">]))</span> <span class="o">/</span> <span class="n">top</span> <span class="k">if</span> <span class="n">top</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+            <span class="n">rec</span><span class="p">[</span><span class="s2">"lyb"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ratio</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ratio</span><span class="p">)</span> <span class="ow">and</span> <span class="n">ratio</span> <span class="o">&gt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">lyb_black</span><span class="p">:</span>
+                <span class="n">rec</span><span class="p">[</span><span class="s2">"reason"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Ly-b"</span>
+                <span class="k">continue</span>
+        <span class="n">rec</span><span class="p">[</span><span class="s2">"accepted"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">comp</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">])]</span>
+        <span class="n">found</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">comp</span><span class="p">)</span>
+        <span class="n">taken</span> <span class="o">|=</span> <span class="n">damped_mask</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="n">comp</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">found</span><span class="p">,</span> <span class="n">records</span></div>
+
+
+
+<span class="c1"># --- The BAL regions ---------------------------------------------------------</span>
+
+<span class="c1">#: The rest wavelengths (nm) of the frames and of the lines of the ions</span>
+<span class="c1">#: marked: the frame of a doublet at its mean, its region from the bluer</span>
+<span class="c1">#: line to the redder</span>
+<span class="n">_ION_LINES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"CIV"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"CIV_1548"</span><span class="p">,</span> <span class="s2">"CIV_1550"</span><span class="p">),</span>
+    <span class="s2">"SiIV"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SiIV_1393"</span><span class="p">,</span> <span class="s2">"SiIV_1402"</span><span class="p">),</span>
+    <span class="s2">"NV"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"NV_1238"</span><span class="p">,</span> <span class="s2">"NV_1242"</span><span class="p">),</span>
+    <span class="s2">"Ly_a"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Ly_a"</span><span class="p">,),</span>
+    <span class="s2">"OVI"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"OVI_1031"</span><span class="p">,</span> <span class="s2">"OVI_1037"</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_waves_nm</span><span class="p">(</span><span class="n">ion</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">ATOM_DATA</span><span class="p">[</span><span class="n">t</span><span class="p">][</span><span class="s2">"wave"</span><span class="p">]</span> <span class="o">/</span> <span class="mf">10.0</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_ION_LINES</span><span class="p">[</span><span class="n">ion</span><span class="p">]</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ATOM_DATA</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="find_bal_regions">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.find_bal_regions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_bal_regions</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">z_em</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">good</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">opts</span><span class="p">:</span> <span class="n">BALOptions</span><span class="p">,</span>
+                     <span class="n">detection_cont</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+                     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The velocity ranges of the BAL troughs (km/s, outflow positive) and</span>
+<span class="sd">    the regions they mark (``ion``, ``lam_lo``, ``lam_hi`` in nm, ``v_lo``,</span>
+<span class="sd">    ``v_hi``), by the criterion of Weymann et al. (1991) against the stiff</span>
+<span class="sd">    continuum ``detection_cont`` (on the red side; see</span>
+<span class="sd">    :class:`BALOptions`)."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">ranges</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>
+    <span class="k">if</span> <span class="n">opts</span><span class="o">.</span><span class="n">known</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ranges</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">opts</span><span class="o">.</span><span class="n">known</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">detection_cont</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+            <span class="n">ratio</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">good</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">detection_cont</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span> <span class="n">y</span> <span class="o">/</span> <span class="n">detection_cont</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+        <span class="n">dv_pix</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span><span class="p">)))))</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">opts</span><span class="o">.</span><span class="n">smooth_kms</span> <span class="o">/</span> <span class="n">dv_pix</span><span class="p">))</span> <span class="o">|</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">filled</span> <span class="o">=</span> <span class="n">ratio</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ok</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="n">filled</span><span class="p">[</span><span class="o">~</span><span class="n">ok</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">ok</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">ok</span><span class="p">),</span> <span class="n">filled</span><span class="p">[</span><span class="n">ok</span><span class="p">])</span>
+        <span class="n">smooth</span> <span class="o">=</span> <span class="n">median_filter</span><span class="p">(</span><span class="n">filled</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+        <span class="n">smooth</span><span class="p">[</span><span class="o">~</span><span class="n">ok</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="n">lam_lya</span> <span class="o">=</span> <span class="n">LYA_ANG</span> <span class="o">/</span> <span class="mf">10.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z_em</span><span class="p">)</span>
+        <span class="n">ranges</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">opts</span><span class="o">.</span><span class="n">frames</span><span class="p">:</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">_waves_nm</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+            <span class="n">lam_em</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z_em</span><span class="p">)</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">C_KMS</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">lam_em</span> <span class="o">/</span> <span class="n">x</span><span class="p">)</span>
+            <span class="n">sel</span> <span class="o">=</span> <span class="p">((</span><span class="n">v</span> <span class="o">&gt;=</span> <span class="n">opts</span><span class="o">.</span><span class="n">v_range_kms</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">v</span> <span class="o">&lt;=</span> <span class="n">opts</span><span class="o">.</span><span class="n">v_range_kms</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">lam_lya</span><span class="p">)</span>
+                   <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">smooth</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">sel</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">low</span> <span class="o">=</span> <span class="n">sel</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">smooth</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">depth</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i0</span><span class="p">,</span> <span class="n">i1</span> <span class="ow">in</span> <span class="n">intervals</span><span class="p">(</span><span class="n">low</span><span class="p">):</span>
+                <span class="c1"># x increases, v decreases: i0 is the blue end (high v)</span>
+                <span class="n">v_hi</span><span class="p">,</span> <span class="n">v_lo</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i1</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">v_hi</span> <span class="o">-</span> <span class="n">v_lo</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">min_width_kms</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="c1"># The edges, outward while below edge_depth</span>
+                <span class="n">j</span> <span class="o">=</span> <span class="n">i0</span>
+                <span class="k">while</span> <span class="n">j</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">smooth</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">edge_depth</span> <span class="ow">and</span> <span class="n">v</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">v_hi</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">edge_max_kms</span><span class="p">:</span>
+                    <span class="n">j</span> <span class="o">-=</span> <span class="mi">1</span>
+                <span class="n">k</span> <span class="o">=</span> <span class="n">i1</span>
+                <span class="k">while</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">smooth</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">edge_depth</span> \
+                        <span class="ow">and</span> <span class="n">v_lo</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">edge_max_kms</span><span class="p">:</span>
+                    <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">ranges</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">k</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">j</span><span class="p">])))</span>
+        <span class="n">ranges</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+        <span class="n">merged</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">merged</span> <span class="ow">and</span> <span class="n">lo</span> <span class="o">&lt;=</span> <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="nb">max</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">merged</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">merged</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">))</span>
+        <span class="n">ranges</span> <span class="o">=</span> <span class="n">merged</span>
+    <span class="n">regions</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">v_lo</span><span class="p">,</span> <span class="n">v_hi</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">ion</span> <span class="ow">in</span> <span class="n">opts</span><span class="o">.</span><span class="n">ions</span><span class="p">:</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">_waves_nm</span><span class="p">(</span><span class="n">ion</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">w</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">lam_lo</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z_em</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">v_hi</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+            <span class="n">lam_hi</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">z_em</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">v_lo</span> <span class="o">/</span> <span class="n">C_KMS</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">lam_hi</span> <span class="o">&lt;</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">lam_lo</span> <span class="o">&gt;</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="k">continue</span>
+            <span class="n">regions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">ion</span><span class="o">=</span><span class="n">ion</span><span class="p">,</span> <span class="n">lam_lo</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">lam_lo</span><span class="p">),</span> <span class="n">lam_hi</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">lam_hi</span><span class="p">),</span>
+                                <span class="n">v_lo</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">v_lo</span><span class="p">),</span> <span class="n">v_hi</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">v_hi</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">ranges</span><span class="p">,</span> <span class="n">regions</span></div>
+
+
+
+<div class="viewcode-block" id="region_mask">
+<a class="viewcode-back" href="../../../api/astrocook.fitting.strong_absorbers.html#astrocook.fitting.strong_absorbers.region_mask">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">region_mask</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">regions</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The pixels inside the regions (``lam_lo``, ``lam_hi`` in nm)."""</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">regions</span><span class="p">:</span>
+        <span class="n">m</span> <span class="o">|=</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"lam_lo"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x</span> <span class="o">&lt;=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"lam_hi"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">m</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"BALOptions"</span><span class="p">,</span> <span class="s2">"DampedOptions"</span><span class="p">,</span> <span class="s2">"LYMAN_LINES"</span><span class="p">,</span> <span class="s2">"damped_flux"</span><span class="p">,</span> <span class="s2">"damped_mask"</span><span class="p">,</span>
+           <span class="s2">"damped_tau"</span><span class="p">,</span> <span class="s2">"find_bal_regions"</span><span class="p">,</span> <span class="s2">"find_damped"</span><span class="p">,</span> <span class="s2">"intervals"</span><span class="p">,</span> <span class="s2">"region_mask"</span><span class="p">]</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2017-2026, INAF – Istituto Nazionale di Astrofisica.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
