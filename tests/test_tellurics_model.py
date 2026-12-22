@@ -138,6 +138,8 @@ def _combined(snr=60.0):
     return truth, generate(truth)
 
 
+# Slow: 479 s on 4 workers without coverage (22 December 2026)
+@pytest.mark.slow
 def test_first_pass_tellurics_off_is_the_default():
     truth, spec = _combined()
     x = spec.x.value
@@ -146,6 +148,8 @@ def test_first_pass_tellurics_off_is_the_default():
     assert r.tellurics is None and r.telluric is None and r.on_telluric is None
 
 
+# Slow: 159 s on 4 workers without coverage (22 December 2026)
+@pytest.mark.slow
 def test_first_pass_with_the_template_and_the_nuisance_components():
     """A combined spectrum of three exposures with a CIV doublet on the A
     band: with the template model (the shifts known, the clipping emulated)
