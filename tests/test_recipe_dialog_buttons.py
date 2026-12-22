@@ -82,3 +82,49 @@ def test_the_sessions_of_resample_are_one_per_row(qapp):
         buttons[1].click()
         assert dialog.input_widgets["target_session"].text() == "other_1"
         dialog.close()
+
+
+def test_resample_warns_of_a_finer_target(qapp):
+    """F205: the warning of oversampling follows the field of the target."""
+    from PySide6.QtWidgets import QPushButton, QWidget
+
+    from astrocook.gui.recipe_dialog import RecipeDialog
+
+    def history(name, dv_kms, lam=(612.0, 618.0)):
+        spec = generate(MockTruth(components=[], lam_min_nm=lam[0], lam_max_nm=lam[1],
+                                  dv_kms=dv_kms, resol=45000.0, snr=30.0, z_em=3.2, seed=1))
+
+        class History:
+            display_name = name
+            current_state = Session(name, None, spec=spec)
+        return History()
+
+    parent = QWidget()
+    parent.session_histories = [
+        history("s", 2.5), history("finer", 1.0), history("coarser", 5.0),
+        history("same", 2.5),
+        # Fewer pixels than the spectrum, but narrower ones
+        history("short", 1.0, (614.0, 615.0)),
+        history("elsewhere", 1.0, (700.0, 706.0))]
+    session = parent.session_histories[0].current_state
+    dialog = RecipeDialog("flux", "resample", session, parent)
+    dialog.show()
+    warning = dialog.oversample_warning_label
+    field = dialog.input_widgets["target_session"]
+    assert not warning.isVisible()
+    for name, shown in [("finer", True), ("coarser", False), ("short", True),
+                        ("same", False), ("finer", True), ("elsewhere", False),
+                        ("s", False), ("no such session", False), ("", False)]:
+        field.setText(name)
+        qapp.processEvents()
+        assert warning.isVisible() == shown, name
+        assert dialog.height() == dialog.sizeHint().height(), name
+    # The button of a session of the list
+    next(b for b in dialog.findChildren(QPushButton) if "(finer)" in b.text()).click()
+    assert warning.isVisible()
+    # A target already chosen when the dialog opens (the caller of the dialog
+    # fills the field before it is shown)
+    opened = RecipeDialog("flux", "resample", session, parent)
+    opened.input_widgets["target_session"].setText("finer")
+    opened.show()
+    assert opened.oversample_warning_label.isVisible()
