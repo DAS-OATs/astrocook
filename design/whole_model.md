@@ -972,6 +972,10 @@ until a measure shows it helps where the data do not hold the continuum
 (R 8900, low S/N). Item 2 measured in PR 7e.2-bis (section 10): not enough (its
 sigma is the size of the bias, it acts on the level and the error is in
 the shape, and the literature F(z) is 2-15 per cent off the mocks, F192).
+Item 3 *as a trained predictor* (a PCA, the autoencoder) is not pursued
+(Guido, 22 December 2026): the training it needs is not feasible at high
+resolution, the primary target of Astrocook. The shape comes instead from
+a template, section 14.
 
 *The starting continuum* (7b.2, reduced): only to seed step 1. The spline
 fitted to the flux with an asymmetric clipping (below 2 sigma, above 3
@@ -1424,6 +1428,10 @@ pipeline:
   from the previous solution;
 - F121 (the acceptance of an ion): the comparison of 5.4, and no ion kept
   at a bound of the fit (as 7-quater).
+The coefficients of the continuum are among the parameters refitted (22
+December 2026, after section 13.6): the identifications, the Lyman series
+above all (7e.7: the Ly-a and Ly-b of one absorber must agree), constrain
+the continuum of the forest more than the free lines of step 1 do.
 The current recipes (`optimize_system`, `doublets_auto`, `metals_auto`)
 are kept as they are, for the replay of the logs and for who wants them.
 
@@ -2765,4 +2773,48 @@ Reading:
    the error of the continuum should be part of their error (the pull of the
    continuum, with its covariance from the spline: a PR of its own,
    proposed).
+
+## 14. The continuum after 7e.4: the plan (Guido, 22 December 2026)
+
+*Where it stands* (sections 10-13): the slow error of the continuum (level
+and tilt over 8000 km/s) is 2-3 per cent once the DLAs are found first;
+the error on the scale of the knots in the forest stays 4-5 per cent at R
+8900, and over the whole forest 5-10 per cent at both resolutions; the
+largest errors, those a user sees, are on the emission lines: +15 per cent
+on the Ly-b / OVI emission under the wing of a DLA (F208), up to +35 where
+a BAL region covers the Ly-a / NV emission (13.5), the Ly-b region at
+z_em 4.5 under a DLA (F207). A prior on the level (7e.2-bis) and a penalty
+on the curvature (7e.2-ter) did not help: the spline does not know where
+the emission is, and where it has no data it interpolates.
+
+*Decided*:
+1. No predictor of the continuum trained on a library (PCA, autoencoders,
+   4.3 item 3): the training is not feasible at high resolution, the
+   primary target of Astrocook.
+2. *The continuum on a template* (PR 7e.4-bis): the flux divided by a
+   quasar composite at z_em (`core/templates.py`, `qso_composite`, the
+   file of V1), the spline fitted to the ratio: the fitter knows where the
+   emission lines are, and the spline models only how this quasar differs
+   from the composite. To check first: the source of the composite, and
+   whether its blue side carries the mean absorption of the forest (a
+   composite of absorbed spectra), which the ratio would then have to undo;
+   the emission lines of the mocks are after Vanden Berk et al. 2001, so a
+   composite from the same source makes the measure optimistic, stated.
+3. *The knots placed strategically*, not on a uniform grid: on the peak
+   and the sides of each emission line of the template (where the ratio
+   changes from object to object: the Baldwin effect, the blueshift of
+   CIV), sparse where the ratio is smooth (the forest, the continuum
+   between the lines).
+4. *An oracle* in the same PR: the continuum fitted with the true lines
+   given, the ceiling of any continuum fitted with the lines, against which
+   the template is read.
+5. *The uncertainty of the continuum* (PR 7e.4-ter, 7b.4): the covariance
+   of the coefficients of the spline, as a band and in the errors of the
+   columns; on the weak lines of the forest the continuum is the largest
+   error (13.6 item 2) and today no error bar carries it.
+6. *The continuum free in step 3* (5.6): the identifications, the Lyman
+   series above all, constrain it.
+
+z_em: the template needs it; the mocks know it, a real spectrum has it from
+its catalogue or from 7b.3 (which can use the same template).
 
