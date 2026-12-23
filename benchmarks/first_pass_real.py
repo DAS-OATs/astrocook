@@ -29,6 +29,7 @@ Usage::
 import argparse
 import csv
 import dataclasses
+import functools
 import json
 import os
 import sys
@@ -108,9 +109,31 @@ def arrays(data, obj, kind):
                 ref=np.where(keep, ref, np.nan) / level, z_em=z_em, truth=truth)
 
 
+def keep_failed_windows(failed):
+    """A fit of a window that scipy cannot do (F197, ``SVD did not converge``)
+    leaves its parameters at the start, here only and not in the package;
+    ``failed`` gets whether the arrays at the start were finite."""
+    fit = fp._fit.__wrapped__ if hasattr(fp._fit, "__wrapped__") else fp._fit
+
+    @functools.wraps(fit)
+    def safe(model, p, lb, n_lines, c_lo, c_hi):
+        try:
+            return fit(model, p, lb, n_lines, c_lo, c_hi)
+        except np.linalg.LinAlgError:
+            lo = np.concatenate([np.ravel([b[0] for b in lb]) if lb else np.zeros(0), c_lo])
+            hi = np.concatenate([np.ravel([b[1] for b in lb]) if lb else np.zeros(0), c_hi])
+            q = np.clip(p, lo, hi)
+            r, jac = model.residuals_and_jac(q, n_lines)
+            failed.append(bool(np.isfinite(r).all() and np.isfinite(jac).all()))
+            return q, jac
+    fp._fit = safe
+
+
 def run(job):
     data, obj, kind, variant, dump = job
     d = arrays(Path(data), obj, kind)
+    failed: list = []
+    keep_failed_windows(failed)
     x, y, dy, ref, z_em, truth = (d[k] for k in ("x", "y", "dy", "ref", "z_em", "truth"))
     r = fp.first_pass_arrays(x, d["xmin"], d["xmax"], y, dy, d["resol"], z_em, **options(variant))
     if dump:
@@ -139,6 +162,7 @@ def run(job):
     fo = ok & (zone == "forest")
     rec = dict(dr1=obj["dr1"], kind=kind, variant=variant, z_em=z_em, n_pixels=len(x),
                sets=sets, n_lines=len(r.lines), n_damped=len(np.atleast_1d(r.damped)),
+               failed_fits=len(failed), failed_finite=sum(failed),
                seconds=r.seconds, error_scale=r.error_scale, template=r.template,
                lines_by_zone={z: int((fp.zone_of(r.lam_nm, z_em) == z).sum())
                               for z in ("red", "forest", "lyb")},
