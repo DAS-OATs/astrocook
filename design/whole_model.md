@@ -3036,9 +3036,9 @@ the lines summed or the median):
    of the columns by more than 0.1 dex (82 plain). 7e.4-ter stays needed.
 
 *Caveats*: the emission lines of the mocks are Gaussians, their continuum
-between them is smooth; z_em is exact, where a catalogue is off by hundreds
-of km/s (the case for which the hybrid was designed: not measured);
-one mock has a BAL; the constants of the envelope and the priors are first
+between them is smooth; the z_em given is off by a draw of sigma 500 km/s
+(larger errors and the blueshifted CIV, for which the hybrid was designed,
+are not measured); one mock has a BAL; the constants of the envelope and the priors are first
 values; the two variants without the envelope were run on 5 mocks only.
 
 ### 15.7 For Guido
@@ -3048,7 +3048,8 @@ values; the two variants without the envelope were run on 5 mocks only.
 2. (a) as the continuum of step 1 for 7e.5, (b) kept until the real spectra
    are measured (z_em wrong, blueshifted CIV, true profiles).
 3. Still to do: the twins and the 7 development spectra (`astrocook-data`,
-   aggregates only here); a wrong z_em; the red side at high S/N.
+   aggregates only here); a z_em off by more than 500 km/s; the red side at
+   high S/N.
 4. The references of the composite (`docs/templates.md`) were completed and
    checked through web searches only: the sites of the articles are not
    reachable from the cloud session, so the statements on the samples and
