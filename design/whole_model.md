@@ -2845,3 +2845,211 @@ this repository) say how much the composite helps on a real quasar.
 z_em: the template needs it; the mocks know it, a real spectrum has it from
 its catalogue or from 7b.3 (which can use the same template).
 
+
+## 15. The continuum on a template: two variants measured (PR 7e.4-bis, 22-23 December 2026)
+
+Both variants of section 14 item 3 are options of the prototype
+(`first_pass_arrays(template=TemplateOptions(...))`, code in
+`fitting/continuum_template.py`), off by default. A third option,
+`envelope`, was added on the way (15.3): without it neither variant works.
+*Measured on the 16 mocks of the development set; the measure on real
+continua (the twins, the development spectra) is not done yet* (15.7).
+
+In short: the divided spline (a) started on the envelope takes the error of
+the forest from 7 to 3 per cent (the median of the mocks) and is the best of
+the four in the forest; its price is more spurious weak lines on the red
+side. The hybrid (b) is as good or better away from Ly-a, but misses the
+blue wing of the Ly-a emission by up to 35 per cent.
+
+### 15.1 What is in it
+
+- *(a) divide*: C = T S, T the composite at z_em, S a cubic B-spline with
+  knots at 0, +-1500, +-3000 km/s from the peak of each emission line,
+  every 2000 km/s on the red side and every 4000 in the forest and in the
+  Ly-b region.
+- *(b) hybrid*: C = T_c S + sum a_k P_k(v - s_k), T_c the composite with its
+  main emission lines removed (a power law under each), P_k the profiles of
+  OVI (with Ly-b), Ly-a, NV, SiIV, CIV, CIII] and MgII. The amplitude and the
+  shift of each line are free, the shift linearised and the profile moved
+  after each solution of the whole spectrum.
+- Both are linear in the coefficients, so the windows, the polish and the
+  refit of the DLAs use them as the plain spline.
+- *Priors*, Gaussian and wide where there are data: the curvature of the
+  ratio from knot to knot (0.1 of its level; 0.03 measured for the hybrid),
+  the amplitude of a line (50 per cent), its shift (500 km/s; 1500 for SiIV
+  and CIV). First values, not tuned.
+- The composite below 1200 A is a step function in its file (bins of 3-5 A):
+  interpolated smoothly here (F210).
+
+The variants of `benchmarks/first_pass_step1.py`: `<variant>+divide`,
+`<variant>+hybrid`, with `_c<curvature>` and `_e` (the envelope), and
+`<variant>+env` (the plain spline with the envelope). Here `<variant>` is
+always `fallback_strong` (the DLAs and the BALs found first, section 13).
+
+### 15.2 The oracle
+
+The continuum fitted with the true lines given
+(`benchmarks/continuum_oracle.py`, `results/continuum_oracle.json`): what
+the form of the continuum cannot do, without the degeneracy with the lines.
+RMS in per cent, the median of the mocks that have the set (one mock for the
+BAL):
+
+| set | plain | divide | hybrid (c 0.03) |
+|---|---|---|---|
+| forest | 2.3 | 1.0 | 0.9 |
+| Ly-b region | 1.1 | 0.6 | 0.4 |
+| red side | 0.6 | 0.5 | 0.6 |
+| wings of the DLAs | 7.7 | 8.4 | 4.2 |
+| 3000 km/s around OVI | 1.6 | 0.6 | 0.4 |
+| 3000 km/s around Ly-a | 4.8 | 1.6 | 3.6 |
+| BAL, red side | 7.9 | 4.1 | 4.7 |
+| BAL, on the Ly-a / NV emission | 16.5 | 42.9 | 16.9 |
+
+The form of the plain spline allows 2.3 per cent in the forest and the fit
+makes 7: most of the error of step 1 in the forest is the degeneracy with
+the lines, not the knots.
+
+### 15.3 The start of the forest, and the envelope (F209)
+
+The first runs of both variants were worse than the plain spline in the
+forest (15.4, the columns without envelope). The trace of the windows gave
+the cause, which is there with the plain spline too: *the continuum from
+which the forest starts is 50-75 per cent too low* in 13 of the 16 mocks
+(all but `base_z2.5`, `emission`, `snr10`). The asymmetric clipping of the
+start does not reach the continuum in a resolved, saturated forest, and the
+polish after the red side, whose model has no forest line yet, pulls it down
+again. The forest is then fitted from Ly-a blueward, each window against
+the coefficients of its blue neighbours frozen too low: the free ones
+overshoot, the lines absorb the excess, and the error passes to the next
+window.
+
+*The envelope* (`envelope=True`): in each 1500 km/s blueward of Ly-a the
+0.95 quantile of the flux averaged on 50 km/s, as one point of 5 per cent,
+in place of the pixels, in the start and in the polish until the windows of
+the forest run; the points more than 10 per cent below the fit are left
+out. First values, not tuned. The RMS of the starting continuum in the
+forest, per cent:
+
+| mock | plain | plain + env | divide + env | hybrid + env |
+|---|---|---|---|---|
+| r8900 | 53 | 23 | 12 | 11 |
+| dla | 55 | 22 | 8 | 11 |
+| bal | 49 | 66 | 42 | 7 |
+| base_z4.5 | 76 | 86 | 20 | 19 |
+| emission | 32 | 72 | 6 | 9 |
+| base_z2.5 | 30 | 24 | 5 | 6 |
+
+The plain spline does not profit much from the envelope: it does not know
+where the emission is. The two options need each other.
+
+### 15.4 The development set
+
+`results/first_pass_step1_template.json` (the records without their
+windows) and `results/continuum_errors_template.json`. The RMS of the
+continuum in the forest, per cent (outside the DLAs and the BALs; "-": not
+run):
+
+| mock | plain | plain + env | divide | hybrid | divide + env | hybrid + env |
+|---|---|---|---|---|---|---|
+| base_z2.5 | 3.1 | 2.7 | - | - | 0.9 | 6.6 |
+| emission | 5.4 | 4.5 | - | - | 1.1 | 9.0 |
+| control | 5.7 | 7.2 | - | - | 1.9 | 10.4 |
+| snr10 | 6.0 | 6.0 | - | - | 3.9 | 4.9 |
+| crowded_r45000 | 6.8 | 7.2 | - | - | 1.7 | 12.0 |
+| forest_metals | 6.9 | 7.1 | - | - | 2.8 | 12.9 |
+| proximity | 2.6 | 5.1 | - | - | 1.6 | 16.2 |
+| base_z3.5_snr100 | 4.6 | 7.2 | - | - | 2.4 | 14.5 |
+| r8900 | 4.8 | 5.7 | 11.8 | 11.1 | 4.4 | 6.1 |
+| crowded_r8900 | 6.7 | 5.8 | 7.1 | 8.8 | 3.8 | 5.8 |
+| dla | 10.3 | 9.3 | 40.2 | 32.5 | 2.3 | 6.9 |
+| bal | 6.9 | 2.4 | 54.2 | 38.0 | 2.7 | 1.4 |
+| base_z4.5 | 50.1 | 12.8 | 83.2 | 34.7 | 6.0 | 5.9 |
+| subdla_lls | 16.2 | 24.0 | - | - | 6.2 | 7.5 |
+| telluric | 14.1 | 12.9 | - | - | 5.8 | 6.1 |
+| telluric_column | 54.5 | 9.3 | - | - | 5.9 | 5.6 |
+
+Over the 16 mocks (the RMS the median of the mocks, in brackets the worst;
+the lines summed or the median):
+
+| | plain | plain + env | divide + env | hybrid + env |
+|---|---|---|---|---|
+| forest, RMS % | 6.8 (54) | 7.2 (24) | 2.8 (6.2) | 6.8 (16) |
+| forest, slow / fast part % | 4.4 / 4.5 | 4.7 / 4.8 | 1.7 / 1.7 | 5.0 / 4.6 |
+| Ly-b region, RMS % | 3.0 (857) | 3.2 (226) | 2.9 (36) | 2.4 (12) |
+| wings of the DLAs (7 mocks), RMS % | 17 (996) | 52 (460) | 9.8 (65) | 64 (98) |
+| around OVI, RMS % | 4.7 (161) | 2.6 (61) | 1.6 (9.6) | 1.6 (7.6) |
+| around Ly-a, RMS % | 6.9 (28) | 7.2 (32) | 3.2 (39) | 9.7 (30) |
+| red side, RMS % | 0.7 (2.0) | 0.5 (1.9) | 0.7 (1.7) | 0.8 (1.7) |
+| forest lines, tau_0 0.3-1: share off by > 0.1 dex | 0.47 | 0.44 | 0.26 | 0.41 |
+| forest lines, tau_0 1-3: share off by > 0.1 dex | 0.11 | 0.10 | 0.04 | 0.09 |
+| spurious lines in the forest | 488 | 314 | 282 | 326 |
+| H I lines of log N > 13 found (median) | 0.86 | 0.86 | 0.86 | 0.86 |
+| spurious lines, red side, without the 2 telluric mocks | 64 | 41 | 115 | 148 |
+| metals found, red side (median) | 0.85 | 0.88 | 0.87 | 0.87 |
+| log N of the DLAs and sub-DLAs, RMS dex | 0.092 | 0.091 | 0.083 | 0.099 |
+| CPU, hours | 8.3 | 6.6 | 6.2 | 6.4 |
+
+### 15.5 The cases of 7e.4
+
+- *F207* (the Ly-b region under a DLA at z_em 4.5): the runaway to 10 times
+  the true continuum is gone on `base_z4.5` (RMS in the Ly-b region 857 per
+  cent plain, 17 with the envelope, 13 divide, 5 hybrid; in the wings 996,
+  52, 10, 95). It is reduced, not solved: the wings of `subdla_lls` stay at
+  65 (divide) and 87 per cent (hybrid), its Ly-b region at 36 and 6.
+- *F208* (the column of the DLA of `r8900` and `crowded_r8900`): from -0.15
+  to -0.05 dex, with the envelope alone too (-0.05, -0.04); the hybrid
+  -0.03. The gain is in the start, not in the shape of the emission. The
+  continuum of the wing is the same (5-8 per cent). On `base_z4.5` the
+  error of log N of the DLA grows instead, from -0.05 to 0.12-0.16 dex in
+  the variants with the envelope, the plain spline included.
+- *The BAL on the Ly-a / NV emission* (`bal`): not solved. RMS 32 per cent
+  plain, 90 with the envelope, 64 divide, 21 hybrid. The hybrid is the only
+  one that improves, near its ceiling (17): the amplitude of a peak without
+  data is a guess. On the red side the BAL regions go from 10 to 4-8.
+
+### 15.6 Reading
+
+1. *Neither option helps alone.* The envelope alone leaves the median of
+   the forest where it was (7.2 per cent, against 6.8); it takes away the
+   runaways, a third of the spurious lines of the forest and a fifth of the
+   CPU time. The template alone is worse than the plain spline (5 mocks).
+   Together, with (a), the forest goes to 2.8 per cent and both the slow and
+   the fast part fall by more than half; it was the fast part that 7e.2-bis,
+   7e.2-ter and 7e.4 could not move.
+2. *The hybrid fails in one place.* Between 118 and 121.5 nm rest its
+   continuum is 8-34 per cent too high (the median; RMS 21-38) on five mocks
+   at R 45000 without a DLA; from 104 to 114.5 nm it is within 1-2 per
+   cent, as (a). The cause is
+   probably the profile: the Ly-a of the composite has broad wings, that of
+   the mocks is a Gaussian, and the few knots of S cannot take the blue wing
+   back, over a forest that lets the continuum go up. On a real quasar the
+   wings of the composite may be right: *the mocks cannot judge this*.
+   Knots on the blue wing of Ly-a in the hybrid are the obvious remedy, not
+   tried.
+3. *The price of the template on the red side*: 115 spurious lines (divide)
+   and 148 (hybrid) against 64, most of them at the highest S/N
+   (`base_z3.5_snr100`: 47 and 31, from 13). Probably the small structures
+   of the composite (weak emission lines, noise) that the mocks do not have
+   and the ratio must undo; on real quasars part of them is real. Not
+   verified.
+4. *The weak lines*: for tau_0 < 0.3 the continuum still moves 75 per cent
+   of the columns by more than 0.1 dex (82 plain). 7e.4-ter stays needed.
+
+*Caveats*: the emission lines of the mocks are Gaussians, their continuum
+between them is smooth; z_em is exact, where a catalogue is off by hundreds
+of km/s (the case for which the hybrid was designed: not measured);
+one mock has a BAL; the constants of the envelope and the priors are first
+values; the two variants without the envelope were run on 5 mocks only.
+
+### 15.7 For Guido
+
+1. The `envelope` as the default of the prototype together with (a)? Not
+   alone: it does not improve the plain spline in the forest.
+2. (a) as the continuum of step 1 for 7e.5, (b) kept until the real spectra
+   are measured (z_em wrong, blueshifted CIV, true profiles).
+3. Still to do: the twins and the 7 development spectra (`astrocook-data`,
+   aggregates only here); a wrong z_em; the red side at high S/N.
+4. The references of the composite (`docs/templates.md`) were completed and
+   checked through web searches only: the sites of the articles are not
+   reachable from the cloud session, so the statements on the samples and
+   on the H I corrections are to be verified on the articles.
