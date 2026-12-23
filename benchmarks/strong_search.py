@@ -79,13 +79,21 @@ def run(case):
     ds = fp.GlobalSpline(x, z_em, knots_kms=stiff)
     ds.start(y0, dy0, good, tell)
     det = ds() * (tell if tell is not None else 1.0)
-    ranges, _ = sa.find_bal_regions(x, y0, dy0, z_em, good, sa.BALOptions(), det)
+    opts = sa.BALOptions(recheck=True)
+    ranges, regions = sa.find_bal_regions(x, y0, dy0, z_em, good, opts, det)
+    # The troughs checked again (PR 7e.4-quater, section 16.2)
+    kept = []
+    if ranges:
+        st = fp._State(x=x, xmin=spec.xmin.value, xmax=spec.xmax.value, y=y0, dy=dy0,
+                       resol=np.full(len(x), case["resol"]), telluric=tell,
+                       v=C_KMS * np.log(x / x[0]), spline=sp, z_em=z_em)
+        kept, _ = fp._recheck_bal(st, y0, dy0, good, opts, ranges, regions)
     dv_em = C_KMS * np.log((1 + z_em) / (1 + t.z_em))
     return dict(name=case["name"], kind=case["kind"], resol=case["resol"], z_em=case["z_em"],
                 damped_true=match, damped_false=[f for f, u in zip(found, used, strict=True)
                                                  if not u],
                 bal_true=[[b.v_min_kms + dv_em, b.v_max_kms + dv_em] for b in t.bal_troughs],
-                bal_found=[list(r) for r in ranges])
+                bal_found=[list(r) for r in ranges], bal_kept=[list(r) for r in kept])
 
 
 def _safe(case):
@@ -126,6 +134,9 @@ def report(path):
     print(f"\nBAL: {hit} of {len(bal)} mocks with a trough found; false troughs in "
           f"{sum(1 for r in recs if r['bal_found'] and not r['bal_true'])} of "
           f"{sum(1 for r in recs if not r['bal_true'])} mocks without one")
+    if all("bal_kept" in r for r in recs):
+        print(f"After the second check: {sum(1 for r in bal if r['bal_kept'])} of {len(bal)} "
+              f"kept; false in {sum(1 for r in recs if r['bal_kept'] and not r['bal_true'])}")
     for r in bal:
         print(f"- {r['name']}: true {np.round(r['bal_true'], 0).tolist()} found "
               f"{np.round(r['bal_found'], 0).tolist()}")

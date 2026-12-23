@@ -116,6 +116,12 @@ class BALOptions:
     the smoothed flux stays below ``edge_depth``, by at most
     ``edge_max_kms`` (the edges of a trough absorb less than 1 - depth).
     ``ions``: the ions whose lines are marked at the velocities found.
+    ``recheck`` (off by default; PR 7e.4-quater, section 16.2): each trough
+    measured again on the continuum on the quasar composite interpolated
+    across it, and dropped if the smoothed flux is not below ``depth`` over
+    ``recheck_width_kms`` in one stretch (on the mocks the 16 true troughs
+    give 2090 km/s and more, the false one of a mock and that of a real
+    spectrum 1120 and 0: a first value between them).
     ``known``: the velocity ranges given (km/s, outflow positive), no
     search (the oracle of the measure)."""
     depth: float = 0.9
@@ -127,6 +133,8 @@ class BALOptions:
     edge_max_kms: float = 1500.0
     frames: Tuple[str, ...] = ("CIV", "SiIV")
     ions: Tuple[str, ...] = ("CIV", "SiIV", "NV", "Ly_a", "OVI")
+    recheck: bool = False
+    recheck_width_kms: float = 1500.0
     known: Optional[Tuple[Tuple[float, float], ...]] = None
 
 
@@ -345,6 +353,60 @@ def _waves_nm(ion: str) -> List[float]:
     return [ATOM_DATA[t]["wave"] / 10.0 for t in _ION_LINES[ion] if t in ATOM_DATA]
 
 
+def _smoothed_ratio(x: np.ndarray, y, good: np.ndarray, opts: BALOptions,
+                    cont: np.ndarray) -> Optional[np.ndarray]:
+    """The running median (``smooth_kms``) of the flux over ``cont``, NaN on
+    the pixels without data (None: too few)."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(good & (cont > 0), y / cont, np.nan)
+    dv_pix = float(np.median(np.abs(np.diff(C_KMS * np.log(x)))))
+    size = max(3, int(round(opts.smooth_kms / dv_pix)) | 1)
+    filled = ratio.copy()
+    ok = np.isfinite(filled)
+    if ok.sum() < 10:
+        return None
+    filled[~ok] = np.interp(np.flatnonzero(~ok), np.flatnonzero(ok), filled[ok])
+    smooth = median_filter(filled, size=size, mode="nearest")
+    smooth[~ok] = np.nan
+    return smooth
+
+
+def trough_width(x: np.ndarray, y, z_em: float, good: np.ndarray, opts: BALOptions,
+                 cont: np.ndarray, v_range: Tuple[float, float]) -> float:
+    """The widest stretch (km/s) of the range ``v_range`` of a trough where
+    the smoothed flux is below ``opts.depth`` of ``cont``, in the frame of
+    the ion that has it widest, redward of the Ly-a emission."""
+    smooth = _smoothed_ratio(x, y, good, opts, cont)
+    if smooth is None:
+        return 0.0
+    out = 0.0
+    for frame in opts.frames:
+        v = C_KMS * np.log(float(np.mean(_waves_nm(frame))) * (1.0 + z_em) / x)
+        low = ((v >= v_range[0]) & (v <= v_range[1]) & (x > LYA_ANG / 10.0 * (1.0 + z_em))
+               & (np.where(np.isfinite(smooth), smooth, np.inf) < opts.depth))
+        out = max([out, *(float(v[i0] - v[i1]) for i0, i1 in intervals(low))])
+    return out
+
+
+def bal_regions(x: np.ndarray, z_em: float, ranges: Sequence[Tuple[float, float]],
+                ions: Sequence[str]) -> List[dict]:
+    """The regions that the velocity ranges of the troughs mark in the
+    lines of ``ions``."""
+    regions: List[dict] = []
+    for v_lo, v_hi in ranges:
+        for ion in ions:
+            w = _waves_nm(ion)
+            if not w:
+                continue
+            lam_lo = min(w) * (1.0 + z_em) * math.exp(-v_hi / C_KMS)
+            lam_hi = max(w) * (1.0 + z_em) * math.exp(-v_lo / C_KMS)
+            if lam_hi < x[0] or lam_lo > x[-1]:
+                continue
+            regions.append(dict(ion=ion, lam_lo=float(lam_lo), lam_hi=float(lam_hi),
+                                v_lo=float(v_lo), v_hi=float(v_hi)))
+    return regions
+
+
 def find_bal_regions(x, y, dy, z_em: float, good: np.ndarray, opts: BALOptions,
                      detection_cont: Optional[np.ndarray] = None
                      ) -> Tuple[List[Tuple[float, float]], List[dict]]:
@@ -359,17 +421,9 @@ def find_bal_regions(x, y, dy, z_em: float, good: np.ndarray, opts: BALOptions,
         ranges = [(float(r[0]), float(r[1])) for r in opts.known]
     else:
         assert detection_cont is not None
-        with np.errstate(divide="ignore", invalid="ignore"):
-            ratio = np.where(good & (detection_cont > 0), y / detection_cont, np.nan)
-        dv_pix = float(np.median(np.abs(np.diff(C_KMS * np.log(x)))))
-        size = max(3, int(round(opts.smooth_kms / dv_pix)) | 1)
-        filled = ratio.copy()
-        ok = np.isfinite(filled)
-        if ok.sum() < 10:
+        smooth = _smoothed_ratio(x, y, good, opts, detection_cont)
+        if smooth is None:
             return [], []
-        filled[~ok] = np.interp(np.flatnonzero(~ok), np.flatnonzero(ok), filled[ok])
-        smooth = median_filter(filled, size=size, mode="nearest")
-        smooth[~ok] = np.nan
         lam_lya = LYA_ANG / 10.0 * (1.0 + z_em)
         ranges = []
         for frame in opts.frames:
@@ -403,19 +457,7 @@ def find_bal_regions(x, y, dy, z_em: float, good: np.ndarray, opts: BALOptions,
             else:
                 merged.append((lo, hi))
         ranges = merged
-    regions: List[dict] = []
-    for v_lo, v_hi in ranges:
-        for ion in opts.ions:
-            w = _waves_nm(ion)
-            if not w:
-                continue
-            lam_lo = min(w) * (1.0 + z_em) * math.exp(-v_hi / C_KMS)
-            lam_hi = max(w) * (1.0 + z_em) * math.exp(-v_lo / C_KMS)
-            if lam_hi < x[0] or lam_lo > x[-1]:
-                continue
-            regions.append(dict(ion=ion, lam_lo=float(lam_lo), lam_hi=float(lam_hi),
-                                v_lo=float(v_lo), v_hi=float(v_hi)))
-    return ranges, regions
+    return ranges, bal_regions(x, z_em, ranges, opts.ions)
 
 
 def region_mask(x: np.ndarray, regions: Sequence[dict]) -> np.ndarray:
@@ -426,5 +468,5 @@ def region_mask(x: np.ndarray, regions: Sequence[dict]) -> np.ndarray:
     return m
 
 
-__all__ = ["BALOptions", "DampedOptions", "LYMAN_LINES", "damped_flux", "damped_mask",
-           "damped_tau", "find_bal_regions", "find_damped", "intervals", "region_mask"]
+__all__ = ["BALOptions", "DampedOptions", "LYMAN_LINES", "bal_regions", "damped_flux", "damped_mask",
+           "damped_tau", "find_bal_regions", "find_damped", "intervals", "region_mask", "trough_width"]

@@ -2863,7 +2863,8 @@ side. The hybrid (b) is as good or better away from Ly-a, but misses the
 blue wing of the Ly-a emission by up to 35 per cent. *On the twins, whose
 continua are real, the order is reversed*: the plain spline is the best in
 the forest. Neither is the best everywhere, and the BIC of the forest tells
-which to take in 19 cases of 22: the choice goes to PR 7e.4-quater (15.8).
+which to take in 19 cases of 22: the choice goes to PR 7e.4-quater (15.8,
+measured in section 16).
 
 ### 15.1 What is in it
 
@@ -3127,3 +3128,153 @@ per cent of RMS.
    checked through web searches only: the sites of the articles are not
    reachable from the cloud session, so the statements on the samples and
    on the H I corrections are to be verified on the articles.
+
+## 16. The choice of the continuum by the data (PR 7e.4-quater, 23-24 December 2026)
+
+*Measured on the 16 mocks of the development set and on the twins of the 7
+development spectra (only aggregates of the twins are given: the spectra are
+private); the real spectra belong to the PR that follows 7e.4-bis.*
+
+In short: the BIC of the forest takes the better of the two continua in 19
+cases of 23 and brings the median RMS from 6.1 (always the plain spline) or
+3.7 (always the composite) to 2.4 per cent, 1.7 being the best that a choice
+can do. The red side fitted once with the plain spline removes the spurious
+lines that the composite added there (40 against 115). It costs 1.9 times a
+single fit: the red side is 7 per cent of the time, so that sharing it saves
+little. Off by default.
+
+### 16.1 What is in it
+
+`first_pass(..., choice=ChoiceOptions())`, code in
+`fitting/continuum_choice.py`; None (the default) changes nothing (six
+variants of the first pass checked bit by bit against master). It sets
+`envelope` itself, and is not combined with `template`, `forest_prior` and
+`forest_stiffness`.
+
+1. *The red side is fitted once*, with the plain spline: its lines, the scale
+   of the errors, the damped components and the BAL regions are common.
+2. *The forest is fitted twice* from there, with the plain spline and with
+   the divided composite, each started again on the envelope (16.3).
+3. *The BIC*: the pixels of the forest where every model is valid, residuals
+   clipped at 6 sigma, 3 parameters per line. The masked BAL regions gave NaN
+   in 15.8: they are now left out, and `bal` is computed too.
+4. If the composite wins, the continuum and the lines of the red side stay
+   those of the plain spline, joined over 2000 km/s redward of the Ly-a peak.
+
+The result holds both candidates (`choice["candidates"]`), for the systematic
+part of the band of 7e.4-ter. The first pass is now split into stages
+(`prepare`, `red_side`, `forest_side`, `finish`) that can be saved between
+one and the next: `benchmarks/continuum_choice.py` runs them, resumes a run
+cut short, and compares the rules without fits (`--report`,
+`results/continuum_choice.json`).
+
+### 16.2 The false BAL regions
+
+The search of 13.1 (a stiff continuum on the red side) finds one false region
+in the 118 mocks without a trough and one in the 7 real development spectra
+(none in the twins): the stiff continuum passes above an unabsorbed flux. A
+false region removes good pixels from the fit and from the BIC.
+
+`BALOptions(recheck=True)` (off by default, on in the measures of this
+section) fits the composite with the regions masked, passes across them, and
+measures the trough again: a region is kept if the widest stretch with a
+smoothed flux below 0.9 is at least 1500 km/s. On the grid `realistic` (134
+mocks) the 16 true troughs are all kept and the false one is dropped, with
+the damped components unchanged (`results/strong_search.json`); the one of
+the real spectrum is dropped too. The true troughs measure 2088 km/s or more,
+the false ones 1118 and 0. *The threshold was set on these cases*: a real
+trough narrower than 1500 km/s would be lost. Two other tests, on a stiff
+template and on a plain interpolation, do not separate true from false.
+
+### 16.3 A swing of the spline at the start of the forest (F212)
+
+In the first version the plain forest went on from the red side and the
+composite was refitted whole. In 2 of the first 7 cases (one per continuum)
+the spline between the forest and the Ly-a emission swung to several times
+the continuum, down to negative values: the smoothing of the refit is 100
+times weaker than that of the start, and the points of the envelope there are
+few. One composite ended with an RMS of 115 per cent. Now both start alike
+and the coefficients of the forest are held at the start in the refit of the
+red side: that case ends at 3.8 per cent, the other 8 forests refitted for
+comparison move by 0.2 or less. All the numbers below are with this start.
+*The option `envelope` alone still has the swing*: correcting it changes the
+numbers of 7e.4-bis, and is left to Guido.
+
+### 16.4 The rules compared
+
+RMS over 104.5-120.5 nm rest, outside the damped components, as in 15.8;
+"lost": the RMS lost against the better one when a rule errs.
+
+| rule | median % (worst) | mocks: better one | twins: better one | largest losses, % |
+|---|---|---|---|---|
+| always plain | 6.1 (13.4) | 2 of 16 | 5 of 7 | 9.0, 6.3, 6.2 |
+| always composite | 3.7 (7.1) | 14 of 16 | 2 of 7 | 3.2, 3.0, 1.9 |
+| *BIC, forest* | 2.4 (7.1) | 14 of 16 | 5 of 7 | 3.8, 0.6, 0.4, 0.1 |
+| BIC, forest and Ly-b | 2.4 (7.1) | 14 of 16 | 6 of 7 | 3.8, 0.6, 0.4 |
+| BIC, Ly-b region alone | 4.1 (8.8) | 11 of 16 | 3 of 7 | 5.1, 4.8, 3.2 |
+| BIC, forest, coefficients counted | 2.4 (8.8) | 13 of 16 | 5 of 7 | 4.8, 3.8, 0.6 |
+| BIC, first 2 windows of the forest | 1.7 (7.1) | 15 of 16 | 6 of 7 | 0.6, 0.4 |
+| BIC, first 4 windows | 2.4 (8.8) | 12 of 16 | 6 of 7 | 4.8, 3.8, 2.6 |
+| BIC, first 6 windows | 2.4 (8.8) | 13 of 16 | 6 of 7 | 4.8, 3.8, 0.6 |
+| the better one | 1.7 (6.6) | 16 of 16 | 7 of 7 | |
+
+1. *The four errors of the BIC*: one is costly (`proximity`, 5.2 instead of
+   1.4 per cent), the others cost 0.6 or less. They are not all near ties: the
+   difference is +245 on `proximity` and -22000 on `base_z4.5`.
+2. *The first two windows* do best, but four and six do worse: the order is
+   not that of a rule that improves with the data, and 21 against 19 of 23 is
+   not a significant difference. A clue, not a rule to adopt.
+3. The BIC has to be read with care at z_em 4.5: differences of -9000 to
+   -22000 come from the OVI and Ly-b edge of the forest (102-105 nm), where the
+   plain spline fails, not from the set scored here.
+
+### 16.5 Zone by zone
+
+- *The red side*: 40 spurious lines (14 mocks, without the two with
+  tellurics), against 41 of the plain spline and 115 of the composite in 15.4.
+  The gain comes from fitting the red side once, before the join, whose width
+  (0, 1000, 2000 or 4000 km/s) moves the medians around Ly-a by 0.2 per cent
+  on the mocks and up to 0.6 on the twins, in opposite directions: 2000 is a
+  convention.
+- *Window by window in the forest* (the continuum of the lower BIC in each
+  core, without a refit): median 3.7 per cent on the mocks and 1.4 on the
+  twins, against 4.1 and 1.3 of the single choice. No clear gain, and the
+  steps between the windows would have to be joined: not proposed.
+- *Spurious lines of the forest*, with the choice: 292 on the mocks and 349
+  on the twins (plain 289 and 330, composite 294 and 511).
+
+### 16.6 The cost
+
+| CPU hours | red side | forest, plain | forest, composite | all |
+|---|---|---|---|---|
+| 16 mocks | 0.5 | 4.3 | 4.2 | 9.0 |
+| 7 twins | 0.6 | 2.2 | 2.7 | 5.5 |
+
+1.9 times one fit with the plain spline. The red side is 7 per cent, so
+fitting it once does not reduce the cost much. The two forests are
+independent: on two processes the elapsed time is that of one fit (the
+prototype runs them in sequence). An early choice, on the first windows, is
+the only real saving; it needs more cases than these (16.4, item 2).
+
+### 16.7 What it does not solve
+
+*The region of Ly-b at z_em 4.5* (F207). On the 4 mocks at z_em 4.5 the
+composite does worse here than in 15.4: 25-96 per cent there, against 13-36,
+and in the wings of the DLAs 65-350 against 10-65. The start of that region is
+the same with the coefficients held or not, so the hold is not the cause; the
+runs differ only in small ways (the lines of the red side), to which the
+runaway is sensitive. The forest is close to 15.4 in most mocks, but not in all
+(composite, per cent: `base_z3.5_snr100` 4.3 from 2.4, `dla` 3.7 from 2.3,
+`forest_metals` 1.6 from 2.8; the median 3.8 from 2.8, plain spline 7.4 from
+7.2).
+
+### 16.8 For Guido
+
+1. The default of the prototype in the chain of 7e.5: the BIC of the forest
+   is proposed, with the recheck of the BAL regions.
+2. The swing with `envelope` alone (F212): to be corrected as here?
+3. The early choice on the first windows: worth a measure on the grid
+   `realistic`? It would take the cost from 1.9 to about 1.1-1.2 (estimated
+   from the number of windows, 2 of 13, not measured).
+4. F207 is now the largest error left, and no choice between the two
+   continua removes it.
