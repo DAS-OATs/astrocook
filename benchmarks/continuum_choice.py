@@ -148,6 +148,35 @@ JOINS = (0.0, 1000.0, 2000.0, 4000.0)
 #: The rules: the zones of the BIC
 BIC_ZONES = {"forest": ("forest",), "forest+lyb": ("forest", "lyb")}
 
+#: The numbers of forest windows, from the Ly-a emission blueward, after which
+#: a choice made early is compared (the cost of the second forest saved)
+FIRST_WINDOWS = (2, 4, 6)
+
+
+def by_window(x, y, dy, z_em, res, opts):
+    """The BIC of each core of the forest windows, blueward from the Ly-a
+    emission: ``(mask, {candidate: bic})``, on the pixels of
+    :func:`continuum_choice.bic`."""
+    v = C_KMS * np.log(x / x[0])
+    ok = (fp.zone_of(x, z_em) == "forest") & np.isfinite(y) & np.isfinite(dy) & (dy > 0)
+    for r in res.values():
+        ok &= np.isfinite(r.model)
+    cores = sorted({tuple(w["core"]) for w in res["plain"].windows if w["kind"] == "forest"},
+                   reverse=True)
+    out = []
+    for lo, hi in cores:
+        m = ok & (v >= lo) & (v < hi)
+        if m.sum() < 50:
+            continue
+        q = {}
+        for k, r in res.items():
+            vl = C_KMS * np.log(r.lam_nm / x[0])
+            n = int(((vl >= lo) & (vl < hi)).sum())
+            chi2 = np.sum(np.minimum(((y - r.model)[m] / dy[m]) ** 2, opts.clip_sigma ** 2))
+            q[k] = float(chi2 + opts.per_line * n * np.log(m.sum()))
+        out.append((m, q))
+    return out
+
 
 def measure(work, case):
     """The two candidates of a case and the joined ones, against the
@@ -174,6 +203,32 @@ def measure(work, case):
                bic={k: cc.bic(x, y, dy, d["z_em"], res, opts, zones)
                     for k, zones in BIC_ZONES.items()}, runs={})
     out["bic"]["lyb"] = cc.bic(x, y, dy, d["z_em"], res, opts, ("lyb",))
+    # The coefficients of the continuum with their peak in the forest
+    n_c = {}
+    for k in cc.CANDIDATES:
+        sp = fp._make_spline(x, d["z_em"], opts.template if k == "template" else None,
+                             st.exclude, st.masked)
+        n_c[k] = int((fp.zone_of(x[0] * np.exp(sp.peak / C_KMS), d["z_em"]) == "forest").sum())
+    b = out["bic"]["forest"]
+    out["n_coef"] = n_c
+    out["bic"]["forest, coefficients counted"] = {
+        k: dict(b[k], bic=b[k]["bic"] + n_c[k] * np.log(b[k]["n_pix"])) for k in b}
+    cores = by_window(x, y, dy, d["z_em"], res, opts)
+    for n in FIRST_WINDOWS:
+        out["bic"][f"first {n} windows"] = {
+            k: dict(bic=sum(q[k] for _, q in cores[:n])) for k in cc.CANDIDATES}
+    # Window by window: the continuum of the lower BIC in each core
+    mixed = res["plain"].cont.copy()
+    for m, q in cores:
+        if q["template"] < q["plain"]:
+            mixed[m] = res["template"].cont[m]
+    in_core = np.any([m for m, _ in cores], axis=0) if cores else np.zeros(x.size, bool)
+    m = clear & in_core & (rest >= SETS_NM["choice"][0]) & (rest < SETS_NM["choice"][1])
+    out["window"] = {k: float(np.sqrt(np.mean((c[m] / d["cont_true"][m] - 1.0) ** 2)))
+                     for k, c in (("plain", res["plain"].cont), ("template", res["template"].cont),
+                                  ("mixed", mixed))}
+    out["window"]["n_windows"] = len(cores)
+    out["window"]["n_template"] = sum(q["template"] < q["plain"] for _, q in cores)
     runs = dict(res)
     for j in JOINS:
         runs[f"join_{j:.0f}"] = cc.splice(x, d["z_em"], res["plain"], res["template"], j)
@@ -202,7 +257,7 @@ def rules_of(recs):
     def rms(r, k):
         return r["runs"][k]["sets"]["choice"]["rms"]
     rules = {"always plain": lambda r: "plain", "always template": lambda r: "template",
-             **{f"BIC, {z}": (lambda r, z=z: _taken(r, z)) for z in BIC_ZONES},
+             **{f"BIC, {z}": (lambda r, z=z: _taken(r, z)) for z in recs[0]["bic"]},
              "the better one": lambda r: min(cc.CANDIDATES, key=lambda k: rms(r, k))}
     out = {}
     for name, f in rules.items():
@@ -229,6 +284,10 @@ def aggregate(recs):
         out["runs"][k] = dict(sets=sets, spurious={
             z: sum(a["zones"][z]["n_spurious"] for a in g if a["zones"].get(z))
             for z in ("red", "forest", "lyb")})
+    w = [dict(r["window"], one=r["window"][_taken(r, "forest")]) for r in recs]
+    out["window_by_window"] = {k: dict(median=float(np.median([q[k] for q in w])),
+                                       worst=float(max(q[k] for q in w)))
+                               for k in ("plain", "template", "one", "mixed")}
     out["cpu_hours"] = {k: sum(r["seconds"][k] for r in recs) / 3600
                         for k in recs[0]["seconds"]}
     return out
@@ -260,6 +319,9 @@ def report(work, cases, output, private):
                      if n in q["sets"] else "-" for n in SETS_NM]
             print(f"| {k} | " + " | ".join(cells)
                   + f" | {q['spurious']['red']} / {q['spurious']['forest']} |")
+        print("The cores of the forest, median (worst) RMS %:", ", ".join(
+            f"{k} {100 * q['median']:.1f} ({100 * q['worst']:.1f})"
+            for k, q in a["window_by_window"].items()))
         print("CPU hours:", {k: round(v, 1) for k, v in a["cpu_hours"].items()}, "\n")
     print("| mock | plain % | template % | dBIC forest | taken |\n|---|---|---|---|---|")
     for r in mocks:
