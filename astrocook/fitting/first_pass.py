@@ -2381,7 +2381,8 @@ RECENTRE_KMS = 10.0
 RECENTRE_REPEAT = 5
 
 
-def _polish(st: _State, repeat: int = RECENTRE_REPEAT) -> np.ndarray:
+def _polish(st: _State, repeat: int = RECENTRE_REPEAT,
+            hold: Optional[np.ndarray] = None) -> np.ndarray:
     """The whole spline refitted with the lines fixed (a linear least
     squares: the model is C times F, F = T LSF @ exp(-tau) fixed), with the
     smoothing of the starting continuum for the intervals without pixels.
@@ -2390,7 +2391,8 @@ def _polish(st: _State, repeat: int = RECENTRE_REPEAT) -> np.ndarray:
     cores of the windows already done, which the window does not see: in the
     first runs of the prototype the cores of the forest ended with a chi2 /
     N of 4-20 under the final model while each window had stopped at 0.5
-    (section 9). Returns the model on the pixels."""
+    (section 9). ``hold``: the coefficients kept at their values (None: all
+    refitted). Returns the model on the pixels."""
     sp = st.spline
     model = _model_flux(st)
     cont = sp()
@@ -2408,12 +2410,18 @@ def _polish(st: _State, repeat: int = RECENTRE_REPEAT) -> np.ndarray:
     rhs = sp.basis.T @ wy
     a, rhs = sp.add_prior(a, rhs)
     try:
-        sp.c = np.linalg.solve(a, rhs)
+        if hold is None:
+            sp.c = np.linalg.solve(a, rhs)
+        else:
+            c = sp.c.copy()
+            c[~hold] = np.linalg.solve(a[np.ix_(~hold, ~hold)],
+                                       rhs[~hold] - a[np.ix_(~hold, hold)] @ c[hold])
+            sp.c = c
     except np.linalg.LinAlgError:
         return model
     if repeat and sp.recentre() > RECENTRE_KMS:
         # The emission lines of the hybrid moved: solved again on them
-        return _polish(st, repeat - 1)
+        return _polish(st, repeat - 1, hold)
     if st.prior is not None and "polish" in st.prior.prior.where:
         _prior_solve(st, a, rhs)
     if st.stiffness is not None:

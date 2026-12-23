@@ -11,7 +11,7 @@ both started on the envelope of the forest, are fitted and compared:
    composite adds weak spurious lines there): its lines, the scale of the
    errors, the strong absorbers and the pixels are common to the two.
 2. *The forest is fitted twice*, from the same state: with the plain spline,
-   and with the one on the composite, started again on the envelope and
+   and with the one on the composite, each started again on the envelope and
    refitted on the red side with the lines fixed (:func:`fork`).
 3. *The lower BIC* over the pixels of the forest wins (:func:`bic`).
 4. When the composite wins, the continuum and the lines of the red side stay
@@ -58,11 +58,14 @@ class ChoiceOptions:
             raise ValueError(f"ChoiceOptions: unknown red {self.red!r}, one of {CANDIDATES}")
 
 
-def fork(run: "fp._Run", template: TemplateOptions) -> "fp._Run":
+def fork(run: "fp._Run", template: Optional[TemplateOptions]) -> "fp._Run":
     """A copy of ``run`` after its red side, with the continuum on the
-    template: started again on the pixels and on the envelope of the forest,
-    then refitted with the lines of the red side fixed. Its time counts from
-    here."""
+    template (None: the plain spline): started again on the pixels and on
+    the envelope of the forest, then refitted on the red side with its lines
+    fixed. The forest is held at its start: in the refit of the whole spline
+    the few points of the envelope next to the Ly-a emission did not hold it,
+    and in 2 of the first 7 cases it swung to several times the continuum,
+    down to negative values (section 16.3). Its time counts from here."""
     new = copy.deepcopy(run)
     new.seconds = 0.0
     st = new.st
@@ -75,7 +78,8 @@ def fork(run: "fp._Run", template: TemplateOptions) -> "fp._Run":
         fd = sa.damped_flux(st.x, st.xmin, st.xmax, st.resol, st.damped)
         t = fd if t is None else t * fd
     st.spline.start(np.where(good, st.y, 0.0), np.where(good, st.dy, 1.0), good, t)
-    fp._polish(st)
+    v_lya = C_KMS * math.log(fp.LYA_NM * (1.0 + st.z_em) / st.x[0])
+    fp._polish(st, hold=st.spline.peak < v_lya)
     return new
 
 
@@ -131,17 +135,19 @@ def splice(x: np.ndarray, z_em: float, plain: fp.FirstPassResult, template: fp.F
 
 
 def choose(x: np.ndarray, y: np.ndarray, dy: np.ndarray, z_em: float,
-           results: Dict[str, fp.FirstPassResult], opts: ChoiceOptions) -> fp.FirstPassResult:
+           results: Dict[str, fp.FirstPassResult], opts: ChoiceOptions,
+           red_seconds: float = 0.0) -> fp.FirstPassResult:
     """The result with the lower BIC (the plain one at a tie, or without a
     forest); ``dy`` the errors as scaled in the fits. The two results stay in
-    ``choice["candidates"]``."""
+    ``choice["candidates"]``; ``red_seconds`` the time of the red side, common
+    to the two."""
     b = bic(x, y, dy, z_em, results, opts)
     taken = "template" if b["template"]["bic"] < b["plain"]["bic"] else "plain"
     out = results[taken]
     if taken == "template" and opts.red == "plain":
         out = splice(x, z_em, results["plain"], results["template"], opts.join_kms)
     return dataclasses.replace(
-        out, seconds=sum(r.seconds for r in results.values()),
+        out, seconds=red_seconds + sum(r.seconds for r in results.values()),
         choice=dict(taken=taken, bic=b, delta=b["template"]["bic"] - b["plain"]["bic"],
                     red=opts.red, candidates=dict(results)))
 
@@ -150,12 +156,12 @@ def choose_forest(run: "fp._Run", opts: ChoiceOptions) -> fp.FirstPassResult:
     """The two forests from a run after its red side, and the choice."""
     st = run.st
     y, dy, x, z_em = st.y, st.dy * st.scale, st.x, st.z_em
-    runs = {"plain": run, "template": fork(run, opts.template)}
+    runs = {"plain": fork(run, None), "template": fork(run, opts.template)}
     results = {}
     for name, r in runs.items():
         fp.forest_side(r)
         results[name] = fp.finish(r)
-    return choose(x, y, dy, z_em, results, opts)
+    return choose(x, y, dy, z_em, results, opts, run.seconds)
 
 
 __all__ = ["CANDIDATES", "ChoiceOptions", "bic", "choose", "choose_forest", "fork", "splice"]

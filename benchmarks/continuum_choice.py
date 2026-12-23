@@ -103,8 +103,7 @@ def run_stage(job):
         _save(path_of(work, case, "red"), run)
     else:
         run = pickle.loads(path_of(work, case, "red").read_bytes())
-        if stage == "template":
-            run = cc.fork(run, cc.ChoiceOptions().template)
+        run = cc.fork(run, cc.ChoiceOptions().template if stage == "template" else None)
         fp.forest_side(run)
         _save(path_of(work, case, stage), fp.finish(run))
     return case, stage, time.time() - t0
@@ -118,14 +117,14 @@ def cases_of(data, names=None):
     return [c for c in out if not names or c in names]
 
 
-def fit(work, data, cases, workers, minutes):
+def fit(work, data, cases, workers, minutes, stages=STAGES):
     """The stages missing, the forests of a case after its red side."""
     t0 = time.time()
     with Pool(workers) as pool:
         going = {}
         while True:
             late = time.time() - t0 > 60 * minutes
-            missing = [(c, s) for c in cases for s in STAGES
+            missing = [(c, s) for c in cases for s in stages
                        if not path_of(work, c, s).exists() and (c, s) not in going]
             ready = [(c, s) for c, s in missing if s == "red" or path_of(work, c, "red").exists()]
             while ready and not late and len(going) < workers:
@@ -137,7 +136,7 @@ def fit(work, data, cases, workers, minutes):
             for key in [k for k, r in going.items() if r.ready()]:
                 c, s, sec = going.pop(key).get()
                 print(f"{c.split(':')[0]} {cases.index(c)} {s} {sec / 60:.1f} min", flush=True)
-    left = sum(not path_of(work, c, s).exists() for c in cases for s in STAGES)
+    left = sum(not path_of(work, c, s).exists() for c in cases for s in stages)
     print(f"stages left: {left}", flush=True)
 
 
@@ -169,7 +168,7 @@ def measure(work, case):
     zone = fp.zone_of(x, truth.z_em)
     dy_in = np.where(np.isfinite(d["dy"]) & (d["dy"] > 0), d["dy"], np.nan)
     tl = f1.true_lines_realistic(truth, x, dy_in / d["cont_true"])
-    out = dict(case=case, seconds=dict(red=run.seconds, plain=res["plain"].seconds - run.seconds,
+    out = dict(case=case, seconds=dict(red=run.seconds, plain=res["plain"].seconds,
                                        template=res["template"].seconds),
                n_masked=int((np.isfinite(d["y"]) & ~np.isfinite(st.y)).sum()),
                bic={k: cc.bic(x, y, dy, d["z_em"], res, opts, zones)
@@ -277,6 +276,7 @@ def main():
     ap.add_argument("--data", help="the folder benchmark/ of astrocook-data (without: the "
                     "mocks only)")
     ap.add_argument("--cases", nargs="*", help="only these (mock:<name>, twin:<DR1 name>)")
+    ap.add_argument("--stages", nargs="*", choices=STAGES, default=STAGES)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--minutes", type=float, default=60.0)
     ap.add_argument("--report", action="store_true", help="compare the rules, no fits")
@@ -291,7 +291,7 @@ def main():
         report(args.work, cases, args.output, args.private)
         return
     Path(args.work).mkdir(parents=True, exist_ok=True)
-    fit(args.work, args.data, cases, args.workers, args.minutes)
+    fit(args.work, args.data, cases, args.workers, args.minutes, args.stages)
 
 
 if __name__ == "__main__":

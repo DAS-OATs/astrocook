@@ -1,5 +1,7 @@
 """The choice of the continuum of the forest by the BIC (phase 7, PR
 7e.4-quater, ``design/whole_model.md`` section 16)."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -100,8 +102,8 @@ def test_options_checked():
 
 
 def test_first_pass_with_the_choice():
-    """The plain candidate is the first pass with the envelope, exactly; the
-    red lines of the result are those of the plain spline whatever is
+    """The plain candidate is close to the first pass with the envelope (the
+    forest starts again after the red side); the red lines of the result are those of the plain spline whatever is
     taken; off, no record."""
     rng = np.random.default_rng(5)
     comps = [MockComponent("Ly_a", float(z), 13.5, 25.0)
@@ -114,8 +116,10 @@ def test_first_pass_with_the_choice():
     out = fp.first_pass_arrays(*args, choice=cc.ChoiceOptions())
     assert env.choice is None and out.choice is not None
     plain, tmpl = (out.choice["candidates"][k] for k in cc.CANDIDATES)
-    np.testing.assert_array_equal(plain.cont, env.cont)
-    np.testing.assert_array_equal(plain.lines, env.lines)
+    np.testing.assert_allclose(plain.cont, env.cont, rtol=0.01)
+    # The true lines; a weak one more or less may be fitted in the noise
+    strong = [r.lines[r.lines[:, 1] > 13.0] for r in (plain, env)]
+    np.testing.assert_allclose(strong[0][:, :2], strong[1][:, :2], rtol=0.002)
     assert plain.template is None and tmpl.template is not None
     b = out.choice["bic"]
     assert out.choice["taken"] == ("template" if b["template"]["bic"] < b["plain"]["bic"]
@@ -146,3 +150,23 @@ def test_bal_recheck():
         assert (a, b) == ((ranges, []) if kept else ([], ranges))
         width = sa.trough_width(x, y, z_em, good, opts, cont, ranges[0])
         assert width == pytest.approx(4000.0 if kept else 0.0, abs=100.0)
+
+
+def test_polish_holds_the_coefficients_asked():
+    # The refit of `fork`: the forest at its start, the red side refitted
+    x = np.exp(np.linspace(np.log(380.0), np.log(480.0), 6000))
+    z_em = 2.4
+    st = SimpleNamespace(
+        spline=fp.GlobalSpline(x, z_em), x=x, y=1.0 + 0.002 * (x - 380.0),
+        dy=np.full(len(x), 0.02), scale=1.0, prior=None, stiffness=None)
+    st.spline.c = np.ones(st.spline.n)
+    hold = st.spline.peak < 299792.458 * np.log(fp.LYA_NM * (1 + z_em) / x[0])
+    old, fp._model_flux = fp._model_flux, lambda s: s.spline()
+    try:
+        fp._polish(st, hold=hold)
+    finally:
+        fp._model_flux = old
+    assert hold.any() and not hold.all()
+    np.testing.assert_array_equal(st.spline.c[hold], 1.0)
+    red = x > 440.0
+    np.testing.assert_allclose(st.spline()[red], st.y[red], rtol=5e-3)
