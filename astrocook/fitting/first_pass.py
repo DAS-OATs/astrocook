@@ -99,6 +99,7 @@ from astrocook.fitting.lsf import C_KMS, PixelLSF
 from astrocook.fitting.voigt_fitter import voigt_optical_depth_derivatives
 
 if TYPE_CHECKING:
+    from astrocook.fitting.continuum_choice import ChoiceOptions
     from astrocook.fitting.continuum_template import TemplateOptions
 
 LYA = ATOM_DATA["Ly_a"]
@@ -1068,6 +1069,10 @@ class _State:
     template: Optional["TemplateOptions"] = None
     #: The forest started on the envelope of the flux (PR 7e.4-bis)
     envelope: bool = False
+    #: The intervals without knots, and those of them without data (km/s
+    #: from the first pixel): for a second spline (PR 7e.4-quater)
+    exclude: List[Tuple[float, float]] = dataclasses.field(default_factory=list)
+    masked: List[Tuple[float, float]] = dataclasses.field(default_factory=list)
 
 
 def _make_spline(x: np.ndarray, z_em: float, template: Optional["TemplateOptions"],
@@ -1136,6 +1141,10 @@ class FirstPassResult:
     #: options, the knots, the amplitude (over that of the composite) and the
     #: shift (km/s) of each emission line of the hybrid; None: off
     template: Optional[dict] = None
+    #: The choice of the continuum (PR 7e.4-quater) when ``choice`` is on: the
+    #: continuum taken, the BIC of each and its terms, the results of the
+    #: two (``candidates``); None: off
+    choice: Optional[dict] = None
 
     @property
     def n_at_cap(self) -> int:
@@ -1816,6 +1825,237 @@ def error_scale_s0(x: np.ndarray, y: np.ndarray, dy: np.ndarray, cont: np.ndarra
     return dict(s0=out.get(1), by_lag=out, n=int(ok.sum()))
 
 
+@dataclasses.dataclass
+class _Run:
+    """A first pass between its stages (:func:`prepare`, :func:`red_side`,
+    :func:`forest_side`, :func:`finish`): the state and what the stages pass
+    on. It can be pickled between two of them: the red side fitted once
+    serves more than one forest (PR 7e.4-quater), and a long fit is resumed
+    from its last stage."""
+    st: _State
+    rule: str
+    density: Optional[LineDensity]
+    settle: bool
+    polish: bool
+    damped: Optional[sa.DampedOptions]
+    #: The scale of the errors forced (None: s_1 decides)
+    error_scale: Optional[float]
+    #: The pixels of the red side without tellurics
+    clean: np.ndarray
+    s0: dict
+    #: The windows of the red side and of the forest
+    red: list
+    blue: list
+    strong: Optional[dict]
+    regions: List[dict]
+    tellurics: Optional[dict]
+    #: The CPU time so far
+    seconds: float
+    records: List[dict] = dataclasses.field(default_factory=list)
+    #: s_1, its pixels, the scale used and whether the red side was run again
+    scale_rec: dict = dataclasses.field(default_factory=dict)
+
+    def windows(self, kind: str) -> List[dict]:
+        """The windows of one side (``red`` or ``forest``), and their record."""
+        st, density = self.st, self.density
+        windows = self.red if kind == "red" else self.blue
+        out = []
+        for lo, hi, core in windows:
+            rec = _run_window(st, kind, lo, hi, core, self.rule, density)
+            if rec is not None:
+                out.append(rec)
+        if self.settle:
+            # Each window fitted again, without moves, now that its
+            # neighbours are modelled: a window frees the coefficients with
+            # their peak inside it and the lines of its overlap, which reach
+            # the core of the window before; that core ended with a chi2 / N
+            # of 4-20 under the final model while each window had stopped
+            # at 0.5, in the first runs of the prototype (section 9)
+            for lo, hi, core in windows:
+                _run_window(st, kind, lo, hi, core, self.rule, density, settle=True)
+        return out
+
+
+def prepare(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.ndarray,
+            dy: np.ndarray, resol, z_em: float, rule: str = "fallback",
+            telluric: Optional[np.ndarray] = None,
+            density: Optional[LineDensity] = None,
+            error_scale: Optional[float] = None,
+            polish: bool = True, settle: bool = True,
+            forest_prior: Optional[ForestPrior] = None,
+            forest_stiffness: Optional[float] = None,
+            stiffness_fitted_only: bool = False,
+            tellurics: Optional[tl.TelluricOptions] = None,
+            damped: Optional[sa.DampedOptions] = None,
+            bal: Optional[sa.BALOptions] = None,
+            template: Optional["TemplateOptions"] = None,
+            envelope: bool = False,
+            choice: Optional["ChoiceOptions"] = None) -> _Run:
+    """The first pass until its windows (the arguments of
+    :func:`first_pass_arrays`): the starting continuum, the tellurics, the
+    strong absorbers, s_0 and the tiling."""
+    if template is not None and forest_stiffness is not None:
+        raise ValueError("first_pass: forest_stiffness is not combined with template "
+                         "(its prior on the curvature takes its place)")
+    if choice is not None and (template is not None or envelope or forest_prior is not None
+                               or forest_stiffness is not None):
+        raise ValueError("first_pass: choice sets template and envelope itself, and is not "
+                         "combined with forest_prior or forest_stiffness")
+    if rule not in RULES:
+        raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
+    t0 = time.process_time()
+    x = np.asarray(x, dtype=float)
+    resol_arr = np.broadcast_to(np.asarray(resol, dtype=float), x.shape).astype(float)
+    good = np.isfinite(y) & np.isfinite(dy) & (dy > 0)
+    st = _State(x=x, xmin=np.asarray(xmin, float), xmax=np.asarray(xmax, float),
+                y=np.where(good, y, np.nan), dy=np.where(good, dy, np.inf),
+                resol=resol_arr, telluric=None if telluric is None else np.asarray(telluric, float),
+                v=_dv(x, x[0]), spline=_make_spline(x, float(z_em), template,
+                                          envelope=envelope or choice is not None),
+                z_em=float(z_em), template=template, envelope=envelope or choice is not None)
+    st.coef_done = np.zeros(st.spline.n, bool)
+    st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
+    tell_rec = _tellurics_start(st, good, tellurics) if tellurics is not None else None
+    strong_rec, regions = None, []
+    prior_good = good
+    if damped is not None or bal is not None:
+        strong_rec, regions, good = _strong_start(st, good, damped, bal)
+        # The mean of the forest with the strong H I divided out (10.5 item
+        # 2): the pixels of the prior outside the spans and the regions
+        prior_good = good & ~sa.region_mask(x, regions)
+    if forest_prior is not None:
+        st.prior = _PriorState.build(forest_prior, x, z_em, prior_good)
+    if forest_stiffness is not None:
+        if not forest_stiffness > 0:
+            raise ValueError("first_pass: forest_stiffness must be positive (or None)")
+        st.stiffness = float(forest_stiffness)
+        st.stiffness_fitted_only = stiffness_fitted_only
+    if density is None and rule == "density":
+        density = LineDensity(z_em)
+    zone = zone_of(x, z_em)
+    clean = good & (zone == "red")
+    if st.telluric is not None:
+        clean &= (1.0 - st.telluric) <= TELLURIC_DEPTH
+    s0 = error_scale_s0(x, np.where(good, y, 0.0), np.where(good, dy, 1.0), st.spline(), clean)
+    red, blue = _tiling(st.v, z_em, x[0])
+    run = _Run(st=st, rule=rule, density=density, settle=settle, polish=polish, damped=damped,
+               error_scale=error_scale, clean=clean, s0=s0, red=red, blue=blue,
+               strong=strong_rec, regions=regions, tellurics=tell_rec,
+               seconds=time.process_time() - t0)
+    return run
+
+
+def red_side(run: _Run) -> None:
+    """The windows of the red side, the polish and the scale of the errors."""
+    t0 = time.process_time()
+    st = run.st
+    records = run.windows("red")
+    model_flux = _polish(st) if run.polish else _model_flux(st)
+    # s_1 on the red side (section 4.2): robust, from the median of the
+    # squared residuals (a window of the model that does not fit, the peak
+    # of an emission line, would otherwise drive the mean)
+    cont = st.spline()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        flat = run.clean & (model_flux > (1.0 - S1_DEPTH) * cont)
+    n1 = int(flat.sum())
+    r2 = ((st.y - model_flux) / st.dy) ** 2
+    # By core of the red windows, then the median of the cores: one window
+    # that does not fit (the peak of an emission line, where the
+    # unabsorbed pixels of a small spectrum crowd) does not drive it
+    per_core = []
+    for _lo, _hi, (c_lo, c_hi) in run.red:
+        m = flat & (st.v >= c_lo) & (st.v < c_hi)
+        if m.sum() >= MIN_PIXELS:
+            per_core.append(float(np.median(r2[m]) / CHI2_1_MEDIAN))
+    s1 = float(np.sqrt(np.median(per_core))) if per_core else None
+    if run.error_scale is not None:
+        used = float(run.error_scale)
+    elif s1 is not None and abs(s1 - 1.0) > math.sqrt(2.0 / n1) + SCALE_MARGIN:
+        used = s1
+    else:
+        used = 1.0
+    rerun = False
+    if used != 1.0:
+        # The red side again with the scaled errors, from its own solution
+        st.scale = used
+        records = run.windows("red")
+        if run.polish:
+            _polish(st)
+        rerun = True
+    run.records = records
+    run.scale_rec = dict(s1=s1, n1=n1, used=used, red_rerun=rerun)
+    run.seconds += time.process_time() - t0
+
+
+def forest_side(run: _Run) -> None:
+    """The windows of the forest and the refit of the damped components."""
+    t0 = time.process_time()
+    st = run.st
+    # From here the continuum of the forest is fitted to its pixels
+    st.spline.pending = False
+    run.records = run.records + run.windows("forest")
+    if run.settle and run.red:
+        # The red windows next to the Ly-a emission share the coefficients
+        # of its peak with the forest: settled again once the forest is done
+        for lo, hi, core in run.red[:2]:
+            _run_window(st, "red", lo, hi, core, run.rule, run.density, settle=True)
+    if st.damped and run.damped is not None and run.damped.refit:
+        assert run.strong is not None
+        run.strong["refit"] = _refit_damped(st, run.damped)
+        run.regions = [r for r in run.regions if r["kind"] != "dla"] + _damped_regions(st, run.damped)
+        if run.settle:
+            # The windows over the spans, without moves, with the new wings
+            for lo, hi, core in run.blue:
+                if any(r["kind"] == "dla" and _dv(r["lam_lo"], st.x[0]) < hi
+                       and _dv(r["lam_hi"], st.x[0]) > lo for r in run.regions):
+                    _run_window(st, "forest", lo, hi, core, run.rule, run.density, settle=True)
+    run.seconds += time.process_time() - t0
+
+
+def finish(run: _Run) -> FirstPassResult:
+    """The final polish and the result."""
+    t0 = time.process_time()
+    st = run.st
+    # The final model, and the chi2 of each core with it (the chi2 of a
+    # window at its own stop holds the lines of its overlap that the next
+    # window adds)
+    model_flux = _polish(st) if run.polish else _model_flux(st)
+    r2 = ((st.y - model_flux) / (st.dy * st.scale)) ** 2
+    for rec in run.records:
+        lo, hi = rec["core"]
+        core = (st.v >= lo) & (st.v < hi) & np.isfinite(r2)
+        rec["n_pix_core"] = int(core.sum())
+        rec["chi2_n_core"] = float(np.mean(r2[core])) if core.any() else None
+    lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
+    order = np.argsort(lines[:, 0]) if len(lines) else np.zeros(0, int)
+    t_final, on_tell = None, None
+    if st.telluric is not None:
+        t_final = np.clip(st.telluric, 0.0, 1.0)
+        if st.nuis:
+            t_final = t_final * np.exp(-tl.nuisance_tau(st.v, st.nuis))
+        on_tell = on_telluric(st.x, t_final, lines[order], st.resol)
+    if run.tellurics is not None:
+        run.tellurics["n_nuisance"] = len(st.nuis)
+        run.tellurics["nuisance"] = [[float(st.x[0] * math.exp(c[0] / C_KMS)), float(c[1]), float(c[2])]
+                                for c in sorted(st.nuis)]
+    return FirstPassResult(
+        rule=run.rule, cont=st.spline(), model=model_flux, lines=lines[order],
+        errors=np.asarray(st.errors, dtype=float).reshape(-1, 3)[order],
+        origin=np.asarray(st.origin, dtype=int)[order],
+        error_scale=dict(s0=run.s0["s0"], s0_by_lag=run.s0["by_lag"], n0=run.s0["n"],
+                         **run.scale_rec),
+        windows=run.records, seconds=run.seconds + time.process_time() - t0,
+        forest_stiffness=st.stiffness, tellurics=run.tellurics, telluric=t_final,
+        on_telluric=on_tell, strong=run.strong,
+        damped=np.asarray(st.damped, dtype=float).reshape(-1, 3),
+        damped_errors=np.asarray(st.damped_errors, dtype=float).reshape(-1, 3),
+        regions=run.regions, template=st.spline.record(),
+        forest_prior=None if st.prior is None else dict(
+            target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
+            mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
+            residual=st.prior.residual(st.y, _cont_t(st))))
+
+
 def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.ndarray,
                       dy: np.ndarray, resol, z_em: float, rule: str = "fallback",
                       telluric: Optional[np.ndarray] = None,
@@ -1829,7 +2069,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       damped: Optional[sa.DampedOptions] = None,
                       bal: Optional[sa.BALOptions] = None,
                       template: Optional["TemplateOptions"] = None,
-                      envelope: bool = False) -> FirstPassResult:
+                      envelope: bool = False,
+                      choice: Optional["ChoiceOptions"] = None) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
@@ -1862,153 +2103,23 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     7e.4-bis, section 15). ``envelope`` (off by default) starts the
     continuum of the forest on the upper envelope of the flux, and holds it
     there until the windows of the forest are fitted (same section).
+    ``choice`` (a :class:`~astrocook.fitting.continuum_choice.ChoiceOptions`,
+    None: off, the default) fits the red side once, with the plain spline, then
+    the forest with the plain spline and with the one on the template, both
+    started on the envelope, and takes the lower BIC (PR 7e.4-quater,
+    section 16).
     Returns a :class:`FirstPassResult`."""
-    if template is not None and forest_stiffness is not None:
-        raise ValueError("first_pass: forest_stiffness is not combined with template "
-                         "(its prior on the curvature takes its place)")
-    if rule not in RULES:
-        raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
-    t0 = time.process_time()
-    x = np.asarray(x, dtype=float)
-    resol_arr = np.broadcast_to(np.asarray(resol, dtype=float), x.shape).astype(float)
-    good = np.isfinite(y) & np.isfinite(dy) & (dy > 0)
-    st = _State(x=x, xmin=np.asarray(xmin, float), xmax=np.asarray(xmax, float),
-                y=np.where(good, y, np.nan), dy=np.where(good, dy, np.inf),
-                resol=resol_arr, telluric=None if telluric is None else np.asarray(telluric, float),
-                v=_dv(x, x[0]), spline=_make_spline(x, float(z_em), template, envelope=envelope),
-                z_em=float(z_em), template=template, envelope=envelope)
-    st.coef_done = np.zeros(st.spline.n, bool)
-    st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
-    tell_rec = _tellurics_start(st, good, tellurics) if tellurics is not None else None
-    strong_rec, regions = None, []
-    prior_good = good
-    if damped is not None or bal is not None:
-        strong_rec, regions, good = _strong_start(st, good, damped, bal)
-        # The mean of the forest with the strong H I divided out (10.5 item
-        # 2): the pixels of the prior outside the spans and the regions
-        prior_good = good & ~sa.region_mask(x, regions)
-    if forest_prior is not None:
-        st.prior = _PriorState.build(forest_prior, x, z_em, prior_good)
-    if forest_stiffness is not None:
-        if not forest_stiffness > 0:
-            raise ValueError("first_pass: forest_stiffness must be positive (or None)")
-        st.stiffness = float(forest_stiffness)
-        st.stiffness_fitted_only = stiffness_fitted_only
-    if density is None and rule == "density":
-        density = LineDensity(z_em)
-    zone = zone_of(x, z_em)
-    clean = good & (zone == "red")
-    if st.telluric is not None:
-        clean &= (1.0 - st.telluric) <= TELLURIC_DEPTH
-    s0 = error_scale_s0(x, np.where(good, y, 0.0), np.where(good, dy, 1.0), st.spline(), clean)
-    red, blue = _tiling(st.v, z_em, x[0])
-
-    def run(windows, kind, rule_):
-        out = []
-        for lo, hi, core in windows:
-            rec = _run_window(st, kind, lo, hi, core, rule_, density)
-            if rec is not None:
-                out.append(rec)
-        if settle:
-            # Each window fitted again, without moves, now that its
-            # neighbours are modelled: a window frees the coefficients with
-            # their peak inside it and the lines of its overlap, which reach
-            # the core of the window before; that core ended with a chi2 / N
-            # of 4-20 under the final model while each window had stopped
-            # at 0.5, in the first runs of the prototype (section 9)
-            for lo, hi, core in windows:
-                _run_window(st, kind, lo, hi, core, rule_, density, settle=True)
-        return out
-
-    records = run(red, "red", rule)
-    model_flux = _polish(st) if polish else _model_flux(st)
-    # s_1 on the red side (section 4.2): robust, from the median of the
-    # squared residuals (a window of the model that does not fit, the peak
-    # of an emission line, would otherwise drive the mean)
-    cont = st.spline()
-    with np.errstate(divide="ignore", invalid="ignore"):
-        flat = clean & (model_flux > (1.0 - S1_DEPTH) * cont)
-    n1 = int(flat.sum())
-    r2 = ((st.y - model_flux) / st.dy) ** 2
-    # By core of the red windows, then the median of the cores: one window
-    # that does not fit (the peak of an emission line, where the
-    # unabsorbed pixels of a small spectrum crowd) does not drive it
-    per_core = []
-    for _lo, _hi, (c_lo, c_hi) in red:
-        m = flat & (st.v >= c_lo) & (st.v < c_hi)
-        if m.sum() >= MIN_PIXELS:
-            per_core.append(float(np.median(r2[m]) / CHI2_1_MEDIAN))
-    s1 = float(np.sqrt(np.median(per_core))) if per_core else None
-    if error_scale is not None:
-        used = float(error_scale)
-    elif s1 is not None and abs(s1 - 1.0) > math.sqrt(2.0 / n1) + SCALE_MARGIN:
-        used = s1
-    else:
-        used = 1.0
-    rerun = False
-    if used != 1.0:
-        # The red side again with the scaled errors, from its own solution
-        st.scale = used
-        records = run(red, "red", rule)
-        if polish:
-            _polish(st)
-        rerun = True
-    # From here the continuum of the forest is fitted to its pixels
-    st.spline.pending = False
-    records += run(blue, "forest", rule)
-    if settle and red:
-        # The red windows next to the Ly-a emission share the coefficients
-        # of its peak with the forest: settled again once the forest is done
-        for lo, hi, core in red[:2]:
-            _run_window(st, "red", lo, hi, core, rule, density, settle=True)
-    if st.damped and damped is not None and damped.refit:
-        assert strong_rec is not None
-        strong_rec["refit"] = _refit_damped(st, damped)
-        regions = [r for r in regions if r["kind"] != "dla"] + _damped_regions(st, damped)
-        if settle:
-            # The windows over the spans, without moves, with the new wings
-            for lo, hi, core in blue:
-                if any(r["kind"] == "dla" and _dv(r["lam_lo"], x[0]) < hi
-                       and _dv(r["lam_hi"], x[0]) > lo for r in regions):
-                    _run_window(st, "forest", lo, hi, core, rule, density, settle=True)
-    # The final model, and the chi2 of each core with it (the chi2 of a
-    # window at its own stop holds the lines of its overlap that the next
-    # window adds)
-    model_flux = _polish(st) if polish else _model_flux(st)
-    r2 = ((st.y - model_flux) / (st.dy * st.scale)) ** 2
-    for rec in records:
-        lo, hi = rec["core"]
-        core = (st.v >= lo) & (st.v < hi) & np.isfinite(r2)
-        rec["n_pix_core"] = int(core.sum())
-        rec["chi2_n_core"] = float(np.mean(r2[core])) if core.any() else None
-    lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
-    order = np.argsort(lines[:, 0]) if len(lines) else np.zeros(0, int)
-    t_final, on_tell = None, None
-    if st.telluric is not None:
-        t_final = np.clip(st.telluric, 0.0, 1.0)
-        if st.nuis:
-            t_final = t_final * np.exp(-tl.nuisance_tau(st.v, st.nuis))
-        on_tell = on_telluric(x, t_final, lines[order], resol_arr)
-    if tell_rec is not None:
-        tell_rec["n_nuisance"] = len(st.nuis)
-        tell_rec["nuisance"] = [[float(x[0] * math.exp(c[0] / C_KMS)), float(c[1]), float(c[2])]
-                                for c in sorted(st.nuis)]
-    return FirstPassResult(
-        rule=rule, cont=st.spline(), model=model_flux, lines=lines[order],
-        errors=np.asarray(st.errors, dtype=float).reshape(-1, 3)[order],
-        origin=np.asarray(st.origin, dtype=int)[order],
-        error_scale=dict(s0=s0["s0"], s0_by_lag=s0["by_lag"], n0=s0["n"], s1=s1, n1=n1,
-                         used=used, red_rerun=rerun),
-        windows=records, seconds=time.process_time() - t0,
-        forest_stiffness=st.stiffness, tellurics=tell_rec, telluric=t_final,
-        on_telluric=on_tell, strong=strong_rec,
-        damped=np.asarray(st.damped, dtype=float).reshape(-1, 3),
-        damped_errors=np.asarray(st.damped_errors, dtype=float).reshape(-1, 3),
-        regions=regions, template=st.spline.record(),
-        forest_prior=None if st.prior is None else dict(
-            target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
-            mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
-            residual=st.prior.residual(st.y, _cont_t(st))))
+    run = prepare(x, xmin, xmax, y, dy, resol, z_em, rule=rule, telluric=telluric,
+                  density=density, error_scale=error_scale, polish=polish, settle=settle,
+                  forest_prior=forest_prior, forest_stiffness=forest_stiffness,
+                  stiffness_fitted_only=stiffness_fitted_only, tellurics=tellurics,
+                  damped=damped, bal=bal, template=template, envelope=envelope, choice=choice)
+    red_side(run)
+    if choice is not None:
+        from astrocook.fitting.continuum_choice import choose_forest
+        return choose_forest(run, choice)
+    forest_side(run)
+    return finish(run)
 
 
 #: The passes of the template model and the starting continuum (each
@@ -2086,6 +2197,10 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
             ds.start(y0, dy0, good, st.telluric)
             det = ds() * (tell if tell is not None else 1.0)
         ranges, bal_regions = sa.find_bal_regions(x, y0, dy0, st.z_em, good, bal, det)
+        dropped: List[Tuple[float, float]] = []
+        if bal.recheck and bal.known is None and ranges:
+            ranges, dropped = _recheck_bal(st, y0, dy0, good, bal, ranges, bal_regions)
+            bal_regions = sa.bal_regions(x, st.z_em, ranges, bal.ions)
         mask = sa.region_mask(x, bal_regions)
         good = good & ~mask
         st.y = np.where(mask, np.nan, st.y)
@@ -2095,6 +2210,8 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
             masked.append((float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))))
         exclude.extend(masked)
         rec["bal"] = dict(ranges=[list(r) for r in ranges], n_pix=int(mask.sum()))
+        if bal.recheck:
+            rec["bal"]["dropped"] = [list(r) for r in dropped]
     if damped is not None:
         cont = st.spline() * (tell if tell is not None else 1.0)
         comps, seeds = sa.find_damped(x, st.xmin, st.xmax, np.where(good, st.y, 0.0),
@@ -2106,6 +2223,7 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
         regions.extend(_damped_regions(st, damped))
         for i0, i1 in sa.intervals(sa.damped_mask(x, st.damped, damped.knots_depth)):
             exclude.append((float(_dv(x[i0], x[0])), float(_dv(x[i1], x[0]))))
+    st.exclude, st.masked = exclude, masked
     if exclude:
         st.spline = _make_spline(x, st.z_em, st.template, exclude, masked, st.envelope)
         st.coef_done = np.zeros(st.spline.n, bool)
@@ -2116,6 +2234,27 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
         st.spline.start(np.where(good, st.y, 0.0), np.where(good, st.dy, 1.0), good, t)
         rec["n_knots"] = int(len(st.spline.inner))
     return rec, regions, good
+
+
+def _recheck_bal(st: _State, y: np.ndarray, dy: np.ndarray, good: np.ndarray,
+                 opts: sa.BALOptions, ranges, regions: Sequence[dict]):
+    """The BAL ranges kept and dropped (PR 7e.4-quater, section 16.2): each
+    trough measured again on the continuum on the quasar composite, fitted
+    with the regions masked and interpolated across them. The stiff
+    continuum of the search does not know the emission lines, and beside one
+    it can pass over the flux by more than the depth of the criterion."""
+    from astrocook.fitting.continuum_template import TemplateOptions, TemplateSpline
+    x = st.x
+    left = good & ~sa.region_mask(x, regions)
+    exclude = [(float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))) for r in regions]
+    sp = TemplateSpline(x, st.z_em, TemplateOptions("divide"), exclude=exclude, masked=exclude)
+    sp.start(np.where(left, y, 0.0), np.where(left, dy, 1.0), left, st.telluric)
+    cont = sp()
+    if st.telluric is not None:
+        cont = cont * np.clip(st.telluric, 1e-3, 1.0)
+    kept = [r for r in ranges if sa.trough_width(x, y, st.z_em, good, opts, cont, r)
+            >= opts.recheck_width_kms]
+    return kept, [r for r in ranges if r not in kept]
 
 
 #: The refit of a damped component: its z within this (km/s), its column
@@ -2409,5 +2548,5 @@ def first_pass(spec, rule: str = "fallback", **kwargs) -> FirstPassResult:
 
 
 __all__ = ["FirstPassResult", "ForestPrior", "GlobalSpline", "MEAN_TRANSMISSION", "LineDensity", "RULES", "error_scale_s0",
-           "first_pass", "first_pass_arrays", "literature_density", "mean_transmission_becker13",
-           "mean_transmission_fg08", "zone_of"]
+           "finish", "first_pass", "first_pass_arrays", "forest_side", "literature_density", "mean_transmission_becker13",
+           "mean_transmission_fg08", "prepare", "red_side", "zone_of"]
