@@ -9,6 +9,7 @@ Submodules
 
    astrocook.fitting.bayesian_fitter
    astrocook.fitting.component_flags
+   astrocook.fitting.continuum_template
    astrocook.fitting.evaluation_window
    astrocook.fitting.evidence
    astrocook.fitting.first_pass

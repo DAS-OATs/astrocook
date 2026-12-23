@@ -1,0 +1,7 @@
+astrocook.fitting.continuum\_template module
+============================================
+
+.. automodule:: astrocook.fitting.continuum_template
+   :members:
+   :show-inheritance:
+   :undoc-members:
