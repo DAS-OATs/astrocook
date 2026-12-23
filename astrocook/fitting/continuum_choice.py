@@ -65,7 +65,7 @@ def fork(run: "fp._Run", template: Optional[TemplateOptions]) -> "fp._Run":
     fixed. The forest is held at its start: in the refit of the whole spline
     the few points of the envelope next to the Ly-a emission did not hold it,
     and in 2 of the first 7 cases it swung to several times the continuum,
-    down to negative values (section 16.3). Its time counts from here."""
+    down to negative values (section 16.3; F212). Its time counts from here."""
     new = copy.deepcopy(run)
     new.seconds = 0.0
     st = new.st
