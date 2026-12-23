@@ -80,7 +80,7 @@ the data are not changed.
 import dataclasses
 import math
 import time
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy import sparse
@@ -97,6 +97,9 @@ from astrocook.fitting import strong_absorbers as sa
 from astrocook.fitting import tellurics as tl
 from astrocook.fitting.lsf import C_KMS, PixelLSF
 from astrocook.fitting.voigt_fitter import voigt_optical_depth_derivatives
+
+if TYPE_CHECKING:
+    from astrocook.fitting.continuum_template import TemplateOptions
 
 LYA = ATOM_DATA["Ly_a"]
 #: The rest wavelengths (nm) of the Ly-a and Ly-b emission: the zones
@@ -507,6 +510,120 @@ class GlobalSpline:
         lam_peak = self.x[0] * np.exp(self.peak / C_KMS)
         self.stiff_rows = np.array(
             [j for j in range(1, self.n - 1) if zone_of(lam_peak[j], z_em) != "red"], dtype=int)
+        #: The second differences of the coefficients (the smoothing that
+        #: holds the intervals without pixels)
+        self.d2 = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(self.n - 2, 1), self.n))
+
+    # What the continuum on a template adds (PR 7e.4-bis,
+    # :class:`~astrocook.fitting.continuum_template.TemplateSpline`); nothing
+    # here
+
+    #: The priors on the coefficients, residuals prior_a c - prior_r0
+    prior_a: Optional[sparse.csr_matrix] = None
+    prior_r0: np.ndarray = np.zeros(0)
+
+    #: The envelope of the forest (PR 7e.4-bis, :meth:`use_envelope`): the
+    #: velocity of the Ly-a emission (None: off), the pixels that carry the
+    #: envelope and its values there; ``pending`` until the forest is fitted
+    envelope_below: Optional[float] = None
+    envelope_at: np.ndarray = np.zeros(0, int)
+    envelope_y: np.ndarray = np.zeros(0)
+    pending: bool = False
+
+    def use_envelope(self, v_lya: float) -> None:
+        """Below ``v_lya`` the starting continuum follows the upper envelope
+        of the flux, not its pixels, and so does the polish until the
+        windows of the forest are fitted."""
+        self.envelope_below = float(v_lya)
+        self.pending = True
+
+    def _find_envelope(self, y: np.ndarray, dy: np.ndarray, good: np.ndarray) -> None:
+        assert self.envelope_below is not None
+        at, val = [], []
+        blue = np.flatnonzero(good & (self.v < self.envelope_below))
+        cell = np.floor(self.v[blue] / ENVELOPE_BIN_KMS).astype(int)
+        chunk = np.floor(self.v[blue] / ENVELOPE_KMS).astype(int)
+        for k in np.unique(chunk):
+            sel = blue[chunk == k]
+            _, inv = np.unique(cell[chunk == k], return_inverse=True)
+            wt = 1.0 / dy[sel] ** 2
+            sw = np.bincount(inv, wt)
+            if len(sw) < 5:
+                continue
+            means = np.bincount(inv, wt * y[sel]) / sw
+            i = int(np.argsort(means)[int(ENVELOPE_QUANTILE * (len(means) - 1))])
+            if means[i] <= 0:
+                continue
+            pix = sel[inv == i]
+            at.append(int(pix[len(pix) // 2]))
+            val.append(float(means[i]))
+        self.envelope_at = np.array(at, dtype=int)
+        self.envelope_y = np.array(val)
+
+    def with_envelope(self, w: np.ndarray, rhs: np.ndarray, use: Optional[np.ndarray] = None):
+        """The weights and the weighted data with the envelope in place of
+        the pixels of the forest (``use``: the points of it to use)."""
+        if not self.pending:
+            return w, rhs
+        blue = self.v < self.envelope_below
+        w, rhs = np.where(blue, 0.0, w), np.where(blue, 0.0, rhs)
+        i, e = self.envelope_at, self.envelope_y
+        if use is not None:
+            i, e = i[use], e[use]
+        w[i] = 1.0 / (ENVELOPE_SIGMA * e) ** 2
+        rhs[i] = w[i] * e
+        return w, rhs
+
+    def smoothing(self, a: np.ndarray, factor: float) -> np.ndarray:
+        """The smoothing of the second differences of the coefficients, a
+        ``factor`` of the median diagonal of the normal equations ``a``. On
+        the envelope the two sides have their own median: the weights of
+        the pixels of the red side, thousands of times those of the points
+        of the envelope, would make a straight line of the forest."""
+        diag = np.diag(a)
+        d2 = self.d2.tocsr()
+        some = diag > 0
+        if not self.pending or self.envelope_below is None:
+            lam = factor * float(np.median(diag[some])) if np.any(some) else 1.0
+            return lam * (d2.T @ d2).toarray()
+        blue = self.peak < self.envelope_below
+        out = np.zeros_like(a)
+        # The row i holds the coefficients i, i + 1, i + 2
+        n = d2.shape[0]
+        for side in (blue, ~blue):
+            rows = d2[np.flatnonzero(side[1:n + 1])]
+            use = some & side
+            if rows.shape[0]:
+                lam = factor * float(np.median(diag[use])) if np.any(use) else 1.0
+                out += lam * (rows.T @ rows).toarray()
+        return out
+
+    def set_level(self, y: np.ndarray, good: np.ndarray) -> None:
+        """The level of the continuum, the scale of the priors."""
+
+    def add_prior(self, a: np.ndarray, rhs: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """The normal equations ``a c = rhs`` with the priors on the
+        coefficients."""
+        if self.prior_a is None:
+            return a, rhs
+        pa = self.prior_a
+        return a + (pa.T @ pa).toarray(), rhs + np.asarray(pa.T @ self.prior_r0).ravel()
+
+    def recentre(self) -> float:
+        """The emission lines moved to their fitted shifts; the largest move
+        (km/s)."""
+        return 0.0
+
+    def search_shifts(self, w: np.ndarray, rhs_pix: np.ndarray, sweeps: int = 2) -> None:
+        """The shifts of the emission lines searched on a grid."""
+
+    def record(self) -> Optional[dict]:
+        """What the template adds to the result."""
+        return None
+
+    def freed_by(self, kind: str) -> np.ndarray:
+        """The coefficients that a window of this kind can free."""
+        return np.ones(self.n, bool)
 
     def stiffness_terms(self, c: np.ndarray, s: float, rows: Optional[np.ndarray] = None):
         """The residuals of the stiffness (c[j-1] - 2 c[j] + c[j+1]) / (s
@@ -539,23 +656,45 @@ class GlobalSpline:
             t = np.clip(telluric, 1e-3, 1.0)
             good = good & (t > 0.5)
             y, dy = y / t, dy / t
-        d2 = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(self.n - 2, 1), self.n))
+        self.set_level(y, good)
         keep = good.copy()
-        for _ in range(10):
+        use: Optional[np.ndarray] = None
+        if self.pending:
+            self._find_envelope(y, dy, good)
+            use = np.ones(len(self.envelope_at), bool)
+        for i in range(10):
             w = np.where(keep, 1.0 / dy ** 2, 0.0)
+            wy = w * np.where(keep, y, 0.0)
+            w, wy = self.with_envelope(w, wy, use)
+            if i == 2:
+                # The first clipping done: the emission lines located
+                self.search_shifts(w, wy)
             a = (self.basis.T @ sparse.diags(w) @ self.basis).toarray()
-            lam = 1e-2 * float(np.median(np.diag(a)[np.diag(a) > 0])) if np.any(np.diag(a) > 0) else 1.0
-            a = a + lam * (d2.T @ d2).toarray()
-            rhs = self.basis.T @ (w * np.where(keep, y, 0.0))
+            a = a + self.smoothing(a, 1e-2)
+            rhs = self.basis.T @ wy
+            a, rhs = self.add_prior(a, rhs)
             try:
                 self.c = np.linalg.solve(a, rhs)
             except np.linalg.LinAlgError:
                 self.c = np.full(self.n, float(np.nanmedian(np.where(good, y, np.nan))))
-            r = (y - self(None)) / dy
+            self.recentre()
+            cont = self(None)
+            r = (y - cont) / dy
             new = good & (r > -CLIP_LOW) & (r < CLIP_HIGH)
-            if np.array_equal(new, keep) or new.sum() < self.n + 5:
+            same = np.array_equal(new, keep)
+            if use is not None:
+                # The points of the envelope well below the others (a
+                # trough as wide as the interval) left out
+                new_use = self.envelope_y > (1.0 - ENVELOPE_LOW) * cont[self.envelope_at]
+                same = np.array_equal(new[self.v >= self.envelope_below],
+                                      keep[self.v >= self.envelope_below]) \
+                    and np.array_equal(new_use, use)
+                use = new_use
+            if same or new.sum() < self.n + 5:
                 break
             keep = new
+        if use is not None:
+            self.envelope_at, self.envelope_y = self.envelope_at[use], self.envelope_y[use]
 
 
 # --- The model of a window ------------------------------------------------
@@ -646,6 +785,24 @@ class WindowModel:
                 jr = jr[ok[jr - 1] & ok[jr] & ok[jr + 1]]
             if len(jr):
                 self.stiff = (jr, sps.c.copy(), float(sp.stiffness))
+        # The priors on the coefficients of the continuum on a template (PR
+        # 7e.4-bis): the rows that touch a free coefficient
+        self.cprior = None
+        pa = sp.spline.prior_a
+        if pa is not None and self.n_c:
+            sub = pa[:, free_cols].toarray()
+            jr = np.flatnonzero(np.any(sub != 0.0, axis=1))
+            if len(jr):
+                self.cprior = (sub[jr], np.asarray(pa[jr] @ fixed_c).ravel()
+                               - sp.spline.prior_r0[jr])
+
+    def continuum_prior(self, c: np.ndarray) -> np.ndarray:
+        """The residuals of the priors on the coefficients of the continuum
+        (PR 7e.4-bis)."""
+        if self.cprior is None:
+            return np.zeros(0)
+        sub, const = self.cprior
+        return const + sub @ c[:self.n_c]
 
     def stiff_term(self, c: np.ndarray):
         """The residuals of the stiffness and their derivatives by the free
@@ -734,6 +891,11 @@ class WindowModel:
             block = np.zeros((len(st[0]), jac.shape[1]))
             block[:, 3 * n_lines:] = st[1]
             res, jac = np.append(res, st[0]), np.vstack([jac, block])
+        if self.cprior is not None:
+            block = np.zeros((len(self.cprior[1]), jac.shape[1]))
+            block[:, 3 * n_lines:3 * n_lines + self.n_c] = self.cprior[0]
+            res = np.append(res, self.continuum_prior(p[3 * n_lines:]))
+            jac = np.vstack([jac, block])
         nu_r = self.nuisance_prior(p[3 * n_lines + self.n_c:])
         if len(nu_r):
             k = len(nu_r)
@@ -902,6 +1064,28 @@ class _State:
     #: whole Lyman series in the model of every window), and their errors
     damped: List[List[float]] = dataclasses.field(default_factory=list)
     damped_errors: List[List[float]] = dataclasses.field(default_factory=list)
+    #: The continuum on a template (PR 7e.4-bis; None: the plain spline)
+    template: Optional["TemplateOptions"] = None
+    #: The forest started on the envelope of the flux (PR 7e.4-bis)
+    envelope: bool = False
+
+
+def _make_spline(x: np.ndarray, z_em: float, template: Optional["TemplateOptions"],
+                 exclude: Optional[Sequence[Tuple[float, float]]] = None,
+                 masked: Optional[Sequence[Tuple[float, float]]] = None,
+                 envelope: bool = False) -> GlobalSpline:
+    """The spline of the continuum: the plain one, or on the template.
+    ``exclude`` the intervals without knots (km/s from the first pixel),
+    ``masked`` those of them without data (the BAL regions)."""
+    spline: GlobalSpline
+    if template is None:
+        spline = GlobalSpline(x, z_em, exclude=exclude)
+    else:
+        from astrocook.fitting.continuum_template import TemplateSpline
+        spline = TemplateSpline(x, z_em, template, exclude=exclude, masked=masked)
+    if envelope:
+        spline.use_envelope(float(_dv(LYA_NM * (1 + z_em), x[0])))
+    return spline
 
 
 @dataclasses.dataclass
@@ -948,6 +1132,10 @@ class FirstPassResult:
     #: ``lam_hi`` in nm): the spans of the damped components and the BAL
     #: regions (masked)
     regions: List[dict] = dataclasses.field(default_factory=list)
+    #: The continuum on a template (PR 7e.4-bis) when ``template`` is on: its
+    #: options, the knots, the amplitude (over that of the composite) and the
+    #: shift (km/s) of each emission line of the hybrid; None: off
+    template: Optional[dict] = None
 
     @property
     def n_at_cap(self) -> int:
@@ -1142,6 +1330,7 @@ class _Path:
         stiff = self.m.stiff_term(self.cq)
         if stiff is not None:
             self.prior2 += float(np.sum(stiff[0] ** 2))
+        self.prior2 += float(np.sum(self.m.continuum_prior(self.cq) ** 2))
         # The nuisance components (PR 7e.3): the prior on their optical
         # depth, and the cost of each as that of a free line in the window
         # (BIC on the red side, SpIC_H in the forest), without the
@@ -1495,7 +1684,8 @@ def _run_window(st: _State, kind: str, v_lo: float, v_hi: float, core: Tuple[flo
         return None
     sp = st.spline
     has_data = _has_data(st, rows)
-    free_cols = np.flatnonzero((sp.peak >= v_lo) & (sp.peak < v_hi) & has_data)
+    free_cols = np.flatnonzero((sp.peak >= v_lo) & (sp.peak < v_hi) & has_data
+                               & sp.freed_by(kind))
     # The lines of the window: free those with the centre inside it, fixed
     # the others within reach of its pixels
     all_lines = np.asarray(st.lines, dtype=float).reshape(-1, 3)
@@ -1637,7 +1827,9 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
                       stiffness_fitted_only: bool = False,
                       tellurics: Optional[tl.TelluricOptions] = None,
                       damped: Optional[sa.DampedOptions] = None,
-                      bal: Optional[sa.BALOptions] = None) -> FirstPassResult:
+                      bal: Optional[sa.BALOptions] = None,
+                      template: Optional["TemplateOptions"] = None,
+                      envelope: bool = False) -> FirstPassResult:
     """The first pass on the arrays of a spectrum (wavelengths in nm,
     increasing; ``resol`` scalar or per pixel; ``telluric`` the
     transmission, or None). ``error_scale`` forces the scale of the errors
@@ -1663,7 +1855,17 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     the model, with no knot in their span, refitted after the forest; ``bal``
     (a :class:`~astrocook.fitting.strong_absorbers.BALOptions`, None: off,
     the default) finds the BAL troughs and masks them as regions (PR 7e.4,
-    sections 4.5, 4.6 and 13). Returns a :class:`FirstPassResult`."""
+    sections 4.5, 4.6 and 13). ``template`` (a
+    :class:`~astrocook.fitting.continuum_template.TemplateOptions`, None: off,
+    the default) puts the continuum on the quasar composite: the spline on
+    the ratio to it, or its emission lines free on a smooth continuum (PR
+    7e.4-bis, section 15). ``envelope`` (off by default) starts the
+    continuum of the forest on the upper envelope of the flux, and holds it
+    there until the windows of the forest are fitted (same section).
+    Returns a :class:`FirstPassResult`."""
+    if template is not None and forest_stiffness is not None:
+        raise ValueError("first_pass: forest_stiffness is not combined with template "
+                         "(its prior on the curvature takes its place)")
     if rule not in RULES:
         raise ValueError(f"first_pass: unknown rule {rule!r}, one of {RULES}")
     t0 = time.process_time()
@@ -1673,7 +1875,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
     st = _State(x=x, xmin=np.asarray(xmin, float), xmax=np.asarray(xmax, float),
                 y=np.where(good, y, np.nan), dy=np.where(good, dy, np.inf),
                 resol=resol_arr, telluric=None if telluric is None else np.asarray(telluric, float),
-                v=_dv(x, x[0]), spline=GlobalSpline(x, z_em), z_em=float(z_em))
+                v=_dv(x, x[0]), spline=_make_spline(x, float(z_em), template, envelope=envelope),
+                z_em=float(z_em), template=template, envelope=envelope)
     st.coef_done = np.zeros(st.spline.n, bool)
     st.spline.start(np.where(good, y, 0.0), np.where(good, dy, 1.0), good, st.telluric)
     tell_rec = _tellurics_start(st, good, tellurics) if tellurics is not None else None
@@ -1750,6 +1953,8 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         if polish:
             _polish(st)
         rerun = True
+    # From here the continuum of the forest is fitted to its pixels
+    st.spline.pending = False
     records += run(blue, "forest", rule)
     if settle and red:
         # The red windows next to the Ly-a emission share the coefficients
@@ -1799,7 +2004,7 @@ def first_pass_arrays(x: np.ndarray, xmin: np.ndarray, xmax: np.ndarray, y: np.n
         on_telluric=on_tell, strong=strong_rec,
         damped=np.asarray(st.damped, dtype=float).reshape(-1, 3),
         damped_errors=np.asarray(st.damped_errors, dtype=float).reshape(-1, 3),
-        regions=regions,
+        regions=regions, template=st.spline.record(),
         forest_prior=None if st.prior is None else dict(
             target=st.prior.target, sigma=st.prior.sigma, n_pix=int(st.prior.mask.sum()),
             mean=st.prior.target + st.prior.sigma * st.prior.residual(st.y, _cont_t(st)),
@@ -1865,6 +2070,7 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
     rec: dict = {}
     regions: List[dict] = []
     exclude: List[Tuple[float, float]] = []
+    masked: List[Tuple[float, float]] = []
     x = st.x
     tell = np.clip(st.telluric, 1e-3, 1.0) if st.telluric is not None else None
     y0 = np.where(good, st.y, 0.0)
@@ -1886,7 +2092,8 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
         st.dy = np.where(mask, np.inf, st.dy)
         for r in bal_regions:
             regions.append(dict(kind="bal", **r))
-            exclude.append((float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))))
+            masked.append((float(_dv(r["lam_lo"], x[0])), float(_dv(r["lam_hi"], x[0]))))
+        exclude.extend(masked)
         rec["bal"] = dict(ranges=[list(r) for r in ranges], n_pix=int(mask.sum()))
     if damped is not None:
         cont = st.spline() * (tell if tell is not None else 1.0)
@@ -1900,7 +2107,7 @@ def _strong_start(st: _State, good: np.ndarray, damped: Optional[sa.DampedOption
         for i0, i1 in sa.intervals(sa.damped_mask(x, st.damped, damped.knots_depth)):
             exclude.append((float(_dv(x[i0], x[0])), float(_dv(x[i1], x[0]))))
     if exclude:
-        st.spline = GlobalSpline(x, st.z_em, exclude=exclude)
+        st.spline = _make_spline(x, st.z_em, st.template, exclude, masked, st.envelope)
         st.coef_done = np.zeros(st.spline.n, bool)
         t = tell
         if st.damped:
@@ -1948,7 +2155,8 @@ def _refit_damped(st: _State, opts: sa.DampedOptions) -> List[dict]:
         # at the edges, reached by the tail of their basis function only,
         # wandered off with the wings (the continuum twice the true one
         # beyond the span on the mock ``dla``, section 13)
-        free_cols = np.flatnonzero(has_data & (sp.peak >= lo_v) & (sp.peak <= hi_v))
+        free_cols = np.flatnonzero(has_data & (sp.peak >= lo_v) & (sp.peak <= hi_v)
+                                   & sp.freed_by("forest"))
         reach = 3 * lines[:, 2] + 5 * C_KMS / float(np.median(st.resol[rows])) + 200.0
         near = (v_lines + reach >= lo_v) & (v_lines - reach <= hi_v)
         model = WindowModel(st, rows, "forest", (lo_v, hi_v), free_cols, lines[near],
@@ -2017,7 +2225,24 @@ def _tiling(v: np.ndarray, z_em: float, x0: float):
     return red, blue
 
 
-def _polish(st: _State) -> np.ndarray:
+#: The envelope of the forest (PR 7e.4-bis, section 15.3): in each interval
+#: of ENVELOPE_KMS the ENVELOPE_QUANTILE of the flux averaged on
+#: ENVELOPE_BIN_KMS (the averages keep the noise out of the quantile), with
+#: this fractional sigma; the points below the others by more than
+#: ENVELOPE_LOW left out. First values, not tuned
+ENVELOPE_KMS = 1500.0
+ENVELOPE_BIN_KMS = 50.0
+ENVELOPE_QUANTILE = 0.95
+ENVELOPE_SIGMA = 0.05
+ENVELOPE_LOW = 0.10
+
+#: The polish is repeated while an emission line moves by more than this
+#: (km/s), at most RECENTRE_REPEAT times (the hybrid, PR 7e.4-bis)
+RECENTRE_KMS = 10.0
+RECENTRE_REPEAT = 5
+
+
+def _polish(st: _State, repeat: int = RECENTRE_REPEAT) -> np.ndarray:
     """The whole spline refitted with the lines fixed (a linear least
     squares: the model is C times F, F = T LSF @ exp(-tau) fixed), with the
     smoothing of the starting continuum for the intervals without pixels.
@@ -2034,17 +2259,22 @@ def _polish(st: _State) -> np.ndarray:
         f = np.where(cont > 0, model / cont, np.nan)
     good = np.isfinite(f) & np.isfinite(st.y) & np.isfinite(st.dy)
     w = np.where(good, (f / (st.dy * st.scale)) ** 2, 0.0)
+    wy = np.where(good, f * st.y / (st.dy * st.scale) ** 2, 0.0)
+    w, wy = sp.with_envelope(w, wy)
     a = (sp.basis.T @ sparse.diags(w) @ sp.basis).toarray()
     diag = np.diag(a)
     if not np.any(diag > 0):
         return model
-    d2 = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(sp.n - 2, 1), sp.n))
-    a = a + 1e-4 * float(np.median(diag[diag > 0])) * (d2.T @ d2).toarray()
-    rhs = sp.basis.T @ np.where(good, f * st.y / (st.dy * st.scale) ** 2, 0.0)
+    a = a + sp.smoothing(a, 1e-4)
+    rhs = sp.basis.T @ wy
+    a, rhs = sp.add_prior(a, rhs)
     try:
         sp.c = np.linalg.solve(a, rhs)
     except np.linalg.LinAlgError:
         return model
+    if repeat and sp.recentre() > RECENTRE_KMS:
+        # The emission lines of the hybrid moved: solved again on them
+        return _polish(st, repeat - 1)
     if st.prior is not None and "polish" in st.prior.prior.where:
         _prior_solve(st, a, rhs)
     if st.stiffness is not None:
