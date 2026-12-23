@@ -2852,14 +2852,18 @@ Both variants of section 14 item 3 are options of the prototype
 (`first_pass_arrays(template=TemplateOptions(...))`, code in
 `fitting/continuum_template.py`), off by default. A third option,
 `envelope`, was added on the way (15.3): without it neither variant works.
-*Measured on the 16 mocks of the development set; the measure on real
-continua (the twins, the development spectra) is not done yet* (15.7).
+*Measured on the 16 mocks of the development set (15.2-15.6) and on the twins
+of the 7 development spectra (15.7); the measure on the real spectra is still
+running.*
 
 In short: the divided spline (a) started on the envelope takes the error of
 the forest from 7 to 3 per cent (the median of the mocks) and is the best of
 the four in the forest; its price is more spurious weak lines on the red
 side. The hybrid (b) is as good or better away from Ly-a, but misses the
-blue wing of the Ly-a emission by up to 35 per cent.
+blue wing of the Ly-a emission by up to 35 per cent. *On the twins, whose
+continua are real, the order is reversed*: the plain spline is the best in
+the forest. Neither is the best everywhere, and the BIC of the forest tells
+which to take in 19 cases of 22: the choice goes to PR 7e.4-quater (15.8).
 
 ### 15.1 What is in it
 
@@ -3041,16 +3045,85 @@ between them is smooth; the z_em given is off by a draw of sigma 500 km/s
 are not measured); one mock has a BAL; the constants of the envelope and the priors are first
 values; the two variants without the envelope were run on 5 mocks only.
 
-### 15.7 For Guido
+### 15.7 The twins of the development spectra
 
-1. The `envelope` as the default of the prototype together with (a)? Not
-   alone: it does not improve the plain spline in the forest.
-2. (a) as the continuum of step 1 for 7e.5, (b) kept until the real spectra
-   are measured (z_em wrong, blueshifted CIV, true profiles).
-3. Still to do: the twins and the 7 development spectra (`astrocook-data`,
-   aggregates only here); a z_em off by more than 500 km/s; the red side at
-   high S/N.
-4. The references of the composite (`docs/templates.md`) were completed and
+`benchmarks/first_pass_real.py --kinds twin`: the pixels, the errors and the
+continuum of each of the 7 development spectra, with the forest, the
+Lyman-limit systems and the metals of the realistic mocks (98-161 nm rest).
+The true continuum is that of SQUAD, a real shape. Only aggregates are given
+here (the spectra are private). RMS in per cent, the median of the 7 (in
+brackets the worst), outside the damped components; the lines summed:
+
+| set (nm rest) | plain | plain + env | divide + env | hybrid + env |
+|---|---|---|---|---|
+| OVI (102-104.5) | 1.6 (5.6) | 1.7 (5.3) | 0.7 (2.0) | 1.2 (3.1) |
+| forest (104.5-118) | 0.9 (2.8) | 1.1 (1.6) | 3.0 (4.7) | 3.5 (15.7) |
+| blue wing of Ly-a (118-121) | 1.4 (5.0) | 1.2 (9.3) | 1.9 (3.3) | 10.2 (31.9) |
+| peak of Ly-a (121-122.5) | 1.3 (17.7) | 0.7 (17.8) | 4.5 (16.6) | 2.9 (12.4) |
+| red side (126-137) | 0.4 (3.0) | 0.4 (3.0) | 0.7 (2.0) | 0.8 (1.7) |
+| spurious lines, forest | 473 | 332 | 519 | 574 |
+| spurious lines, red side | 474 | 482 | 682 | 517 |
+
+*The form alone*: each continuum fitted to that of SQUAD, without lines nor
+noise (RMS in per cent, the median of the 7):
+
+| set | plain | divide | hybrid |
+|---|---|---|---|
+| OVI | 1.1 | 0.9 | 0.4 |
+| forest | 0.7 | 0.8 | 0.7 |
+| blue wing of Ly-a | 0.5 | 0.9 | 0.4 |
+| peak of Ly-a | 0.5 | 1.8 | 0.8 |
+
+1. *The plain spline is near what its form allows*, and the envelope takes
+   away a third of its spurious lines in the forest.
+2. *The quasars are not the composite*: relative to the rest of the spectrum
+   the peak of Ly-a goes from 0.5 to 1.1 times that of the composite (weaker
+   in 6 of 7), the Ly-b region from 0.6 to 3.4 times (the spectra are not
+   flux-calibrated). The mocks checked (5) stay within 0.7-1.2 and favour (a).
+3. *The failure of (b) on the blue wing is there too*, so the Gaussian lines
+   of the mocks (15.6, item 2) are not its only cause. The form could follow
+   the wing: the error is in the fit, probably a high continuum paid by more
+   lines while the red side alone sets the amplitude of Ly-a (not verified).
+
+*Caveats*: the continuum of SQUAD is a smooth curve by construction, which
+favours a spline; only one twin has a dense forest (z_em > 3).
+
+### 15.8 Which continuum: a choice by the data
+
+The plain spline and (a), both with the envelope, on the 23 cases with a
+known continuum (16 mocks, 7 twins); the RMS over 104.5-120.5 nm rest, and
+the rules that a run could apply without the truth:
+
+| rule | RMS %, median | the better one taken |
+|---|---|---|
+| always plain + env | 5.5 | 5 of 23 |
+| always divide + env | 3.0 | 18 of 23 |
+| divide if less than 40 per cent of the pixels are above 0.95 | 2.5 | 21 of 23 |
+| the lower BIC | 2.5 | 19 of 22 |
+| the better one | 2.5 | 23 of 23 |
+
+The BIC is that of the same pixels, residuals clipped at 6 sigma, 3 parameters
+per line of the forest (not computed for `bal`, whose arrays have invalid
+values there; the plain spline is taken in the median). The threshold on the
+clear pixels was chosen on these cases, and the density of the forest is not
+the cause alone: at z_em about 2.5 the mocks prefer (a), the twins mostly the
+plain spline. The BIC sees both the density and the likeness to the
+composite, and needs no threshold. Its three errors cost 0.6, 1.1 and 4.1
+per cent of RMS.
+
+### 15.9 Decisions and open points
+
+1. *Decided (Guido, 23 December 2026)*: the choice by the BIC between the
+   plain spline and (a), both with the envelope, in PR 7e.4-quater; (b) is
+   not proposed. The uncertainty of the continuum after it (7e.4-ter): the
+   covariance of the chosen one, and the difference between the two as the
+   systematic part, scaled on the mocks and the twins. The BIC is not to be
+   used as a weight: its differences are mostly of hundreds, the weights
+   would be 0 and 1.
+2. *Still to do*: the 7 real spectra (running; there the continuum of SQUAD
+   is a reference, not the truth), reported in a PR of its own; a z_em off by
+   more than 500 km/s; the red side at high S/N; the choice zone by zone.
+3. The references of the composite (`docs/templates.md`) were completed and
    checked through web searches only: the sites of the articles are not
    reachable from the cloud session, so the statements on the samples and
    on the H I corrections are to be verified on the articles.
