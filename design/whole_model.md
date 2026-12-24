@@ -2853,8 +2853,7 @@ Both variants of section 14 item 3 are options of the prototype
 `fitting/continuum_template.py`), off by default. A third option,
 `envelope`, was added on the way (15.3): without it neither variant works.
 *Measured on the 16 mocks of the development set (15.2-15.6) and on the twins
-of the 7 development spectra (15.7); the measure on the real spectra is still
-running.*
+of the 7 development spectra (15.7), then on the 7 spectra themselves (15.9).*
 
 In short: the divided spline (a) started on the envelope takes the error of
 the forest from 7 to 3 per cent (the median of the mocks) and is the best of
@@ -2863,7 +2862,9 @@ side. The hybrid (b) is as good or better away from Ly-a, but misses the
 blue wing of the Ly-a emission by up to 35 per cent. *On the twins, whose
 continua are real, the order is reversed*: the plain spline is the best in
 the forest. Neither is the best everywhere, and the BIC of the forest tells
-which to take in 19 cases of 22: the choice goes to PR 7e.4-quater (15.8).
+which to take in 19 cases of 23: the choice goes to PR 7e.4-quater (15.8). *On
+the 7 real spectra the plain spline with the envelope is the nearest to the
+continuum of SQUAD in all of them*, and the BIC as it is takes it in 3 (15.9).
 
 ### 15.1 What is in it
 
@@ -3099,19 +3100,67 @@ the rules that a run could apply without the truth:
 | always plain + env | 5.5 | 5 of 23 |
 | always divide + env | 3.0 | 18 of 23 |
 | divide if less than 40 per cent of the pixels are above 0.95 | 2.5 | 21 of 23 |
-| the lower BIC | 2.5 | 19 of 22 |
+| the lower BIC | 2.5 | 19 of 23 |
 | the better one | 2.5 | 23 of 23 |
 
 The BIC is that of the same pixels, residuals clipped at 6 sigma, 3 parameters
-per line of the forest (not computed for `bal`, whose arrays have invalid
-values there; the plain spline is taken in the median). The threshold on the
+per line of the forest, the BAL regions (no model there) left out. The threshold on the
 clear pixels was chosen on these cases, and the density of the forest is not
 the cause alone: at z_em about 2.5 the mocks prefer (a), the twins mostly the
 plain spline. The BIC sees both the density and the likeness to the
-composite, and needs no threshold. Its three errors cost 0.6, 1.1 and 4.1
-per cent of RMS.
+composite, and needs no threshold. Its four errors cost 0.2, 0.6, 1.1 and 4.1
+per cent of RMS. On the real spectra it does worse (15.9).
 
-### 15.9 Decisions and open points
+### 15.9 The real spectra
+
+`benchmarks/first_pass_real.py --kinds real`: the 7 development spectra as
+they are, 98-161 nm rest. *The continuum of SQUAD is a reference here, not
+the truth*: a smooth curve made by hand, which may favour a spline. RMS of the
+difference in per cent, the median (in brackets the worst), aggregates only
+(`benchmarks/results/first_pass_real_summary.json`):
+
+| set (nm rest) | plain | plain + env | divide + env | hybrid + env |
+|---|---|---|---|---|
+| Ly-b region (98-102) | 2.5 (25.6) | 2.7 (5.1) | 1.8 (5.1) | 1.3 (4.5) |
+| OVI (102-104.5) | 4.5 (30.6) | 2.3 (4.8) | 2.2 (10.4) | 2.2 (5.4) |
+| forest (104.5-118) | 2.0 (4.0) | 1.2 (1.7) | 2.4 (3.8) | 3.0 (3.7) |
+| blue wing of Ly-a (118-121) | 3.9 (9.5) | 1.3 (9.6) | 2.6 (38.8) | 5.8 (23.4) |
+| peak of Ly-a (121-122.5) | 8.9 (20.2) | 1.5 (13.9) | 8.9 (71.1) | 4.4 (31.0) |
+| red side (126-137) | 0.6 (2.3) | 0.6 (2.3) | 0.9 (2.8) | 0.8 (2.7) |
+
+1. *The envelope is what matters on real data.* It takes the forest from 2.0
+   to 1.2 per cent and the blue wing of Ly-a from 3.9 to 1.3; the plain spline
+   alone does worse on the real spectra than on their twins (0.9 in the
+   forest). It is not always better: in the Ly-b region of one spectrum it
+   goes from 1 to 5 per cent, not understood.
+2. *The plain spline with the envelope is nearer to SQUAD than (a) in the
+   forest and the blue wing of all 7.* (b) keeps its failure on the blue wing.
+3. *The BIC of 15.8 takes it in 3 of 7 only*; the others go to (a), by margins
+   of 64, 134, 600 and 4371. The BIC measures the lines too: 40 per cent
+   of the largest margin comes from 2 nm where the fit with the plain spline
+   leaves tens of pixels above 6 sigma, probably a missing line, while its continuum
+   is the better one. In the bins of 2 nm where the two continua are equally
+   good (within 0.5 per cent) the difference of BIC scatters by about 240
+   (190 on the twins), some 700 over the 8 bins of the forest.
+4. *Two corrections*, tried on the same spectra that suggested them: the bins
+   where either fit has more than 10 pixels above 6 sigma left out, and (a)
+   taken only if its BIC is lower by more than 700. The plain spline is then
+   taken in 7 of 7, but on the mocks 7 of the 13 right choices of (a)
+   have a smaller margin and would be lost. A start for 7e.4-quater, not a
+   criterion.
+5. *A false BAL* (F211) in one of the 7: the stiff continuum of the search
+   passes 11 per cent above the quasar on the blue side of the CIV emission,
+   the difference is taken for a trough, and five regions are masked, Ly-a
+   included, where the flux is at 0.996 of the continuum of SQUAD around CIV.
+   The worst values of the blue wing and of the peak of Ly-a with (a) come
+   from there: the template is not held by the data.
+6. *The crash F197* appeared with the plain spline without the envelope, on one
+   spectrum; the benchmark leaves such a window at its start (two fits in
+   that run) and goes on.
+7. *The cost*: 7-8 hours of CPU per variant for the 7 spectra, up to 2 hours
+   for one fit.
+
+### 15.10 Decisions and open points
 
 1. *Decided (Guido, 23 December 2026)*: the choice by the BIC between the
    plain spline and (a), both with the envelope, in PR 7e.4-quater; (b) is
@@ -3120,10 +3169,13 @@ per cent of RMS.
    systematic part, scaled on the mocks and the twins. The BIC is not to be
    used as a weight: its differences are mostly of hundreds, the weights
    would be 0 and 1.
-2. *Still to do*: the 7 real spectra (running; there the continuum of SQUAD
-   is a reference, not the truth), reported in a PR of its own; a z_em off by
-   more than 500 km/s; the red side at high S/N; the choice zone by zone.
-3. The references of the composite (`docs/templates.md`) were completed and
+2. *Proposed after the real spectra (for Guido)*: in 7e.4-quater the plain
+   spline with the envelope is the default, and (a) replaces it, zone by
+   zone, only where the BIC, without the regions with missing lines, prefers
+   it by more than its own scatter, measured on the mocks and the twins.
+3. *Still to do*: the Ly-b region with the envelope; F211; a z_em off by more
+   than 500 km/s; the red side at high S/N.
+4. The references of the composite (`docs/templates.md`) were completed and
    checked through web searches only: the sites of the articles are not
    reachable from the cloud session, so the statements on the samples and
    on the H I corrections are to be verified on the articles.

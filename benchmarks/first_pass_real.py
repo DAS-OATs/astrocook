@@ -29,9 +29,12 @@ Usage::
 import argparse
 import csv
 import dataclasses
+import functools
 import json
 import os
+import pickle
 import sys
+import time
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -108,13 +111,85 @@ def arrays(data, obj, kind):
                 ref=np.where(keep, ref, np.nan) / level, z_em=z_em, truth=truth)
 
 
+def keep_failed_windows(failed):
+    """A fit of a window that scipy cannot do (F197, ``SVD did not converge``)
+    leaves its parameters at the start, here only and not in the package;
+    ``failed`` gets whether the arrays at the start were finite."""
+    fit = fp._fit.__wrapped__ if hasattr(fp._fit, "__wrapped__") else fp._fit
+
+    @functools.wraps(fit)
+    def safe(model, p, lb, n_lines, c_lo, c_hi):
+        try:
+            return fit(model, p, lb, n_lines, c_lo, c_hi)
+        except np.linalg.LinAlgError:
+            lo = np.concatenate([np.ravel([b[0] for b in lb]) if lb else np.zeros(0), c_lo])
+            hi = np.concatenate([np.ravel([b[1] for b in lb]) if lb else np.zeros(0), c_hi])
+            q = np.clip(p, lo, hi)
+            r, jac = model.residuals_and_jac(q, n_lines)
+            failed.append(bool(np.isfinite(r).all() and np.isfinite(jac).all()))
+            return q, jac
+    fp._fit = safe
+
+
+def checkpoint_windows(path, failed):
+    """Save what each window changes in the state of the run, and replay the
+    windows found in ``path`` instead of fitting them: a run cut short goes
+    on from its last window (the code between the windows is run again, on
+    the same state). Returns a list with the CPU seconds replayed."""
+    fit = getattr(fp._run_window, "__wrapped__", fp._run_window)
+    done, end = [], 0
+    if path.exists():
+        with path.open("rb") as fh:
+            while True:
+                try:
+                    done.append(pickle.load(fh))
+                    end = fh.tell()
+                except (EOFError, pickle.UnpicklingError):
+                    break
+        os.truncate(path, end)  # a last record cut short
+    replayed: list = []
+    calls = iter(range(10 ** 9))
+
+    def fields(st):
+        out = {("st", k): pickle.dumps(v) for k, v in vars(st).items() if k != "spline"}
+        out.update({("sp", k): pickle.dumps(v) for k, v in vars(st.spline).items()})
+        return out
+
+    @functools.wraps(fit)
+    def window(st, *args, **kwargs):
+        i = next(calls)
+        if i < len(done):
+            change, rec, bad, seconds = done[i]
+            for (where, k), v in change.items():
+                setattr(st if where == "st" else st.spline, k, pickle.loads(v))
+            failed.extend(bad)
+            replayed.append(seconds)
+            return rec
+        before, n_bad, t0 = fields(st), len(failed), time.process_time()
+        rec = fit(st, *args, **kwargs)
+        seconds = time.process_time() - t0
+        change = {k: v for k, v in fields(st).items() if before.get(k) != v}
+        with path.open("ab") as fh:
+            pickle.dump((change, rec, failed[n_bad:], seconds), fh)
+        return rec
+    fp._run_window = window
+    return replayed
+
+
 def run(job):
     data, obj, kind, variant, dump = job
     d = arrays(Path(data), obj, kind)
+    failed: list = []
+    replayed: list = []
+    keep_failed_windows(failed)
+    if dump:
+        Path(dump).mkdir(parents=True, exist_ok=True)
+        saved = Path(dump) / f"{obj['dr1']}_{kind}_{variant}.windows.pkl"
+        replayed = checkpoint_windows(saved, failed)
     x, y, dy, ref, z_em, truth = (d[k] for k in ("x", "y", "dy", "ref", "z_em", "truth"))
     r = fp.first_pass_arrays(x, d["xmin"], d["xmax"], y, dy, d["resol"], z_em, **options(variant))
     if dump:
-        Path(dump).mkdir(parents=True, exist_ok=True)
+        saved.unlink(missing_ok=True)
         np.savez_compressed(Path(dump) / f"{obj['dr1']}_{kind}_{variant}.npz", x=x, y=y, dy=dy,
                             cont=r.cont, model=r.model, ref=ref, damped=r.damped, z_em=z_em,
                             lam=r.lam_nm)
@@ -139,7 +214,8 @@ def run(job):
     fo = ok & (zone == "forest")
     rec = dict(dr1=obj["dr1"], kind=kind, variant=variant, z_em=z_em, n_pixels=len(x),
                sets=sets, n_lines=len(r.lines), n_damped=len(np.atleast_1d(r.damped)),
-               seconds=r.seconds, error_scale=r.error_scale, template=r.template,
+               failed_fits=len(failed), failed_finite=sum(failed),
+               seconds=r.seconds + sum(replayed), error_scale=r.error_scale, template=r.template,
                lines_by_zone={z: int((fp.zone_of(r.lam_nm, z_em) == z).sum())
                               for z in ("red", "forest", "lyb")},
                transmission=float(np.mean(y[fo]) / np.mean(r.cont[fo])),
@@ -198,7 +274,8 @@ def main():
         sys.exit("The spectra never go into this repository: change --dump")
     objs = [o for o in rbm.read_objects(data) if o["split"] == "dev"
             and (not args.objects or o["dr1"] in args.objects)]
-    # A run cut short is resumed from the partial file
+    # The runs done are read from the partial file, and with --dump a run cut
+    # short goes on from its last window
     partial = Path(str(out) + ".partial.jsonl")
     recs = ([json.loads(line) for line in partial.read_text().splitlines()]
             if partial.exists() else [])
