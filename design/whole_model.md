@@ -3117,17 +3117,16 @@ per cent of RMS. On the real spectra it does worse (15.9).
 they are, 98-161 nm rest. *The continuum of SQUAD is a reference here, not
 the truth*: a smooth curve made by hand, which may favour a spline. RMS of the
 difference in per cent, the median (in brackets the worst), aggregates only
-(`benchmarks/results/first_pass_real_summary.json`; the hybrid on 6 of the 7,
-the last fit not finished):
+(`benchmarks/results/first_pass_real_summary.json`):
 
 | set (nm rest) | plain | plain + env | divide + env | hybrid + env |
 |---|---|---|---|---|
-| Ly-b region (98-102) | 2.5 (25.6) | 2.7 (5.1) | 1.8 (5.1) | 1.2 (1.7) |
-| OVI (102-104.5) | 4.5 (30.6) | 2.3 (4.8) | 2.2 (10.4) | 2.0 (2.9) |
-| forest (104.5-118) | 2.0 (4.0) | 1.2 (1.7) | 2.4 (3.8) | 3.1 (3.7) |
-| blue wing of Ly-a (118-121) | 3.9 (9.5) | 1.3 (9.6) | 2.6 (38.8) | 9.3 (23.4) |
-| peak of Ly-a (121-122.5) | 8.9 (20.2) | 1.5 (13.9) | 8.9 (71.1) | 3.3 (31.0) |
-| red side (126-137) | 0.6 (2.3) | 0.6 (2.3) | 0.9 (2.8) | 1.1 (2.7) |
+| Ly-b region (98-102) | 2.5 (25.6) | 2.7 (5.1) | 1.8 (5.1) | 1.3 (4.5) |
+| OVI (102-104.5) | 4.5 (30.6) | 2.3 (4.8) | 2.2 (10.4) | 2.2 (5.4) |
+| forest (104.5-118) | 2.0 (4.0) | 1.2 (1.7) | 2.4 (3.8) | 3.0 (3.7) |
+| blue wing of Ly-a (118-121) | 3.9 (9.5) | 1.3 (9.6) | 2.6 (38.8) | 5.8 (23.4) |
+| peak of Ly-a (121-122.5) | 8.9 (20.2) | 1.5 (13.9) | 8.9 (71.1) | 4.4 (31.0) |
+| red side (126-137) | 0.6 (2.3) | 0.6 (2.3) | 0.9 (2.8) | 0.8 (2.7) |
 
 1. *The envelope is what matters on real data.* It takes the forest from 2.0
    to 1.2 per cent and the blue wing of Ly-a from 3.9 to 1.3; the plain spline
